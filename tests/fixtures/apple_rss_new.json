@@ -1,0 +1,2244 @@
+{
+ "feed": {
+  "author": {
+   "name": {
+    "label": "iTunes Store"
+   },
+   "uri": {
+    "label": "http://www.apple.com/itunes/"
+   }
+  },
+  "entry": [
+   {
+    "im:name": {
+     "label": "Alley Delivery"
+    },
+    "im:price": {
+     "label": "Get",
+     "attributes": {
+      "amount": "0.00",
+      "currency": "USD"
+     }
+    },
+    "im:artist": {
+     "label": "JIHOON JEONG",
+     "attributes": {
+      "href": "https://apps.apple.com/us/developer/jihoon-jeong/id6832777084?uo=2"
+     }
+    },
+    "title": {
+     "label": "Alley Delivery - JIHOON JEONG"
+    },
+    "link": {
+     "attributes": {
+      "rel": "alternate",
+      "type": "text/html",
+      "href": "https://apps.apple.com/us/app/alley-delivery/id6832777082?uo=2"
+     }
+    },
+    "id": {
+     "label": "https://apps.apple.com/us/app/alley-delivery/id6832777082?uo=2",
+     "attributes": {
+      "im:id": "6832777082",
+      "im:bundleId": "com.casewen.alleydelivery"
+     }
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "category": {
+     "attributes": {
+      "im:id": "6014",
+      "term": "Games",
+      "scheme": "https://apps.apple.com/us/genre/ios-games/id6014?uo=2",
+      "label": "Games"
+     }
+    },
+    "im:releaseDate": {
+     "label": "2026-12-17T00:00:00-07:00",
+     "attributes": {
+      "label": "December 17, 2026"
+     }
+    }
+   },
+   {
+    "im:name": {
+     "label": "Arabic academy"
+    },
+    "im:price": {
+     "label": "Get",
+     "attributes": {
+      "amount": "0.00",
+      "currency": "USD"
+     }
+    },
+    "im:artist": {
+     "label": "Shoimardonov Bekmukhamad",
+     "attributes": {
+      "href": "https://apps.apple.com/us/developer/shoimardonov-bekmukhamad/id1856480389?uo=2"
+     }
+    },
+    "title": {
+     "label": "Arabic academy - Shoimardonov Bekmukhamad"
+    },
+    "link": {
+     "attributes": {
+      "rel": "alternate",
+      "type": "text/html",
+      "href": "https://apps.apple.com/us/app/arabic-academy/id6847619061?uo=2"
+     }
+    },
+    "id": {
+     "label": "https://apps.apple.com/us/app/arabic-academy/id6847619061?uo=2",
+     "attributes": {
+      "im:id": "6847619061",
+      "im:bundleId": "com.bek.arabicAcademy"
+     }
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "category": {
+     "attributes": {
+      "im:id": "6017",
+      "term": "Education",
+      "scheme": "https://apps.apple.com/us/genre/ios-education/id6017?uo=2",
+      "label": "Education"
+     }
+    },
+    "im:releaseDate": {
+     "label": "2026-12-17T00:00:00-07:00",
+     "attributes": {
+      "label": "December 17, 2026"
+     }
+    }
+   },
+   {
+    "im:name": {
+     "label": "DualIP – IPv4 IPv6 Checker"
+    },
+    "im:price": {
+     "label": "Get",
+     "attributes": {
+      "amount": "0.00",
+      "currency": "USD"
+     }
+    },
+    "im:artist": {
+     "label": "H&M Services OU",
+     "attributes": {
+      "href": "https://apps.apple.com/us/developer/h-m-services-ou/id6783253125?uo=2"
+     }
+    },
+    "title": {
+     "label": "DualIP – IPv4 IPv6 Checker - H&M Services OU"
+    },
+    "link": {
+     "attributes": {
+      "rel": "alternate",
+      "type": "text/html",
+      "href": "https://apps.apple.com/us/app/dualip-ipv4-ipv6-checker/id6783253123?uo=2"
+     }
+    },
+    "id": {
+     "label": "https://apps.apple.com/us/app/dualip-ipv4-ipv6-checker/id6783253123?uo=2",
+     "attributes": {
+      "im:id": "6783253123",
+      "im:bundleId": "com.dual.ip.checker.001"
+     }
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "category": {
+     "attributes": {
+      "im:id": "6002",
+      "term": "Utilities",
+      "scheme": "https://apps.apple.com/us/genre/ios-utilities/id6002?uo=2",
+      "label": "Utilities"
+     }
+    },
+    "im:releaseDate": {
+     "label": "2026-12-17T00:00:00-07:00",
+     "attributes": {
+      "label": "December 17, 2026"
+     }
+    }
+   },
+   {
+    "im:name": {
+     "label": "Flushcast"
+    },
+    "im:price": {
+     "label": "Get",
+     "attributes": {
+      "amount": "0.00",
+      "currency": "USD"
+     }
+    },
+    "im:artist": {
+     "label": "Alexander Heywood",
+     "attributes": {
+      "href": "https://apps.apple.com/us/developer/alexander-heywood/id6842982615?uo=2"
+     }
+    },
+    "title": {
+     "label": "Flushcast - Alexander Heywood"
+    },
+    "link": {
+     "attributes": {
+      "rel": "alternate",
+      "type": "text/html",
+      "href": "https://apps.apple.com/us/app/flushcast/id6842982613?uo=2"
+     }
+    },
+    "id": {
+     "label": "https://apps.apple.com/us/app/flushcast/id6842982613?uo=2",
+     "attributes": {
+      "im:id": "6842982613",
+      "im:bundleId": "com.flushcast.app"
+     }
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "category": {
+     "attributes": {
+      "im:id": "6001",
+      "term": "Weather",
+      "scheme": "https://apps.apple.com/us/genre/ios-weather/id6001?uo=2",
+      "label": "Weather"
+     }
+    },
+    "im:releaseDate": {
+     "label": "2026-12-17T00:00:00-07:00",
+     "attributes": {
+      "label": "December 17, 2026"
+     }
+    }
+   },
+   {
+    "im:name": {
+     "label": "German Path"
+    },
+    "im:price": {
+     "label": "Get",
+     "attributes": {
+      "amount": "0.00",
+      "currency": "USD"
+     }
+    },
+    "im:artist": {
+     "label": "Shoimardonov Bekmukhamad",
+     "attributes": {
+      "href": "https://apps.apple.com/us/developer/shoimardonov-bekmukhamad/id1856480389?uo=2"
+     }
+    },
+    "title": {
+     "label": "German Path - Shoimardonov Bekmukhamad"
+    },
+    "link": {
+     "attributes": {
+      "rel": "alternate",
+      "type": "text/html",
+      "href": "https://apps.apple.com/us/app/german-path/id6847662723?uo=2"
+     }
+    },
+    "id": {
+     "label": "https://apps.apple.com/us/app/german-path/id6847662723?uo=2",
+     "attributes": {
+      "im:id": "6847662723",
+      "im:bundleId": "com.bek.germanPath"
+     }
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "category": {
+     "attributes": {
+      "im:id": "6017",
+      "term": "Education",
+      "scheme": "https://apps.apple.com/us/genre/ios-education/id6017?uo=2",
+      "label": "Education"
+     }
+    },
+    "im:releaseDate": {
+     "label": "2026-12-17T00:00:00-07:00",
+     "attributes": {
+      "label": "December 17, 2026"
+     }
+    }
+   },
+   {
+    "im:name": {
+     "label": "Glowpile: Neon Sticks Puzzle"
+    },
+    "im:price": {
+     "label": "Get",
+     "attributes": {
+      "amount": "0.00",
+      "currency": "USD"
+     }
+    },
+    "im:artist": {
+     "label": "Yaiton Ngo Pimentel",
+     "attributes": {
+      "href": "https://apps.apple.com/us/developer/yaiton-ngo-pimentel/id6830844969?uo=2"
+     }
+    },
+    "title": {
+     "label": "Glowpile: Neon Sticks Puzzle - Yaiton Ngo Pimentel"
+    },
+    "link": {
+     "attributes": {
+      "rel": "alternate",
+      "type": "text/html",
+      "href": "https://apps.apple.com/us/app/glowpile-neon-sticks-puzzle/id6839488318?uo=2"
+     }
+    },
+    "id": {
+     "label": "https://apps.apple.com/us/app/glowpile-neon-sticks-puzzle/id6839488318?uo=2",
+     "attributes": {
+      "im:id": "6839488318",
+      "im:bundleId": "com.touchfirst.glowpile"
+     }
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "category": {
+     "attributes": {
+      "im:id": "6014",
+      "term": "Games",
+      "scheme": "https://apps.apple.com/us/genre/ios-games/id6014?uo=2",
+      "label": "Games"
+     }
+    },
+    "im:releaseDate": {
+     "label": "2026-12-17T00:00:00-07:00",
+     "attributes": {
+      "label": "December 17, 2026"
+     }
+    }
+   },
+   {
+    "im:name": {
+     "label": "Inkstream: Zen Flow Puzzle"
+    },
+    "im:price": {
+     "label": "Get",
+     "attributes": {
+      "amount": "0.00",
+      "currency": "USD"
+     }
+    },
+    "im:artist": {
+     "label": "Doris Elsonbaty",
+     "attributes": {
+      "href": "https://apps.apple.com/us/developer/doris-elsonbaty/id6834572314?uo=2"
+     }
+    },
+    "title": {
+     "label": "Inkstream: Zen Flow Puzzle - Doris Elsonbaty"
+    },
+    "link": {
+     "attributes": {
+      "rel": "alternate",
+      "type": "text/html",
+      "href": "https://apps.apple.com/us/app/inkstream-zen-flow-puzzle/id6834574644?uo=2"
+     }
+    },
+    "id": {
+     "label": "https://apps.apple.com/us/app/inkstream-zen-flow-puzzle/id6834574644?uo=2",
+     "attributes": {
+      "im:id": "6834574644",
+      "im:bundleId": "com.slowpond.games.inkstream"
+     }
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "category": {
+     "attributes": {
+      "im:id": "6014",
+      "term": "Games",
+      "scheme": "https://apps.apple.com/us/genre/ios-games/id6014?uo=2",
+      "label": "Games"
+     }
+    },
+    "im:releaseDate": {
+     "label": "2026-12-17T00:00:00-07:00",
+     "attributes": {
+      "label": "December 17, 2026"
+     }
+    }
+   },
+   {
+    "im:name": {
+     "label": "LAYR: Outfits for Men"
+    },
+    "im:price": {
+     "label": "Get",
+     "attributes": {
+      "amount": "0.00",
+      "currency": "USD"
+     }
+    },
+    "im:artist": {
+     "label": "BRUE ENTERPRISE",
+     "attributes": {
+      "href": "https://apps.apple.com/us/developer/brue-enterprise/id6803058942?uo=2"
+     }
+    },
+    "title": {
+     "label": "LAYR: Outfits for Men - BRUE ENTERPRISE"
+    },
+    "link": {
+     "attributes": {
+      "rel": "alternate",
+      "type": "text/html",
+      "href": "https://apps.apple.com/us/app/layr-outfits-for-men/id6803058940?uo=2"
+     }
+    },
+    "id": {
+     "label": "https://apps.apple.com/us/app/layr-outfits-for-men/id6803058940?uo=2",
+     "attributes": {
+      "im:id": "6803058940",
+      "im:bundleId": "cc.brue.layr"
+     }
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "category": {
+     "attributes": {
+      "im:id": "6012",
+      "term": "Lifestyle",
+      "scheme": "https://apps.apple.com/us/genre/ios-lifestyle/id6012?uo=2",
+      "label": "Lifestyle"
+     }
+    },
+    "im:releaseDate": {
+     "label": "2026-12-17T00:00:00-07:00",
+     "attributes": {
+      "label": "December 17, 2026"
+     }
+    }
+   },
+   {
+    "im:name": {
+     "label": "Merge Melody"
+    },
+    "im:price": {
+     "label": "Get",
+     "attributes": {
+      "amount": "0.00",
+      "currency": "USD"
+     }
+    },
+    "im:artist": {
+     "label": "Matt Greenwood",
+     "attributes": {
+      "href": "https://apps.apple.com/us/developer/matt-greenwood/id1729438464?uo=2"
+     }
+    },
+    "title": {
+     "label": "Merge Melody - Matt Greenwood"
+    },
+    "link": {
+     "attributes": {
+      "rel": "alternate",
+      "type": "text/html",
+      "href": "https://apps.apple.com/us/app/merge-melody/id6832357804?uo=2"
+     }
+    },
+    "id": {
+     "label": "https://apps.apple.com/us/app/merge-melody/id6832357804?uo=2",
+     "attributes": {
+      "im:id": "6832357804",
+      "im:bundleId": "com.mattgreenwood.mergemelody"
+     }
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "category": {
+     "attributes": {
+      "im:id": "6014",
+      "term": "Games",
+      "scheme": "https://apps.apple.com/us/genre/ios-games/id6014?uo=2",
+      "label": "Games"
+     }
+    },
+    "im:releaseDate": {
+     "label": "2026-12-17T00:00:00-07:00",
+     "attributes": {
+      "label": "December 17, 2026"
+     }
+    }
+   },
+   {
+    "im:name": {
+     "label": "Peekafox: Star Battle Puzzle"
+    },
+    "im:price": {
+     "label": "Get",
+     "attributes": {
+      "amount": "0.00",
+      "currency": "USD"
+     }
+    },
+    "im:artist": {
+     "label": "Doris Elsonbaty",
+     "attributes": {
+      "href": "https://apps.apple.com/us/developer/doris-elsonbaty/id6834572314?uo=2"
+     }
+    },
+    "title": {
+     "label": "Peekafox: Star Battle Puzzle - Doris Elsonbaty"
+    },
+    "link": {
+     "attributes": {
+      "rel": "alternate",
+      "type": "text/html",
+      "href": "https://apps.apple.com/us/app/peekafox-star-battle-puzzle/id6834572436?uo=2"
+     }
+    },
+    "id": {
+     "label": "https://apps.apple.com/us/app/peekafox-star-battle-puzzle/id6834572436?uo=2",
+     "attributes": {
+      "im:id": "6834572436",
+      "im:bundleId": "com.slowpond.games.peekafox"
+     }
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "category": {
+     "attributes": {
+      "im:id": "6014",
+      "term": "Games",
+      "scheme": "https://apps.apple.com/us/genre/ios-games/id6014?uo=2",
+      "label": "Games"
+     }
+    },
+    "im:releaseDate": {
+     "label": "2026-12-17T00:00:00-07:00",
+     "attributes": {
+      "label": "December 17, 2026"
+     }
+    }
+   },
+   {
+    "im:name": {
+     "label": "Phynth – Physics FM Synth"
+    },
+    "im:price": {
+     "label": "Get",
+     "attributes": {
+      "amount": "0.00",
+      "currency": "USD"
+     }
+    },
+    "im:artist": {
+     "label": "Fingerlab",
+     "attributes": {
+      "href": "https://apps.apple.com/us/developer/fingerlab/id412786610?uo=2"
+     }
+    },
+    "title": {
+     "label": "Phynth – Physics FM Synth - Fingerlab"
+    },
+    "link": {
+     "attributes": {
+      "rel": "alternate",
+      "type": "text/html",
+      "href": "https://apps.apple.com/us/app/phynth-physics-fm-synth/id6764072690?uo=2"
+     }
+    },
+    "id": {
+     "label": "https://apps.apple.com/us/app/phynth-physics-fm-synth/id6764072690?uo=2",
+     "attributes": {
+      "im:id": "6764072690",
+      "im:bundleId": "net.fingerlab.phynth"
+     }
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "category": {
+     "attributes": {
+      "im:id": "6011",
+      "term": "Music",
+      "scheme": "https://apps.apple.com/us/genre/ios-music/id6011?uo=2",
+      "label": "Music"
+     }
+    },
+    "im:releaseDate": {
+     "label": "2026-12-17T00:00:00-07:00",
+     "attributes": {
+      "label": "December 17, 2026"
+     }
+    }
+   },
+   {
+    "im:name": {
+     "label": "Runeborn"
+    },
+    "im:price": {
+     "label": "$4.99",
+     "attributes": {
+      "amount": "4.99",
+      "currency": "USD"
+     }
+    },
+    "im:artist": {
+     "label": "Goblinz Studio SAS",
+     "attributes": {
+      "href": "https://apps.apple.com/us/developer/goblinz-studio-sas/id1216865533?uo=2"
+     }
+    },
+    "title": {
+     "label": "Runeborn - Goblinz Studio SAS"
+    },
+    "link": {
+     "attributes": {
+      "rel": "alternate",
+      "type": "text/html",
+      "href": "https://apps.apple.com/us/app/runeborn/id6785914942?uo=2"
+     }
+    },
+    "id": {
+     "label": "https://apps.apple.com/us/app/runeborn/id6785914942?uo=2",
+     "attributes": {
+      "im:id": "6785914942",
+      "im:bundleId": "com.goblinzpublishing.runeborn"
+     }
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "category": {
+     "attributes": {
+      "im:id": "6014",
+      "term": "Games",
+      "scheme": "https://apps.apple.com/us/genre/ios-games/id6014?uo=2",
+      "label": "Games"
+     }
+    },
+    "im:releaseDate": {
+     "label": "2026-12-17T00:00:00-07:00",
+     "attributes": {
+      "label": "December 17, 2026"
+     }
+    }
+   },
+   {
+    "im:name": {
+     "label": "SBGro Inkly"
+    },
+    "im:price": {
+     "label": "Get",
+     "attributes": {
+      "amount": "0.00",
+      "currency": "USD"
+     }
+    },
+    "im:artist": {
+     "label": "HT Software Solutions Limited Liability Company",
+     "attributes": {
+      "href": "https://apps.apple.com/us/developer/ht-software-solutions-limited-liability-company/id1835458785?uo=2"
+     }
+    },
+    "title": {
+     "label": "SBGro Inkly - HT Software Solutions Limited Liability Company"
+    },
+    "link": {
+     "attributes": {
+      "rel": "alternate",
+      "type": "text/html",
+      "href": "https://apps.apple.com/us/app/sbgro-inkly/id6823191685?uo=2"
+     }
+    },
+    "id": {
+     "label": "https://apps.apple.com/us/app/sbgro-inkly/id6823191685?uo=2",
+     "attributes": {
+      "im:id": "6823191685",
+      "im:bundleId": "com.sbgnotebook.app"
+     }
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "category": {
+     "attributes": {
+      "im:id": "6007",
+      "term": "Productivity",
+      "scheme": "https://apps.apple.com/us/genre/ios-productivity/id6007?uo=2",
+      "label": "Productivity"
+     }
+    },
+    "im:releaseDate": {
+     "label": "2026-12-17T00:00:00-07:00",
+     "attributes": {
+      "label": "December 17, 2026"
+     }
+    }
+   },
+   {
+    "im:name": {
+     "label": "Streetdog BMX"
+    },
+    "im:price": {
+     "label": "Get",
+     "attributes": {
+      "amount": "0.00",
+      "currency": "USD"
+     }
+    },
+    "im:artist": {
+     "label": "Yeah Us!",
+     "attributes": {
+      "href": "https://apps.apple.com/us/developer/yeah-us/id527173194?uo=2"
+     }
+    },
+    "title": {
+     "label": "Streetdog BMX - Yeah Us!"
+    },
+    "link": {
+     "attributes": {
+      "rel": "alternate",
+      "type": "text/html",
+      "href": "https://apps.apple.com/us/app/streetdog-bmx/id1584370582?uo=2"
+     }
+    },
+    "id": {
+     "label": "https://apps.apple.com/us/app/streetdog-bmx/id1584370582?uo=2",
+     "attributes": {
+      "im:id": "1584370582",
+      "im:bundleId": "com.yeahus.streetdogbmx"
+     }
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "category": {
+     "attributes": {
+      "im:id": "6014",
+      "term": "Games",
+      "scheme": "https://apps.apple.com/us/genre/ios-games/id6014?uo=2",
+      "label": "Games"
+     }
+    },
+    "im:releaseDate": {
+     "label": "2026-12-17T00:00:00-07:00",
+     "attributes": {
+      "label": "December 17, 2026"
+     }
+    }
+   },
+   {
+    "im:name": {
+     "label": "The 14th Club"
+    },
+    "im:price": {
+     "label": "Get",
+     "attributes": {
+      "amount": "0.00",
+      "currency": "USD"
+     }
+    },
+    "im:artist": {
+     "label": "Watch This Move LLC",
+     "attributes": {
+      "href": "https://apps.apple.com/us/developer/watch-this-move-llc/id6805187821?uo=2"
+     }
+    },
+    "title": {
+     "label": "The 14th Club - Watch This Move LLC"
+    },
+    "link": {
+     "attributes": {
+      "rel": "alternate",
+      "type": "text/html",
+      "href": "https://apps.apple.com/us/app/the-14th-club/id6805187819?uo=2"
+     }
+    },
+    "id": {
+     "label": "https://apps.apple.com/us/app/the-14th-club/id6805187819?uo=2",
+     "attributes": {
+      "im:id": "6805187819",
+      "im:bundleId": "com.watchthismove.the14thclub"
+     }
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "category": {
+     "attributes": {
+      "im:id": "6014",
+      "term": "Games",
+      "scheme": "https://apps.apple.com/us/genre/ios-games/id6014?uo=2",
+      "label": "Games"
+     }
+    },
+    "im:releaseDate": {
+     "label": "2026-12-17T00:00:00-07:00",
+     "attributes": {
+      "label": "December 17, 2026"
+     }
+    }
+   },
+   {
+    "im:name": {
+     "label": "Azan Libya"
+    },
+    "im:price": {
+     "label": "Get",
+     "attributes": {
+      "amount": "0.00",
+      "currency": "USD"
+     }
+    },
+    "im:artist": {
+     "label": "SETO LLC",
+     "attributes": {
+      "href": "https://apps.apple.com/us/developer/seto-llc/id6792895496?uo=2"
+     }
+    },
+    "title": {
+     "label": "Azan Libya - SETO LLC"
+    },
+    "link": {
+     "attributes": {
+      "rel": "alternate",
+      "type": "text/html",
+      "href": "https://apps.apple.com/us/app/azan-libya/id6793265481?uo=2"
+     }
+    },
+    "id": {
+     "label": "https://apps.apple.com/us/app/azan-libya/id6793265481?uo=2",
+     "attributes": {
+      "im:id": "6793265481",
+      "im:bundleId": "com.libyaazan.app"
+     }
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "category": {
+     "attributes": {
+      "im:id": "6012",
+      "term": "Lifestyle",
+      "scheme": "https://apps.apple.com/us/genre/ios-lifestyle/id6012?uo=2",
+      "label": "Lifestyle"
+     }
+    },
+    "im:releaseDate": {
+     "label": "2026-12-16T00:00:00-07:00",
+     "attributes": {
+      "label": "December 16, 2026"
+     }
+    }
+   },
+   {
+    "im:name": {
+     "label": "E-Talk Cambodia"
+    },
+    "im:price": {
+     "label": "Get",
+     "attributes": {
+      "amount": "0.00",
+      "currency": "USD"
+     }
+    },
+    "im:artist": {
+     "label": "E-SCHOOL CAMBODIA",
+     "attributes": {
+      "href": "https://apps.apple.com/us/developer/e-school-cambodia/id1648216982?uo=2"
+     }
+    },
+    "title": {
+     "label": "E-Talk Cambodia - E-SCHOOL CAMBODIA"
+    },
+    "link": {
+     "attributes": {
+      "rel": "alternate",
+      "type": "text/html",
+      "href": "https://apps.apple.com/us/app/e-talk-cambodia/id6444399534?uo=2"
+     }
+    },
+    "id": {
+     "label": "https://apps.apple.com/us/app/e-talk-cambodia/id6444399534?uo=2",
+     "attributes": {
+      "im:id": "6444399534",
+      "im:bundleId": "com.eschoolcambodia.etalk"
+     }
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "category": {
+     "attributes": {
+      "im:id": "6017",
+      "term": "Education",
+      "scheme": "https://apps.apple.com/us/genre/ios-education/id6017?uo=2",
+      "label": "Education"
+     }
+    },
+    "im:releaseDate": {
+     "label": "2026-12-16T16:04:08-07:00",
+     "attributes": {
+      "label": "December 16, 2026"
+     }
+    }
+   },
+   {
+    "im:name": {
+     "label": "UniAudio: Offline Music Player"
+    },
+    "im:price": {
+     "label": "Get",
+     "attributes": {
+      "amount": "0.00",
+      "currency": "USD"
+     }
+    },
+    "im:artist": {
+     "label": "Nebula Technologies LLC",
+     "attributes": {
+      "href": "https://apps.apple.com/us/developer/nebula-technologies-llc/id6778899769?uo=2"
+     }
+    },
+    "title": {
+     "label": "UniAudio: Offline Music Player - Nebula Technologies LLC"
+    },
+    "link": {
+     "attributes": {
+      "rel": "alternate",
+      "type": "text/html",
+      "href": "https://apps.apple.com/us/app/uniaudio-offline-music-player/id6817039727?uo=2"
+     }
+    },
+    "id": {
+     "label": "https://apps.apple.com/us/app/uniaudio-offline-music-player/id6817039727?uo=2",
+     "attributes": {
+      "im:id": "6817039727",
+      "im:bundleId": "com.ffviii.musicplayer2"
+     }
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "category": {
+     "attributes": {
+      "im:id": "6011",
+      "term": "Music",
+      "scheme": "https://apps.apple.com/us/genre/ios-music/id6011?uo=2",
+      "label": "Music"
+     }
+    },
+    "im:releaseDate": {
+     "label": "2026-12-16T16:01:22-07:00",
+     "attributes": {
+      "label": "December 16, 2026"
+     }
+    }
+   },
+   {
+    "im:name": {
+     "label": "TraceLife — Private Footprint"
+    },
+    "im:price": {
+     "label": "$4.99",
+     "attributes": {
+      "amount": "4.99",
+      "currency": "USD"
+     }
+    },
+    "im:artist": {
+     "label": "LUTHAI INTERNATIONAL LIMITED",
+     "attributes": {
+      "href": "https://apps.apple.com/us/developer/luthai-international-limited/id1477711448?uo=2"
+     }
+    },
+    "title": {
+     "label": "TraceLife — Private Footprint - LUTHAI INTERNATIONAL LIMITED"
+    },
+    "link": {
+     "attributes": {
+      "rel": "alternate",
+      "type": "text/html",
+      "href": "https://apps.apple.com/us/app/tracelife-private-footprint/id6847398720?uo=2"
+     }
+    },
+    "id": {
+     "label": "https://apps.apple.com/us/app/tracelife-private-footprint/id6847398720?uo=2",
+     "attributes": {
+      "im:id": "6847398720",
+      "im:bundleId": "com.lobowang.tracelife"
+     }
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "category": {
+     "attributes": {
+      "im:id": "6003",
+      "term": "Travel",
+      "scheme": "https://apps.apple.com/us/genre/ios-travel/id6003?uo=2",
+      "label": "Travel"
+     }
+    },
+    "im:releaseDate": {
+     "label": "2026-12-16T00:00:00-07:00",
+     "attributes": {
+      "label": "December 16, 2026"
+     }
+    }
+   },
+   {
+    "im:name": {
+     "label": "Constellation Taipei"
+    },
+    "im:price": {
+     "label": "Get",
+     "attributes": {
+      "amount": "0.00",
+      "currency": "USD"
+     }
+    },
+    "im:artist": {
+     "label": "Brandforce Nexus",
+     "attributes": {
+      "href": "https://apps.apple.com/us/developer/brandforce-nexus/id1770713346?uo=2"
+     }
+    },
+    "title": {
+     "label": "Constellation Taipei - Brandforce Nexus"
+    },
+    "link": {
+     "attributes": {
+      "rel": "alternate",
+      "type": "text/html",
+      "href": "https://apps.apple.com/us/app/constellation-taipei/id6809656479?uo=2"
+     }
+    },
+    "id": {
+     "label": "https://apps.apple.com/us/app/constellation-taipei/id6809656479?uo=2",
+     "attributes": {
+      "im:id": "6809656479",
+      "im:bundleId": "studio.nxs.member.captaipei"
+     }
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "category": {
+     "attributes": {
+      "im:id": "6023",
+      "term": "Food & Drink",
+      "scheme": "https://apps.apple.com/us/genre/ios-food-drink/id6023?uo=2",
+      "label": "Food & Drink"
+     }
+    },
+    "im:releaseDate": {
+     "label": "2026-12-16T00:00:00-07:00",
+     "attributes": {
+      "label": "December 16, 2026"
+     }
+    }
+   },
+   {
+    "im:name": {
+     "label": "Malinska"
+    },
+    "im:price": {
+     "label": "Get",
+     "attributes": {
+      "amount": "0.00",
+      "currency": "USD"
+     }
+    },
+    "im:artist": {
+     "label": "Rafael Ribar",
+     "attributes": {
+      "href": "https://apps.apple.com/us/developer/rafael-ribar/id1875298508?uo=2"
+     }
+    },
+    "title": {
+     "label": "Malinska - Rafael Ribar"
+    },
+    "link": {
+     "attributes": {
+      "rel": "alternate",
+      "type": "text/html",
+      "href": "https://apps.apple.com/us/app/malinska/id6843654928?uo=2"
+     }
+    },
+    "id": {
+     "label": "https://apps.apple.com/us/app/malinska/id6843654928?uo=2",
+     "attributes": {
+      "im:id": "6843654928",
+      "im:bundleId": "app.malinska"
+     }
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "category": {
+     "attributes": {
+      "im:id": "6003",
+      "term": "Travel",
+      "scheme": "https://apps.apple.com/us/genre/ios-travel/id6003?uo=2",
+      "label": "Travel"
+     }
+    },
+    "im:releaseDate": {
+     "label": "2026-12-16T15:37:58-07:00",
+     "attributes": {
+      "label": "December 16, 2026"
+     }
+    }
+   },
+   {
+    "im:name": {
+     "label": "Decoyo: Imposter Word Game"
+    },
+    "im:price": {
+     "label": "Get",
+     "attributes": {
+      "amount": "0.00",
+      "currency": "USD"
+     }
+    },
+    "im:artist": {
+     "label": "Abdessamad Chokri",
+     "attributes": {
+      "href": "https://apps.apple.com/us/developer/abdessamad-chokri/id1896569059?uo=2"
+     }
+    },
+    "title": {
+     "label": "Decoyo: Imposter Word Game - Abdessamad Chokri"
+    },
+    "link": {
+     "attributes": {
+      "rel": "alternate",
+      "type": "text/html",
+      "href": "https://apps.apple.com/us/app/decoyo-imposter-word-game/id6840396158?uo=2"
+     }
+    },
+    "id": {
+     "label": "https://apps.apple.com/us/app/decoyo-imposter-word-game/id6840396158?uo=2",
+     "attributes": {
+      "im:id": "6840396158",
+      "im:bundleId": "com.atlasfig.decoyo"
+     }
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "category": {
+     "attributes": {
+      "im:id": "6014",
+      "term": "Games",
+      "scheme": "https://apps.apple.com/us/genre/ios-games/id6014?uo=2",
+      "label": "Games"
+     }
+    },
+    "im:releaseDate": {
+     "label": "2026-12-16T15:31:26-07:00",
+     "attributes": {
+      "label": "December 16, 2026"
+     }
+    }
+   },
+   {
+    "im:name": {
+     "label": "MorPro Driver App"
+    },
+    "im:price": {
+     "label": "Get",
+     "attributes": {
+      "amount": "0.00",
+      "currency": "USD"
+     }
+    },
+    "im:artist": {
+     "label": "MorPro Inc",
+     "attributes": {
+      "href": "https://apps.apple.com/us/developer/morpro-inc/id6774799144?uo=2"
+     }
+    },
+    "title": {
+     "label": "MorPro Driver App - MorPro Inc"
+    },
+    "link": {
+     "attributes": {
+      "rel": "alternate",
+      "type": "text/html",
+      "href": "https://apps.apple.com/us/app/morpro-driver-app/id6774799142?uo=2"
+     }
+    },
+    "id": {
+     "label": "https://apps.apple.com/us/app/morpro-driver-app/id6774799142?uo=2",
+     "attributes": {
+      "im:id": "6774799142",
+      "im:bundleId": "com.morpro.driver"
+     }
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "category": {
+     "attributes": {
+      "im:id": "6000",
+      "term": "Business",
+      "scheme": "https://apps.apple.com/us/genre/ios-business/id6000?uo=2",
+      "label": "Business"
+     }
+    },
+    "im:releaseDate": {
+     "label": "2026-12-16T15:13:40-07:00",
+     "attributes": {
+      "label": "December 16, 2026"
+     }
+    }
+   },
+   {
+    "im:name": {
+     "label": "Easy Lane: New Orleans Parking"
+    },
+    "im:price": {
+     "label": "Get",
+     "attributes": {
+      "amount": "0.00",
+      "currency": "USD"
+     }
+    },
+    "im:artist": {
+     "label": "Yuri Cataldo",
+     "attributes": {
+      "href": "https://apps.apple.com/us/developer/yuri-cataldo/id6846819803?uo=2"
+     }
+    },
+    "title": {
+     "label": "Easy Lane: New Orleans Parking - Yuri Cataldo"
+    },
+    "link": {
+     "attributes": {
+      "rel": "alternate",
+      "type": "text/html",
+      "href": "https://apps.apple.com/us/app/easy-lane-new-orleans-parking/id6846816288?uo=2"
+     }
+    },
+    "id": {
+     "label": "https://apps.apple.com/us/app/easy-lane-new-orleans-parking/id6846816288?uo=2",
+     "attributes": {
+      "im:id": "6846816288",
+      "im:bundleId": "com.tryeasylane.app"
+     }
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "category": {
+     "attributes": {
+      "im:id": "6010",
+      "term": "Navigation",
+      "scheme": "https://apps.apple.com/us/genre/ios-navigation/id6010?uo=2",
+      "label": "Navigation"
+     }
+    },
+    "im:releaseDate": {
+     "label": "2026-12-16T00:00:00-07:00",
+     "attributes": {
+      "label": "December 16, 2026"
+     }
+    }
+   },
+   {
+    "im:name": {
+     "label": "Threadarc String Art"
+    },
+    "im:price": {
+     "label": "$4.99",
+     "attributes": {
+      "amount": "4.99",
+      "currency": "USD"
+     }
+    },
+    "im:artist": {
+     "label": "Gobling Company",
+     "attributes": {
+      "href": "https://apps.apple.com/us/developer/gobling-company/id1586571827?uo=2"
+     }
+    },
+    "title": {
+     "label": "Threadarc String Art - Gobling Company"
+    },
+    "link": {
+     "attributes": {
+      "rel": "alternate",
+      "type": "text/html",
+      "href": "https://apps.apple.com/us/app/threadarc-string-art/id6834203522?uo=2"
+     }
+    },
+    "id": {
+     "label": "https://apps.apple.com/us/app/threadarc-string-art/id6834203522?uo=2",
+     "attributes": {
+      "im:id": "6834203522",
+      "im:bundleId": "com.goblingcompany.threadarc"
+     }
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "category": {
+     "attributes": {
+      "im:id": "6027",
+      "term": "Graphics & Design",
+      "scheme": "https://apps.apple.com/us/genre/ios-graphics-design/id6027?uo=2",
+      "label": "Graphics & Design"
+     }
+    },
+    "im:releaseDate": {
+     "label": "2026-12-16T14:43:20-07:00",
+     "attributes": {
+      "label": "December 16, 2026"
+     }
+    }
+   },
+   {
+    "im:name": {
+     "label": "ASMR Ball Smasher"
+    },
+    "im:price": {
+     "label": "Get",
+     "attributes": {
+      "amount": "0.00",
+      "currency": "USD"
+     }
+    },
+    "im:artist": {
+     "label": "Mark Tan",
+     "attributes": {
+      "href": "https://apps.apple.com/us/developer/mark-tan/id1813558872?uo=2"
+     }
+    },
+    "title": {
+     "label": "ASMR Ball Smasher - Mark Tan"
+    },
+    "link": {
+     "attributes": {
+      "rel": "alternate",
+      "type": "text/html",
+      "href": "https://apps.apple.com/us/app/asmr-ball-smasher/id6829023478?uo=2"
+     }
+    },
+    "id": {
+     "label": "https://apps.apple.com/us/app/asmr-ball-smasher/id6829023478?uo=2",
+     "attributes": {
+      "im:id": "6829023478",
+      "im:bundleId": "com.marktandev.ballcrusher"
+     }
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "category": {
+     "attributes": {
+      "im:id": "6014",
+      "term": "Games",
+      "scheme": "https://apps.apple.com/us/genre/ios-games/id6014?uo=2",
+      "label": "Games"
+     }
+    },
+    "im:releaseDate": {
+     "label": "2026-12-16T14:37:16-07:00",
+     "attributes": {
+      "label": "December 16, 2026"
+     }
+    }
+   },
+   {
+    "im:name": {
+     "label": "Ghostbook: Deleted Contacts"
+    },
+    "im:price": {
+     "label": "Get",
+     "attributes": {
+      "amount": "0.00",
+      "currency": "USD"
+     }
+    },
+    "im:artist": {
+     "label": "Muhammed Karadas",
+     "attributes": {
+      "href": "https://apps.apple.com/us/developer/muhammed-karadas/id1722175135?uo=2"
+     }
+    },
+    "title": {
+     "label": "Ghostbook: Deleted Contacts - Muhammed Karadas"
+    },
+    "link": {
+     "attributes": {
+      "rel": "alternate",
+      "type": "text/html",
+      "href": "https://apps.apple.com/us/app/ghostbook-deleted-contacts/id6822094770?uo=2"
+     }
+    },
+    "id": {
+     "label": "https://apps.apple.com/us/app/ghostbook-deleted-contacts/id6822094770?uo=2",
+     "attributes": {
+      "im:id": "6822094770",
+      "im:bundleId": "com.muhammedkaradas.ghostbook"
+     }
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "category": {
+     "attributes": {
+      "im:id": "6002",
+      "term": "Utilities",
+      "scheme": "https://apps.apple.com/us/genre/ios-utilities/id6002?uo=2",
+      "label": "Utilities"
+     }
+    },
+    "im:releaseDate": {
+     "label": "2026-12-16T14:36:06-07:00",
+     "attributes": {
+      "label": "December 16, 2026"
+     }
+    }
+   },
+   {
+    "im:name": {
+     "label": "Public Speaking: Podium"
+    },
+    "im:price": {
+     "label": "Get",
+     "attributes": {
+      "amount": "0.00",
+      "currency": "USD"
+     }
+    },
+    "im:artist": {
+     "label": "Kardashev Catalyst UG (haftungsbeschrankt)",
+     "attributes": {
+      "href": "https://apps.apple.com/us/developer/kardashev-catalyst-ug-haftungsbeschrankt/id1697899749?uo=2"
+     }
+    },
+    "title": {
+     "label": "Public Speaking: Podium - Kardashev Catalyst UG (haftungsbeschrankt)"
+    },
+    "link": {
+     "attributes": {
+      "rel": "alternate",
+      "type": "text/html",
+      "href": "https://apps.apple.com/us/app/public-speaking-podium/id6847613390?uo=2"
+     }
+    },
+    "id": {
+     "label": "https://apps.apple.com/us/app/public-speaking-podium/id6847613390?uo=2",
+     "attributes": {
+      "im:id": "6847613390",
+      "im:bundleId": "com.kardashevcatalyst.rhetoriktraining"
+     }
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "category": {
+     "attributes": {
+      "im:id": "6017",
+      "term": "Education",
+      "scheme": "https://apps.apple.com/us/genre/ios-education/id6017?uo=2",
+      "label": "Education"
+     }
+    },
+    "im:releaseDate": {
+     "label": "2026-12-16T14:36:03-07:00",
+     "attributes": {
+      "label": "December 16, 2026"
+     }
+    }
+   },
+   {
+    "im:name": {
+     "label": "Omeliye: Makeup Photo Editor"
+    },
+    "im:price": {
+     "label": "Get",
+     "attributes": {
+      "amount": "0.00",
+      "currency": "USD"
+     }
+    },
+    "im:artist": {
+     "label": "Namik Ersun",
+     "attributes": {
+      "href": "https://apps.apple.com/us/developer/namik-ersun/id1435814036?uo=2"
+     }
+    },
+    "title": {
+     "label": "Omeliye: Makeup Photo Editor - Namik Ersun"
+    },
+    "link": {
+     "attributes": {
+      "rel": "alternate",
+      "type": "text/html",
+      "href": "https://apps.apple.com/us/app/omeliye-makeup-photo-editor/id6846401231?uo=2"
+     }
+    },
+    "id": {
+     "label": "https://apps.apple.com/us/app/omeliye-makeup-photo-editor/id6846401231?uo=2",
+     "attributes": {
+      "im:id": "6846401231",
+      "im:bundleId": "com.nzersun.project.ios.omeliye"
+     }
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "category": {
+     "attributes": {
+      "im:id": "6008",
+      "term": "Photo & Video",
+      "scheme": "https://apps.apple.com/us/genre/ios-photo-video/id6008?uo=2",
+      "label": "Photo & Video"
+     }
+    },
+    "im:releaseDate": {
+     "label": "2026-12-16T00:00:00-07:00",
+     "attributes": {
+      "label": "December 16, 2026"
+     }
+    }
+   },
+   {
+    "im:name": {
+     "label": "Shift Snap Roster Scanner"
+    },
+    "im:price": {
+     "label": "Get",
+     "attributes": {
+      "amount": "0.00",
+      "currency": "USD"
+     }
+    },
+    "im:artist": {
+     "label": "Hideki Ohnuma",
+     "attributes": {
+      "href": "https://apps.apple.com/us/developer/hideki-ohnuma/id6840906885?uo=2"
+     }
+    },
+    "title": {
+     "label": "Shift Snap Roster Scanner - Hideki Ohnuma"
+    },
+    "link": {
+     "attributes": {
+      "rel": "alternate",
+      "type": "text/html",
+      "href": "https://apps.apple.com/us/app/shift-snap-roster-scanner/id6846670974?uo=2"
+     }
+    },
+    "id": {
+     "label": "https://apps.apple.com/us/app/shift-snap-roster-scanner/id6846670974?uo=2",
+     "attributes": {
+      "im:id": "6846670974",
+      "im:bundleId": "app.speedaction.shiftsnap"
+     }
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "category": {
+     "attributes": {
+      "im:id": "6007",
+      "term": "Productivity",
+      "scheme": "https://apps.apple.com/us/genre/ios-productivity/id6007?uo=2",
+      "label": "Productivity"
+     }
+    },
+    "im:releaseDate": {
+     "label": "2026-12-16T14:33:58-07:00",
+     "attributes": {
+      "label": "December 16, 2026"
+     }
+    }
+   },
+   {
+    "im:name": {
+     "label": "Genius Vision"
+    },
+    "im:price": {
+     "label": "Get",
+     "attributes": {
+      "amount": "0.00",
+      "currency": "USD"
+     }
+    },
+    "im:artist": {
+     "label": "ABQARIYAT ALALA COMPANY FOR INFORMATION TECHNOLOGY",
+     "attributes": {
+      "href": "https://apps.apple.com/us/developer/abqariyat-alala-company-for-information-technology/id1896129233?uo=2"
+     }
+    },
+    "title": {
+     "label": "Genius Vision - ABQARIYAT ALALA COMPANY FOR INFORMATION TECHNOLOGY"
+    },
+    "link": {
+     "attributes": {
+      "rel": "alternate",
+      "type": "text/html",
+      "href": "https://apps.apple.com/us/app/genius-vision/id6841663391?uo=2"
+     }
+    },
+    "id": {
+     "label": "https://apps.apple.com/us/app/genius-vision/id6841663391?uo=2",
+     "attributes": {
+      "im:id": "6841663391",
+      "im:bundleId": "sa.gmai.guardian"
+     }
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "category": {
+     "attributes": {
+      "im:id": "6002",
+      "term": "Utilities",
+      "scheme": "https://apps.apple.com/us/genre/ios-utilities/id6002?uo=2",
+      "label": "Utilities"
+     }
+    },
+    "im:releaseDate": {
+     "label": "2026-12-16T00:00:00-07:00",
+     "attributes": {
+      "label": "December 16, 2026"
+     }
+    }
+   },
+   {
+    "im:name": {
+     "label": "Chalk Dojo"
+    },
+    "im:price": {
+     "label": "$2.99",
+     "attributes": {
+      "amount": "2.99",
+      "currency": "USD"
+     }
+    },
+    "im:artist": {
+     "label": "Leonardo Warsito",
+     "attributes": {
+      "href": "https://apps.apple.com/us/developer/leonardo-warsito/id6826480385?uo=2"
+     }
+    },
+    "title": {
+     "label": "Chalk Dojo - Leonardo Warsito"
+    },
+    "link": {
+     "attributes": {
+      "rel": "alternate",
+      "type": "text/html",
+      "href": "https://apps.apple.com/us/app/chalk-dojo/id6832795986?uo=2"
+     }
+    },
+    "id": {
+     "label": "https://apps.apple.com/us/app/chalk-dojo/id6832795986?uo=2",
+     "attributes": {
+      "im:id": "6832795986",
+      "im:bundleId": "com.waristone.chalkdojo"
+     }
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "category": {
+     "attributes": {
+      "im:id": "6014",
+      "term": "Games",
+      "scheme": "https://apps.apple.com/us/genre/ios-games/id6014?uo=2",
+      "label": "Games"
+     }
+    },
+    "im:releaseDate": {
+     "label": "2026-12-16T14:33:09-07:00",
+     "attributes": {
+      "label": "December 16, 2026"
+     }
+    }
+   },
+   {
+    "im:name": {
+     "label": "Order Again: Restaurant Diary"
+    },
+    "im:price": {
+     "label": "Get",
+     "attributes": {
+      "amount": "0.00",
+      "currency": "USD"
+     }
+    },
+    "im:artist": {
+     "label": "BRYAN CHARLES PAYNE",
+     "attributes": {
+      "href": "https://apps.apple.com/us/developer/bryan-charles-payne/id6845245781?uo=2"
+     }
+    },
+    "title": {
+     "label": "Order Again: Restaurant Diary - BRYAN CHARLES PAYNE"
+    },
+    "link": {
+     "attributes": {
+      "rel": "alternate",
+      "type": "text/html",
+      "href": "https://apps.apple.com/us/app/order-again-restaurant-diary/id6845245779?uo=2"
+     }
+    },
+    "id": {
+     "label": "https://apps.apple.com/us/app/order-again-restaurant-diary/id6845245779?uo=2",
+     "attributes": {
+      "im:id": "6845245779",
+      "im:bundleId": "com.bryanpayne.orderagain"
+     }
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "category": {
+     "attributes": {
+      "im:id": "6023",
+      "term": "Food & Drink",
+      "scheme": "https://apps.apple.com/us/genre/ios-food-drink/id6023?uo=2",
+      "label": "Food & Drink"
+     }
+    },
+    "im:releaseDate": {
+     "label": "2026-12-16T00:00:00-07:00",
+     "attributes": {
+      "label": "December 16, 2026"
+     }
+    }
+   },
+   {
+    "im:name": {
+     "label": "Pelagraft – Creature Evolution"
+    },
+    "im:price": {
+     "label": "Get",
+     "attributes": {
+      "amount": "0.00",
+      "currency": "USD"
+     }
+    },
+    "im:artist": {
+     "label": "CST3 Media, LLC",
+     "attributes": {
+      "href": "https://apps.apple.com/us/developer/cst3-media-llc/id6818015355?uo=2"
+     }
+    },
+    "title": {
+     "label": "Pelagraft – Creature Evolution - CST3 Media, LLC"
+    },
+    "link": {
+     "attributes": {
+      "rel": "alternate",
+      "type": "text/html",
+      "href": "https://apps.apple.com/us/app/pelagraft-creature-evolution/id6839115442?uo=2"
+     }
+    },
+    "id": {
+     "label": "https://apps.apple.com/us/app/pelagraft-creature-evolution/id6839115442?uo=2",
+     "attributes": {
+      "im:id": "6839115442",
+      "im:bundleId": "com.cst3media.pelagraft"
+     }
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "category": {
+     "attributes": {
+      "im:id": "6014",
+      "term": "Games",
+      "scheme": "https://apps.apple.com/us/genre/ios-games/id6014?uo=2",
+      "label": "Games"
+     }
+    },
+    "im:releaseDate": {
+     "label": "2026-12-16T14:23:20-07:00",
+     "attributes": {
+      "label": "December 16, 2026"
+     }
+    }
+   },
+   {
+    "im:name": {
+     "label": "Zugany: Word & Language Puzzle"
+    },
+    "im:price": {
+     "label": "Get",
+     "attributes": {
+      "amount": "0.00",
+      "currency": "USD"
+     }
+    },
+    "im:artist": {
+     "label": "Menfou",
+     "attributes": {
+      "href": "https://apps.apple.com/us/developer/menfou/id400443397?uo=2"
+     }
+    },
+    "title": {
+     "label": "Zugany: Word & Language Puzzle - Menfou"
+    },
+    "link": {
+     "attributes": {
+      "rel": "alternate",
+      "type": "text/html",
+      "href": "https://apps.apple.com/us/app/zugany-word-language-puzzle/id6847143054?uo=2"
+     }
+    },
+    "id": {
+     "label": "https://apps.apple.com/us/app/zugany-word-language-puzzle/id6847143054?uo=2",
+     "attributes": {
+      "im:id": "6847143054",
+      "im:bundleId": "ch.bccl.learn"
+     }
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "category": {
+     "attributes": {
+      "im:id": "6014",
+      "term": "Games",
+      "scheme": "https://apps.apple.com/us/genre/ios-games/id6014?uo=2",
+      "label": "Games"
+     }
+    },
+    "im:releaseDate": {
+     "label": "2026-12-16T00:00:00-07:00",
+     "attributes": {
+      "label": "December 16, 2026"
+     }
+    }
+   },
+   {
+    "im:name": {
+     "label": "Classic Color Fit"
+    },
+    "im:price": {
+     "label": "Get",
+     "attributes": {
+      "amount": "0.00",
+      "currency": "USD"
+     }
+    },
+    "im:artist": {
+     "label": "Viaall",
+     "attributes": {
+      "href": "https://apps.apple.com/us/developer/viaall/id1645004493?uo=2"
+     }
+    },
+    "title": {
+     "label": "Classic Color Fit - Viaall"
+    },
+    "link": {
+     "attributes": {
+      "rel": "alternate",
+      "type": "text/html",
+      "href": "https://apps.apple.com/us/app/classic-color-fit/id6846288578?uo=2"
+     }
+    },
+    "id": {
+     "label": "https://apps.apple.com/us/app/classic-color-fit/id6846288578?uo=2",
+     "attributes": {
+      "im:id": "6846288578",
+      "im:bundleId": "org.viaall.ClassicColorFit"
+     }
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "category": {
+     "attributes": {
+      "im:id": "6014",
+      "term": "Games",
+      "scheme": "https://apps.apple.com/us/genre/ios-games/id6014?uo=2",
+      "label": "Games"
+     }
+    },
+    "im:releaseDate": {
+     "label": "2026-12-16T14:22:06-07:00",
+     "attributes": {
+      "label": "December 16, 2026"
+     }
+    }
+   },
+   {
+    "im:name": {
+     "label": "OBDCodeLookup: Car Fault Codes"
+    },
+    "im:price": {
+     "label": "Get",
+     "attributes": {
+      "amount": "0.00",
+      "currency": "USD"
+     }
+    },
+    "im:artist": {
+     "label": "HOVKE HOVER INC",
+     "attributes": {
+      "href": "https://apps.apple.com/us/developer/hovke-hover-inc/id1674708391?uo=2"
+     }
+    },
+    "title": {
+     "label": "OBDCodeLookup: Car Fault Codes - HOVKE HOVER INC"
+    },
+    "link": {
+     "attributes": {
+      "rel": "alternate",
+      "type": "text/html",
+      "href": "https://apps.apple.com/us/app/obdcodelookup-car-fault-codes/id6843333299?uo=2"
+     }
+    },
+    "id": {
+     "label": "https://apps.apple.com/us/app/obdcodelookup-car-fault-codes/id6843333299?uo=2",
+     "attributes": {
+      "im:id": "6843333299",
+      "im:bundleId": "com.hovkehover.obdcodelookup"
+     }
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "category": {
+     "attributes": {
+      "im:id": "6002",
+      "term": "Utilities",
+      "scheme": "https://apps.apple.com/us/genre/ios-utilities/id6002?uo=2",
+      "label": "Utilities"
+     }
+    },
+    "im:releaseDate": {
+     "label": "2026-12-16T14:15:40-07:00",
+     "attributes": {
+      "label": "December 16, 2026"
+     }
+    }
+   },
+   {
+    "im:name": {
+     "label": "HighPass: Altimeter & Compass"
+    },
+    "im:price": {
+     "label": "Get",
+     "attributes": {
+      "amount": "0.00",
+      "currency": "USD"
+     }
+    },
+    "im:artist": {
+     "label": "志良 廖",
+     "attributes": {
+      "href": "https://apps.apple.com/us/developer/%E5%BF%97%E8%89%AF-%E5%BB%96/id6822505006?uo=2"
+     }
+    },
+    "title": {
+     "label": "HighPass: Altimeter & Compass - 志良 廖"
+    },
+    "link": {
+     "attributes": {
+      "rel": "alternate",
+      "type": "text/html",
+      "href": "https://apps.apple.com/us/app/highpass-altimeter-compass/id6831194214?uo=2"
+     }
+    },
+    "id": {
+     "label": "https://apps.apple.com/us/app/highpass-altimeter-compass/id6831194214?uo=2",
+     "attributes": {
+      "im:id": "6831194214",
+      "im:bundleId": "dev.weiguang.haiba"
+     }
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "category": {
+     "attributes": {
+      "im:id": "6010",
+      "term": "Navigation",
+      "scheme": "https://apps.apple.com/us/genre/ios-navigation/id6010?uo=2",
+      "label": "Navigation"
+     }
+    },
+    "im:releaseDate": {
+     "label": "2026-12-16T00:00:00-07:00",
+     "attributes": {
+      "label": "December 16, 2026"
+     }
+    }
+   },
+   {
+    "im:name": {
+     "label": "BJJ Chains: Jiu-Jitsu Tracker"
+    },
+    "im:price": {
+     "label": "Get",
+     "attributes": {
+      "amount": "0.00",
+      "currency": "USD"
+     }
+    },
+    "im:artist": {
+     "label": "Winter Labs Inc.",
+     "attributes": {
+      "href": "https://apps.apple.com/us/developer/winter-labs-inc/id1872149713?uo=2"
+     }
+    },
+    "title": {
+     "label": "BJJ Chains: Jiu-Jitsu Tracker - Winter Labs Inc."
+    },
+    "link": {
+     "attributes": {
+      "rel": "alternate",
+      "type": "text/html",
+      "href": "https://apps.apple.com/us/app/bjj-chains-jiu-jitsu-tracker/id6846185032?uo=2"
+     }
+    },
+    "id": {
+     "label": "https://apps.apple.com/us/app/bjj-chains-jiu-jitsu-tracker/id6846185032?uo=2",
+     "attributes": {
+      "im:id": "6846185032",
+      "im:bundleId": "app.bjjchains"
+     }
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "category": {
+     "attributes": {
+      "im:id": "6004",
+      "term": "Sports",
+      "scheme": "https://apps.apple.com/us/genre/ios-sports/id6004?uo=2",
+      "label": "Sports"
+     }
+    },
+    "im:releaseDate": {
+     "label": "2026-12-16T00:00:00-07:00",
+     "attributes": {
+      "label": "December 16, 2026"
+     }
+    }
+   },
+   {
+    "im:name": {
+     "label": "Citimart供拍档"
+    },
+    "im:price": {
+     "label": "Get",
+     "attributes": {
+      "amount": "0.00",
+      "currency": "USD"
+     }
+    },
+    "im:artist": {
+     "label": "LIN QI DAI",
+     "attributes": {
+      "href": "https://apps.apple.com/us/developer/lin-qi-dai/id6782592862?uo=2"
+     }
+    },
+    "title": {
+     "label": "Citimart供拍档 - LIN QI DAI"
+    },
+    "link": {
+     "attributes": {
+      "rel": "alternate",
+      "type": "text/html",
+      "href": "https://apps.apple.com/us/app/citimart%E4%BE%9B%E6%8B%8D%E6%A1%A3/id6845226062?uo=2"
+     }
+    },
+    "id": {
+     "label": "https://apps.apple.com/us/app/citimart%E4%BE%9B%E6%8B%8D%E6%A1%A3/id6845226062?uo=2",
+     "attributes": {
+      "im:id": "6845226062",
+      "im:bundleId": "hk.supermarket.supplier"
+     }
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "category": {
+     "attributes": {
+      "im:id": "6000",
+      "term": "Business",
+      "scheme": "https://apps.apple.com/us/genre/ios-business/id6000?uo=2",
+      "label": "Business"
+     }
+    },
+    "im:releaseDate": {
+     "label": "2026-12-16T14:11:26-07:00",
+     "attributes": {
+      "label": "December 16, 2026"
+     }
+    }
+   }
+  ],
+  "updated": {
+   "label": "2026-12-20T13:50:20-07:00"
+  },
+  "rights": {
+   "label": "Copyright 2008 Apple Inc."
+  },
+  "title": {
+   "label": "iTunes Store: All New Applications"
+  },
+  "icon": {
+   "label": "http://itunes.apple.com/favicon.ico"
+  },
+  "link": [
+   {
+    "attributes": {
+     "rel": "alternate",
+     "type": "text/html",
+     "href": "https://apps.apple.com/WebObjects/MZStore.woa/wa/storeFront?cc=us"
+    }
+   },
+   {
+    "attributes": {
+     "rel": "self",
+     "href": "https://itunes.apple.com/us/rss/newapplications/limit=100/genre=6014/json"
+    }
+   }
+  ],
+  "id": {
+   "label": "https://itunes.apple.com/us/rss/newapplications/limit=100/genre=6014/json"
+  }
+ }
+}

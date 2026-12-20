@@ -1,0 +1,389 @@
+{
+ "feed": {
+  "author": {
+   "name": {
+    "label": "iTunes Store"
+   },
+   "uri": {
+    "label": "http://www.apple.com/itunes/"
+   }
+  },
+  "entry": [
+   {
+    "im:name": {
+     "label": "MONOPOLY GO!"
+    },
+    "im:price": {
+     "label": "Get",
+     "attributes": {
+      "amount": "0.00",
+      "currency": "USD"
+     }
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "title": {
+     "label": "MONOPOLY GO! - Scopely, Inc."
+    },
+    "link": [
+     {
+      "attributes": {
+       "rel": "alternate",
+       "type": "text/html",
+       "href": "https://apps.apple.com/us/app/monopoly-go/id1621328561?uo=2"
+      }
+     },
+     {
+      "im:duration": {
+       "label": "0"
+      },
+      "attributes": {
+       "title": "Preview",
+       "rel": "enclosure",
+       "type": "image/jpeg",
+       "href": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/f3/ce/a4/f3cea4a6-de8c-faf5-fcc4-ac3576959714/MPY-82155_Pancakes_Key_Art_2_App_Stores__U00231_Screenshot_2064x2752.jpg/1024x1024bb.jpg",
+       "im:assetType": "preview"
+      }
+     }
+    ],
+    "id": {
+     "label": "https://apps.apple.com/us/app/monopoly-go/id1621328561?uo=2",
+     "attributes": {
+      "im:id": "1621328561",
+      "im:bundleId": "com.scopely.monopolygo"
+     }
+    },
+    "im:artist": {
+     "label": "Scopely, Inc.",
+     "attributes": {
+      "href": "https://apps.apple.com/us/developer/scopely-inc/id305003647?uo=2"
+     }
+    },
+    "category": {
+     "attributes": {
+      "im:id": "6014",
+      "term": "Games",
+      "scheme": "https://apps.apple.com/us/genre/ios-games/id6014?uo=2",
+      "label": "Games"
+     }
+    },
+    "im:releaseDate": {
+     "label": "2023-04-11T00:00:00-07:00",
+     "attributes": {
+      "label": "April 11, 2023"
+     }
+    }
+   },
+   {
+    "im:name": {
+     "label": "Roblox"
+    },
+    "im:price": {
+     "label": "Get",
+     "attributes": {
+      "amount": "0.00",
+      "currency": "USD"
+     }
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "title": {
+     "label": "Roblox - Roblox Corporation"
+    },
+    "link": [
+     {
+      "attributes": {
+       "rel": "alternate",
+       "type": "text/html",
+       "href": "https://apps.apple.com/us/app/roblox/id431946152?uo=2"
+      }
+     },
+     {
+      "im:duration": {
+       "label": "0"
+      },
+      "attributes": {
+       "title": "Preview",
+       "rel": "enclosure",
+       "type": "image/jpeg",
+       "href": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/40/83/d3/4083d3c7-2a51-6543-99ce-3ea49d5b3a54/EN__ASO_Q4_26_Default_EEAO_2602_Apple_iPad_SC1.jpg/1024x1024bb.jpg",
+       "im:assetType": "preview"
+      }
+     }
+    ],
+    "id": {
+     "label": "https://apps.apple.com/us/app/roblox/id431946152?uo=2",
+     "attributes": {
+      "im:id": "431946152",
+      "im:bundleId": "com.roblox.robloxmobile"
+     }
+    },
+    "im:artist": {
+     "label": "Roblox Corporation",
+     "attributes": {
+      "href": "https://apps.apple.com/us/developer/roblox-corporation/id431946155?uo=2"
+     }
+    },
+    "category": {
+     "attributes": {
+      "im:id": "6014",
+      "term": "Games",
+      "scheme": "https://apps.apple.com/us/genre/ios-games/id6014?uo=2",
+      "label": "Games"
+     }
+    },
+    "im:releaseDate": {
+     "label": "2011-05-26T13:51:47-07:00",
+     "attributes": {
+      "label": "May 26, 2011"
+     }
+    }
+   },
+   {
+    "im:name": {
+     "label": "Royal Match"
+    },
+    "im:price": {
+     "label": "Get",
+     "attributes": {
+      "amount": "0.00",
+      "currency": "USD"
+     }
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "title": {
+     "label": "Royal Match - Dream Games"
+    },
+    "link": [
+     {
+      "attributes": {
+       "rel": "alternate",
+       "type": "text/html",
+       "href": "https://apps.apple.com/us/app/royal-match/id1482155847?uo=2"
+      }
+     },
+     {
+      "im:duration": {
+       "label": "0"
+      },
+      "attributes": {
+       "title": "Preview",
+       "rel": "enclosure",
+       "type": "image/jpeg",
+       "href": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/1a/7e/dc/1a7edc9d-6535-39a1-1c68-fcce1bb1297a/628e28fd-2471-467e-a6d8-2b311cec0614_ipad.jpg/1024x1024bb.jpg",
+       "im:assetType": "preview"
+      }
+     }
+    ],
+    "id": {
+     "label": "https://apps.apple.com/us/app/royal-match/id1482155847?uo=2",
+     "attributes": {
+      "im:id": "1482155847",
+      "im:bundleId": "com.dreamgames.royalmatch"
+     }
+    },
+    "im:artist": {
+     "label": "Dream Games",
+     "attributes": {
+      "href": "https://apps.apple.com/us/developer/dream-games/id1482155846?uo=2"
+     }
+    },
+    "category": {
+     "attributes": {
+      "im:id": "6014",
+      "term": "Games",
+      "scheme": "https://apps.apple.com/us/genre/ios-games/id6014?uo=2",
+      "label": "Games"
+     }
+    },
+    "im:releaseDate": {
+     "label": "2021-02-25T00:00:00-07:00",
+     "attributes": {
+      "label": "February 25, 2021"
+     }
+    }
+   },
+   {
+    "im:name": {
+     "label": "Gossip Harbor®: Merge & Story"
+    },
+    "im:price": {
+     "label": "Get",
+     "attributes": {
+      "amount": "0.00",
+      "currency": "USD"
+     }
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "title": {
+     "label": "Gossip Harbor®: Merge & Story - Microfun Limited"
+    },
+    "link": [
+     {
+      "attributes": {
+       "rel": "alternate",
+       "type": "text/html",
+       "href": "https://apps.apple.com/us/app/gossip-harbor-merge-story/id1623318294?uo=2"
+      }
+     },
+     {
+      "im:duration": {
+       "label": "0"
+      },
+      "attributes": {
+       "title": "Preview",
+       "rel": "enclosure",
+       "type": "image/jpeg",
+       "href": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/f9/4d/ce/f94dcefe-8528-3971-e51d-fe53b717bcdf/_U3010UI_U3011Help-Them-ipad.jpg/1024x1024bb.jpg",
+       "im:assetType": "preview"
+      }
+     }
+    ],
+    "id": {
+     "label": "https://apps.apple.com/us/app/gossip-harbor-merge-story/id1623318294?uo=2",
+     "attributes": {
+      "im:id": "1623318294",
+      "im:bundleId": "com.mergegame.icookie"
+     }
+    },
+    "im:artist": {
+     "label": "Microfun Limited",
+     "attributes": {
+      "href": "https://apps.apple.com/us/developer/microfun-limited/id1650531996?uo=2"
+     }
+    },
+    "category": {
+     "attributes": {
+      "im:id": "6014",
+      "term": "Games",
+      "scheme": "https://apps.apple.com/us/genre/ios-games/id6014?uo=2",
+      "label": "Games"
+     }
+    },
+    "im:releaseDate": {
+     "label": "2022-07-07T00:00:00-07:00",
+     "attributes": {
+      "label": "July 7, 2022"
+     }
+    }
+   },
+   {
+    "im:name": {
+     "label": "Candy Crush Saga"
+    },
+    "im:price": {
+     "label": "Get",
+     "attributes": {
+      "amount": "0.00",
+      "currency": "USD"
+     }
+    },
+    "im:contentType": {
+     "attributes": {
+      "term": "Application",
+      "label": "Application"
+     }
+    },
+    "title": {
+     "label": "Candy Crush Saga - King"
+    },
+    "link": [
+     {
+      "attributes": {
+       "rel": "alternate",
+       "type": "text/html",
+       "href": "https://apps.apple.com/us/app/candy-crush-saga/id553834731?uo=2"
+      }
+     },
+     {
+      "im:duration": {
+       "label": "0"
+      },
+      "attributes": {
+       "title": "Preview",
+       "rel": "enclosure",
+       "type": "image/jpeg",
+       "href": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/df/16/7c/df167c9e-9f3f-1d64-8d35-78a431185478/89b1faee-9df2-4d83-bc7c-ee5a734344ef_v4-candies_478284_423160_CCS_Creative_Results_First_Screenshots_Nov_23_sta_ios-iPad_2048x2732_4.jpg/1024x1024bb.jpg",
+       "im:assetType": "preview"
+      }
+     }
+    ],
+    "id": {
+     "label": "https://apps.apple.com/us/app/candy-crush-saga/id553834731?uo=2",
+     "attributes": {
+      "im:id": "553834731",
+      "im:bundleId": "com.midasplayer.apps.candycrushsaga"
+     }
+    },
+    "im:artist": {
+     "label": "King",
+     "attributes": {
+      "href": "https://apps.apple.com/us/developer/king/id526656015?uo=2"
+     }
+    },
+    "category": {
+     "attributes": {
+      "im:id": "6014",
+      "term": "Games",
+      "scheme": "https://apps.apple.com/us/genre/ios-games/id6014?uo=2",
+      "label": "Games"
+     }
+    },
+    "im:releaseDate": {
+     "label": "2012-11-14T06:41:32-07:00",
+     "attributes": {
+      "label": "November 14, 2012"
+     }
+    }
+   }
+  ],
+  "updated": {
+   "label": "2026-12-20T13:50:18-07:00"
+  },
+  "rights": {
+   "label": "Copyright 2008 Apple Inc."
+  },
+  "title": {
+   "label": "iTunes Store: Top Grossing"
+  },
+  "icon": {
+   "label": "http://itunes.apple.com/favicon.ico"
+  },
+  "link": [
+   {
+    "attributes": {
+     "rel": "alternate",
+     "type": "text/html",
+     "href": "https://apps.apple.com/WebObjects/MZStore.woa/wa/viewTop?cc=us&id=25180&popId=38"
+    }
+   },
+   {
+    "attributes": {
+     "rel": "self",
+     "href": "https://itunes.apple.com/us/rss/topgrossingapplications/limit=10/genre=6014/json"
+    }
+   }
+  ],
+  "id": {
+   "label": "https://itunes.apple.com/us/rss/topgrossingapplications/limit=10/genre=6014/json"
+  }
+ }
+}

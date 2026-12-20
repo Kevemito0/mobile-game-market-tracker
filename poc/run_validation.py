@@ -13,7 +13,7 @@ import sys
 from collectors import apple, google_play, appbrain, taptap
 from collectors.common import COUNTRIES, write_json, polite_get, now_iso
 
-OUT = os.path.join(os.path.dirname(__file__), "results")
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results")
 SAMPLES = os.path.join(OUT, "samples")
 os.makedirs(SAMPLES, exist_ok=True)
 

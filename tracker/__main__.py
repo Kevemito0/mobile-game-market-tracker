@@ -1,0 +1,59 @@
+"""Command line entry point.
+
+    python -m tracker collect --dry-run                 # write a local JSON file, no database
+    python -m tracker collect                           # write to Supabase (needs env vars)
+    python -m tracker collect --only apple,taptap --dry-run
+
+Environment: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, optional ENABLE_APPBRAIN (see DECISIONS.md D3).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import os
+import subprocess
+import sys
+
+from .config import Settings
+from .pipeline import SOURCES, run
+from .storage import JsonStore, StorageError, SupabaseStore
+
+
+def _code_version() -> str | None:
+    if os.environ.get("GITHUB_SHA"):
+        return os.environ["GITHUB_SHA"]
+    try:
+        return subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, timeout=5).stdout.strip() or None
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def main(argv=None) -> int:
+    p = argparse.ArgumentParser(prog="tracker")
+    sub = p.add_subparsers(dest="cmd", required=True)
+    c = sub.add_parser("collect", help="run one collection")
+    c.add_argument("--dry-run", action="store_true", help="write to a local JSON file instead of Supabase")
+    c.add_argument("--output", default="output", help="folder for --dry-run files")
+    c.add_argument("--only", help=f"comma-separated source groups: {','.join(SOURCES)}")
+    c.add_argument("--trigger", default="manual", choices=["schedule", "manual", "test"])
+    args = p.parse_args(argv)
+
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    settings = Settings()
+    only = [x.strip() for x in args.only.split(",")] if args.only else None
+    if only and (bad := set(only) - set(SOURCES)):
+        p.error(f"unknown source group(s): {', '.join(sorted(bad))}")
+    if only and "appbrain" in only and not settings.enable_appbrain:
+        logging.warning("appbrain requested but ENABLE_APPBRAIN is not set (DECISIONS.md D3): skipped")
+    try:
+        store = JsonStore(args.output) if args.dry_run else SupabaseStore(settings.supabase_url, settings.supabase_key)
+    except StorageError as e:
+        p.error(str(e))
+    summary = run(store, settings, only=only, trigger=args.trigger, code_version=_code_version())
+    print(json.dumps(summary, ensure_ascii=False, indent=1))
+    return 0 if summary["status"] in ("success", "partial") else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

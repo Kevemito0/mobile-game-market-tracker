@@ -6,3 +6,5 @@ venv/
 *.zip
 .DS_Store
 Thumbs.db
+output/
+.pytest_cache/
