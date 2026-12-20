@@ -3,7 +3,7 @@
 A zero-budget mobile game market intelligence project: game rankings, trends and long-term popularity across US, CN, GB, DE, FR, ES and IT, from official APIs, public feeds and permitted public pages.
 
 **Status: Phase 1 (data-source validation) is complete.** These are proof-of-concept collectors only. There is no database, scheduling, dashboard or trend logic yet.
-See **[DATA_SOURCE_REPORT.md](DATA_SOURCE_REPORT.md)** for the findings, coverage matrix and recommendations.
+See **[DATA_SOURCE_REPORT.md](DATA_SOURCE_REPORT.md)** for the findings, coverage matrix and recommendations, and **[DECISIONS.md](DECISIONS.md)** for the decisions taken after that review.
 
 ## Setup
 
