@@ -1,0 +1,111 @@
+{
+  "saved_at": "2026-12-20T20:14:51+00:00",
+  "total_records": 100,
+  "records": [
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "us",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_paid_all_apps",
+      "rank": 1,
+      "store_app_id": "932747118",
+      "name": "Shadowrocket",
+      "developer": "Shadow Launch Technology Limited",
+      "genre": null,
+      "release_date": "2015-04-14",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/us/app/shadowrocket/id932747118",
+      "collected_at": "2026-12-20T20:14:51+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:14:51 +0000"
+      }
+    },
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "us",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_paid_all_apps",
+      "rank": 2,
+      "store_app_id": "6793744610",
+      "name": "2AM CAM",
+      "developer": "Aiden Magarian",
+      "genre": null,
+      "release_date": "2026-08-27",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/us/app/2am-cam/id6793744610",
+      "collected_at": "2026-12-20T20:14:51+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:14:51 +0000"
+      }
+    },
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "us",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_paid_all_apps",
+      "rank": 3,
+      "store_app_id": "294934058",
+      "name": "HotSchedules",
+      "developer": "HotSchedules",
+      "genre": null,
+      "release_date": "2008-10-31",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/us/app/hotschedules/id294934058",
+      "collected_at": "2026-12-20T20:14:51+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:14:51 +0000"
+      }
+    },
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "us",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_paid_all_apps",
+      "rank": 4,
+      "store_app_id": "916366645",
+      "name": "Procreate Pocket",
+      "developer": "Savage Interactive Pty Ltd",
+      "genre": null,
+      "release_date": "2014-12-17",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/us/app/procreate-pocket/id916366645",
+      "collected_at": "2026-12-20T20:14:51+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:14:51 +0000"
+      }
+    },
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "us",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_paid_all_apps",
+      "rank": 5,
+      "store_app_id": "6805318319",
+      "name": "ROLLIE'S: 35mm Film Camera",
+      "developer": "마야크루",
+      "genre": null,
+      "release_date": "2026-09-10",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/us/app/rollies-35mm-film-camera/id6805318319",
+      "collected_at": "2026-12-20T20:14:51+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:14:51 +0000"
+      }
+    }
+  ]
+}

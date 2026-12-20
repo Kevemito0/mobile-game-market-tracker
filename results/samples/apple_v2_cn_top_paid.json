@@ -1,0 +1,111 @@
+{
+  "saved_at": "2026-12-20T20:15:08+00:00",
+  "total_records": 100,
+  "records": [
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "cn",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_paid_all_apps",
+      "rank": 1,
+      "store_app_id": "6448477521",
+      "name": "BiuBiuBiu - 空气枪",
+      "developer": "承远 李",
+      "genre": null,
+      "release_date": "2023-05-13",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/cn/app/biubiubiu-%E7%A9%BA%E6%B0%94%E6%9E%AA/id6448477521",
+      "collected_at": "2026-12-20T20:15:08+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:15:08 +0000"
+      }
+    },
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "cn",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_paid_all_apps",
+      "rank": 2,
+      "store_app_id": "6834809690",
+      "name": "DeepHarness",
+      "developer": "少波 陈",
+      "genre": null,
+      "release_date": "2026-11-15",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/cn/app/deepharness/id6834809690",
+      "collected_at": "2026-12-20T20:15:08+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:15:08 +0000"
+      }
+    },
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "cn",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_paid_all_apps",
+      "rank": 3,
+      "store_app_id": "6740246950",
+      "name": "花皮 - 同城约会，无面具社交，解压释放正念素颜",
+      "developer": "燕芳 罗",
+      "genre": null,
+      "release_date": "2025-01-09",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/cn/app/%E8%8A%B1%E7%9A%AE-%E5%90%8C%E5%9F%8E%E7%BA%A6%E4%BC%9A-%E6%97%A0%E9%9D%A2%E5%85%B7%E7%A4%BE%E4%BA%A4-%E8%A7%A3%E5%8E%8B%E9%87%8A%E6%94%BE%E6%AD%A3%E5%BF%B5%E7%B4%A0%E9%A2%9C/id6740246950",
+      "collected_at": "2026-12-20T20:15:08+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:15:08 +0000"
+      }
+    },
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "cn",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_paid_all_apps",
+      "rank": 4,
+      "store_app_id": "6818976583",
+      "name": "隐藏真探",
+      "developer": "天津星链视界信息技术有限公司",
+      "genre": null,
+      "release_date": "2026-12-08",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/cn/app/%E9%9A%90%E8%97%8F%E7%9C%9F%E6%8E%A2/id6818976583",
+      "collected_at": "2026-12-20T20:15:08+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:15:08 +0000"
+      }
+    },
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "cn",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_paid_all_apps",
+      "rank": 5,
+      "store_app_id": "6840866819",
+      "name": "Beer Tap: Fill Up",
+      "developer": "竞元 黎",
+      "genre": null,
+      "release_date": "2026-12-15",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/cn/app/beer-tap-fill-up/id6840866819",
+      "collected_at": "2026-12-20T20:15:08+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:15:08 +0000"
+      }
+    }
+  ]
+}

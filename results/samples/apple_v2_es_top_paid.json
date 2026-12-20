@@ -1,0 +1,111 @@
+{
+  "saved_at": "2026-12-20T20:16:17+00:00",
+  "total_records": 99,
+  "records": [
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "es",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_paid_all_apps",
+      "rank": 1,
+      "store_app_id": "6822194774",
+      "name": "TypeDraw: Your Notebook",
+      "developer": "Trautmann & Dorre GbR Shaped Agency",
+      "genre": null,
+      "release_date": "2026-10-20",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/es/app/typedraw-your-notebook/id6822194774",
+      "collected_at": "2026-12-20T20:16:17+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:16:17 +0000"
+      }
+    },
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "es",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_paid_all_apps",
+      "rank": 2,
+      "store_app_id": "498732510",
+      "name": "Blitzer.de PRO",
+      "developer": "Eifrig Media",
+      "genre": null,
+      "release_date": "2022-08-03",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/es/app/blitzer-de-pro/id498732510",
+      "collected_at": "2026-12-20T20:16:17+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:16:17 +0000"
+      }
+    },
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "es",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_paid_all_apps",
+      "rank": 3,
+      "store_app_id": "932747118",
+      "name": "Shadowrocket",
+      "developer": "Shadow Launch Technology Limited",
+      "genre": null,
+      "release_date": "2015-04-14",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/es/app/shadowrocket/id932747118",
+      "collected_at": "2026-12-20T20:16:17+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:16:17 +0000"
+      }
+    },
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "es",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_paid_all_apps",
+      "rank": 4,
+      "store_app_id": "373493387",
+      "name": "AnkiMobile Flashcards",
+      "developer": "Anki Software, LLC",
+      "genre": null,
+      "release_date": "2010-05-27",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/es/app/ankimobile-flashcards/id373493387",
+      "collected_at": "2026-12-20T20:16:17+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:16:17 +0000"
+      }
+    },
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "es",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_paid_all_apps",
+      "rank": 5,
+      "store_app_id": "916366645",
+      "name": "Procreate Pocket",
+      "developer": "Savage Interactive Pty Ltd",
+      "genre": null,
+      "release_date": "2014-12-17",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/es/app/procreate-pocket/id916366645",
+      "collected_at": "2026-12-20T20:16:17+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:16:17 +0000"
+      }
+    }
+  ]
+}

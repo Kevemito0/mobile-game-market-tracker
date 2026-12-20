@@ -1,0 +1,226 @@
+{
+  "saved_at": "2026-12-20T20:25:16+00:00",
+  "total_records": 20,
+  "records": [
+    {
+      "source": "9game_web_html",
+      "store": "9game_cn",
+      "country": "cn",
+      "market_scope": "9Game (九游) China only (NOT nationwide China Android)",
+      "chart": "9game_weekly",
+      "rank": 1,
+      "store_app_id": "wjmtjq",
+      "name": "我叫MT：崛起",
+      "developer": null,
+      "genre": "放置挂机 · 即时战斗",
+      "release_date": null,
+      "rating": 8.6,
+      "review_count": null,
+      "store_url": "https://a.9game.cn/wjmtjq/",
+      "collected_at": "2026-12-20T20:25:16+00:00",
+      "data_type": "actual",
+      "extra": {
+        "rating_scale": "0-10",
+        "rank_basis": "display order"
+      }
+    },
+    {
+      "source": "9game_web_html",
+      "store": "9game_cn",
+      "country": "cn",
+      "market_scope": "9Game (九游) China only (NOT nationwide China Android)",
+      "chart": "9game_weekly",
+      "rank": 2,
+      "store_app_id": "skygy",
+      "name": "光·遇",
+      "developer": null,
+      "genre": "治愈 · 唯美",
+      "release_date": null,
+      "rating": 8.1,
+      "review_count": null,
+      "store_url": "https://a.9game.cn/skygy/",
+      "collected_at": "2026-12-20T20:25:16+00:00",
+      "data_type": "actual",
+      "extra": {
+        "rating_scale": "0-10",
+        "rank_basis": "display order"
+      }
+    },
+    {
+      "source": "9game_web_html",
+      "store": "9game_cn",
+      "country": "cn",
+      "market_scope": "9Game (九游) China only (NOT nationwide China Android)",
+      "chart": "9game_weekly",
+      "rank": 3,
+      "store_app_id": "dpcqddzl1",
+      "name": "斗破苍穹：斗帝之路",
+      "developer": null,
+      "genre": "中国风 · 角色扮演",
+      "release_date": null,
+      "rating": 8.4,
+      "review_count": null,
+      "store_url": "https://a.9game.cn/dpcqddzl1/",
+      "collected_at": "2026-12-20T20:25:16+00:00",
+      "data_type": "actual",
+      "extra": {
+        "rating_scale": "0-10",
+        "rank_basis": "display order"
+      }
+    },
+    {
+      "source": "9game_web_html",
+      "store": "9game_cn",
+      "country": "cn",
+      "market_scope": "9Game (九游) China only (NOT nationwide China Android)",
+      "chart": "9game_weekly",
+      "rank": 4,
+      "store_app_id": "huangyeluandou",
+      "name": "荒野乱斗",
+      "developer": null,
+      "genre": "竞技对战 · 射击",
+      "release_date": null,
+      "rating": 8.7,
+      "review_count": null,
+      "store_url": "https://a.9game.cn/huangyeluandou/",
+      "collected_at": "2026-12-20T20:25:16+00:00",
+      "data_type": "actual",
+      "extra": {
+        "rating_scale": "0-10",
+        "rank_basis": "display order"
+      }
+    },
+    {
+      "source": "9game_web_html",
+      "store": "9game_cn",
+      "country": "cn",
+      "market_scope": "9Game (九游) China only (NOT nationwide China Android)",
+      "chart": "9game_weekly",
+      "rank": 5,
+      "store_app_id": "sgzzlb",
+      "name": "三国志·战略版",
+      "developer": null,
+      "genre": "SLG · 三国",
+      "release_date": null,
+      "rating": 9.4,
+      "review_count": null,
+      "store_url": "https://a.9game.cn/sgzzlb/",
+      "collected_at": "2026-12-20T20:25:16+00:00",
+      "data_type": "actual",
+      "extra": {
+        "rating_scale": "0-10",
+        "rank_basis": "display order"
+      }
+    },
+    {
+      "source": "9game_web_html",
+      "store": "9game_cn",
+      "country": "cn",
+      "market_scope": "9Game (九游) China only (NOT nationwide China Android)",
+      "chart": "9game_weekly",
+      "rank": 6,
+      "store_app_id": "lmjx",
+      "name": "黎明觉醒：生机",
+      "developer": null,
+      "genre": "末世废土 · 生存",
+      "release_date": null,
+      "rating": 8.3,
+      "review_count": null,
+      "store_url": "https://a.9game.cn/lmjx/",
+      "collected_at": "2026-12-20T20:25:16+00:00",
+      "data_type": "actual",
+      "extra": {
+        "rating_scale": "0-10",
+        "rank_basis": "display order"
+      }
+    },
+    {
+      "source": "9game_web_html",
+      "store": "9game_cn",
+      "country": "cn",
+      "market_scope": "9Game (九游) China only (NOT nationwide China Android)",
+      "chart": "9game_weekly",
+      "rank": 7,
+      "store_app_id": "yirenzhixia2",
+      "name": "异人之下",
+      "developer": null,
+      "genre": "国漫IP · 动作",
+      "release_date": null,
+      "rating": 8.1,
+      "review_count": null,
+      "store_url": "https://a.9game.cn/yirenzhixia2/",
+      "collected_at": "2026-12-20T20:25:16+00:00",
+      "data_type": "actual",
+      "extra": {
+        "rating_scale": "0-10",
+        "rank_basis": "display order"
+      }
+    },
+    {
+      "source": "9game_web_html",
+      "store": "9game_cn",
+      "country": "cn",
+      "market_scope": "9Game (九游) China only (NOT nationwide China Android)",
+      "chart": "9game_weekly",
+      "rank": 8,
+      "store_app_id": "zwdzjs2",
+      "name": "植物大战僵尸2",
+      "developer": null,
+      "genre": "休闲 · 塔防",
+      "release_date": null,
+      "rating": 8.5,
+      "review_count": null,
+      "store_url": "https://a.9game.cn/zwdzjs2/",
+      "collected_at": "2026-12-20T20:25:16+00:00",
+      "data_type": "actual",
+      "extra": {
+        "rating_scale": "0-10",
+        "rank_basis": "display order"
+      }
+    },
+    {
+      "source": "9game_web_html",
+      "store": "9game_cn",
+      "country": "cn",
+      "market_scope": "9Game (九游) China only (NOT nationwide China Android)",
+      "chart": "9game_weekly",
+      "rank": 9,
+      "store_app_id": "hpjy",
+      "name": "和平精英",
+      "developer": null,
+      "genre": "吃鸡 · 竞技对战",
+      "release_date": null,
+      "rating": 8.7,
+      "review_count": null,
+      "store_url": "https://a.9game.cn/hpjy/",
+      "collected_at": "2026-12-20T20:25:16+00:00",
+      "data_type": "actual",
+      "extra": {
+        "rating_scale": "0-10",
+        "rank_basis": "display order"
+      }
+    },
+    {
+      "source": "9game_web_html",
+      "store": "9game_cn",
+      "country": "cn",
+      "market_scope": "9Game (九游) China only (NOT nationwide China Android)",
+      "chart": "9game_weekly",
+      "rank": 10,
+      "store_app_id": "hanghaiwangrexuehangxian",
+      "name": "航海王热血航线",
+      "developer": null,
+      "genre": "航海王 · 动作",
+      "release_date": null,
+      "rating": 8.0,
+      "review_count": null,
+      "store_url": "https://a.9game.cn/hanghaiwangrexuehangxian/",
+      "collected_at": "2026-12-20T20:25:16+00:00",
+      "data_type": "actual",
+      "extra": {
+        "rating_scale": "0-10",
+        "rank_basis": "display order"
+      }
+    }
+  ]
+}

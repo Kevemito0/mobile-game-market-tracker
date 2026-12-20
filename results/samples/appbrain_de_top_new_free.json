@@ -1,0 +1,266 @@
+{
+  "saved_at": "2026-12-20T20:17:00+00:00",
+  "total_records": 100,
+  "records": [
+    {
+      "source": "appbrain_web",
+      "store": "google_play",
+      "country": "de",
+      "market_scope": "Google Play storefront as mirrored by AppBrain (third party)",
+      "chart": "top_new_free",
+      "rank": 1,
+      "store_app_id": "com.animal.makeover.asmr.cleaning.pet",
+      "name": "Animal Makeover: ASMR Cleaning",
+      "developer": "CAT Studio",
+      "genre": null,
+      "release_date": null,
+      "rating": 4.3,
+      "review_count": null,
+      "store_url": "https://play.google.com/store/apps/details?id=com.animal.makeover.asmr.cleaning.pet",
+      "collected_at": "2026-12-20T20:17:00+00:00",
+      "data_type": "actual (third-party mirror)",
+      "extra": {
+        "rank_change": "1",
+        "change_class": [
+          "ranking-increase"
+        ],
+        "installs_total_estimate": "360 K",
+        "installs_recent_estimate": "360 K"
+      }
+    },
+    {
+      "source": "appbrain_web",
+      "store": "google_play",
+      "country": "de",
+      "market_scope": "Google Play storefront as mirrored by AppBrain (third party)",
+      "chart": "top_new_free",
+      "rank": 2,
+      "store_app_id": "puzzle.yarn.sort.craze",
+      "name": "Yarn Sort Craze!",
+      "developer": "Brave Labs",
+      "genre": null,
+      "release_date": null,
+      "rating": 4.2,
+      "review_count": null,
+      "store_url": "https://play.google.com/store/apps/details?id=puzzle.yarn.sort.craze",
+      "collected_at": "2026-12-20T20:17:00+00:00",
+      "data_type": "actual (third-party mirror)",
+      "extra": {
+        "rank_change": "1",
+        "change_class": [
+          "ranking-decrease"
+        ],
+        "installs_total_estimate": "2.1 M",
+        "installs_recent_estimate": "2.1 M"
+      }
+    },
+    {
+      "source": "appbrain_web",
+      "store": "google_play",
+      "country": "de",
+      "market_scope": "Google Play storefront as mirrored by AppBrain (third party)",
+      "chart": "top_new_free",
+      "rank": 3,
+      "store_app_id": "com.h.punch.wall.escape",
+      "name": "Wall Punch 3D: Prison Escape",
+      "developer": "Unicorn Studio Official",
+      "genre": null,
+      "release_date": null,
+      "rating": 1.2,
+      "review_count": null,
+      "store_url": "https://play.google.com/store/apps/details?id=com.h.punch.wall.escape",
+      "collected_at": "2026-12-20T20:17:00+00:00",
+      "data_type": "actual (third-party mirror)",
+      "extra": {
+        "rank_change": "2",
+        "change_class": [
+          "ranking-increase"
+        ],
+        "installs_total_estimate": "200 K",
+        "installs_recent_estimate": "200 K"
+      }
+    },
+    {
+      "source": "appbrain_web",
+      "store": "google_play",
+      "country": "de",
+      "market_scope": "Google Play storefront as mirrored by AppBrain (third party)",
+      "chart": "top_new_free",
+      "rank": 4,
+      "store_app_id": "net.apex_designs.pb3",
+      "name": "Payback 3",
+      "developer": "Apex Designs Games LLP",
+      "genre": null,
+      "release_date": null,
+      "rating": 4.8,
+      "review_count": null,
+      "store_url": "https://play.google.com/store/apps/details?id=net.apex_designs.pb3",
+      "collected_at": "2026-12-20T20:17:00+00:00",
+      "data_type": "actual (third-party mirror)",
+      "extra": {
+        "rank_change": "1",
+        "change_class": [
+          "ranking-decrease"
+        ],
+        "installs_total_estimate": "4.2 M",
+        "installs_recent_estimate": "4.2 M"
+      }
+    },
+    {
+      "source": "appbrain_web",
+      "store": "google_play",
+      "country": "de",
+      "market_scope": "Google Play storefront as mirrored by AppBrain (third party)",
+      "chart": "top_new_free",
+      "rank": 5,
+      "store_app_id": "com.elementagames.silverpalace.google",
+      "name": "Silver Palace",
+      "developer": "Elementa Games",
+      "genre": null,
+      "release_date": null,
+      "rating": 3.5,
+      "review_count": null,
+      "store_url": "https://play.google.com/store/apps/details?id=com.elementagames.silverpalace.google",
+      "collected_at": "2026-12-20T20:17:00+00:00",
+      "data_type": "actual (third-party mirror)",
+      "extra": {
+        "rank_change": "1",
+        "change_class": [
+          "ranking-decrease"
+        ],
+        "installs_total_estimate": "2.7 M",
+        "installs_recent_estimate": "2.7 M"
+      }
+    },
+    {
+      "source": "appbrain_web",
+      "store": "google_play",
+      "country": "de",
+      "market_scope": "Google Play storefront as mirrored by AppBrain (third party)",
+      "chart": "top_new_free",
+      "rank": 6,
+      "store_app_id": "com.alexb.skyscraper",
+      "name": "Skyscraper Simulator",
+      "developer": "SayGames Ltd",
+      "genre": null,
+      "release_date": null,
+      "rating": 4.6,
+      "review_count": null,
+      "store_url": "https://play.google.com/store/apps/details?id=com.alexb.skyscraper",
+      "collected_at": "2026-12-20T20:17:00+00:00",
+      "data_type": "actual (third-party mirror)",
+      "extra": {
+        "rank_change": "=",
+        "change_class": [
+          "ranking-equal"
+        ],
+        "installs_total_estimate": "510 K",
+        "installs_recent_estimate": "500 K"
+      }
+    },
+    {
+      "source": "appbrain_web",
+      "store": "google_play",
+      "country": "de",
+      "market_scope": "Google Play storefront as mirrored by AppBrain (third party)",
+      "chart": "top_new_free",
+      "rank": 7,
+      "store_app_id": "com.playstrom.keycap",
+      "name": "My KeyCap — ASMR Clicker",
+      "developer": "SayGames Ltd",
+      "genre": null,
+      "release_date": null,
+      "rating": 3.7,
+      "review_count": null,
+      "store_url": "https://play.google.com/store/apps/details?id=com.playstrom.keycap",
+      "collected_at": "2026-12-20T20:17:00+00:00",
+      "data_type": "actual (third-party mirror)",
+      "extra": {
+        "rank_change": "1",
+        "change_class": [
+          "ranking-increase"
+        ],
+        "installs_total_estimate": "1.4 M",
+        "installs_recent_estimate": "1.4 M"
+      }
+    },
+    {
+      "source": "appbrain_web",
+      "store": "google_play",
+      "country": "de",
+      "market_scope": "Google Play storefront as mirrored by AppBrain (third party)",
+      "chart": "top_new_free",
+      "rank": 8,
+      "store_app_id": "puzzle.sand.art.drop",
+      "name": "Sand Tap!",
+      "developer": "kiwilab",
+      "genre": null,
+      "release_date": null,
+      "rating": 4.6,
+      "review_count": null,
+      "store_url": "https://play.google.com/store/apps/details?id=puzzle.sand.art.drop",
+      "collected_at": "2026-12-20T20:17:00+00:00",
+      "data_type": "actual (third-party mirror)",
+      "extra": {
+        "rank_change": "4",
+        "change_class": [
+          "ranking-increase"
+        ],
+        "installs_total_estimate": "66 K",
+        "installs_recent_estimate": "66 K"
+      }
+    },
+    {
+      "source": "appbrain_web",
+      "store": "google_play",
+      "country": "de",
+      "market_scope": "Google Play storefront as mirrored by AppBrain (third party)",
+      "chart": "top_new_free",
+      "rank": 9,
+      "store_app_id": "com.pg.slice",
+      "name": "Slice Away! - Physics Puzzle",
+      "developer": "Pickcel Games",
+      "genre": null,
+      "release_date": null,
+      "rating": 4.8,
+      "review_count": null,
+      "store_url": "https://play.google.com/store/apps/details?id=com.pg.slice",
+      "collected_at": "2026-12-20T20:17:00+00:00",
+      "data_type": "actual (third-party mirror)",
+      "extra": {
+        "rank_change": "=",
+        "change_class": [
+          "ranking-equal"
+        ],
+        "installs_total_estimate": "9.7 K",
+        "installs_recent_estimate": "9.7 K"
+      }
+    },
+    {
+      "source": "appbrain_web",
+      "store": "google_play",
+      "country": "de",
+      "market_scope": "Google Play storefront as mirrored by AppBrain (third party)",
+      "chart": "top_new_free",
+      "rank": 10,
+      "store_app_id": "com.playstrom.detonateit",
+      "name": "Detonate It - Destroy Puzzle",
+      "developer": "SayGames Ltd",
+      "genre": null,
+      "release_date": null,
+      "rating": 4.5,
+      "review_count": null,
+      "store_url": "https://play.google.com/store/apps/details?id=com.playstrom.detonateit",
+      "collected_at": "2026-12-20T20:17:00+00:00",
+      "data_type": "actual (third-party mirror)",
+      "extra": {
+        "rank_change": "3",
+        "change_class": [
+          "ranking-decrease"
+        ],
+        "installs_total_estimate": "130 K",
+        "installs_recent_estimate": "130 K"
+      }
+    }
+  ]
+}

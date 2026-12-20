@@ -1,0 +1,111 @@
+{
+  "saved_at": "2026-12-20T20:16:34+00:00",
+  "total_records": 98,
+  "records": [
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "it",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_paid_all_apps",
+      "rank": 1,
+      "store_app_id": "6805318319",
+      "name": "ROLLIE'S: Fotocamera analogica",
+      "developer": "마야크루",
+      "genre": null,
+      "release_date": "2026-09-28",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/it/app/rollies-fotocamera-analogica/id6805318319",
+      "collected_at": "2026-12-20T20:16:34+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:16:34 +0000"
+      }
+    },
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "it",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_paid_all_apps",
+      "rank": 2,
+      "store_app_id": "1200416157",
+      "name": "e-Connect",
+      "developer": "EL.MO. SPA",
+      "genre": null,
+      "release_date": "2017-02-24",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/it/app/e-connect/id1200416157",
+      "collected_at": "2026-12-20T20:16:34+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:16:34 +0000"
+      }
+    },
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "it",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_paid_all_apps",
+      "rank": 3,
+      "store_app_id": "498732510",
+      "name": "Blitzer.de PRO",
+      "developer": "Eifrig Media",
+      "genre": null,
+      "release_date": "2022-08-03",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/it/app/blitzer-de-pro/id498732510",
+      "collected_at": "2026-12-20T20:16:34+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:16:34 +0000"
+      }
+    },
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "it",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_paid_all_apps",
+      "rank": 4,
+      "store_app_id": "932747118",
+      "name": "Shadowrocket",
+      "developer": "Shadow Launch Technology Limited",
+      "genre": null,
+      "release_date": "2015-04-14",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/it/app/shadowrocket/id932747118",
+      "collected_at": "2026-12-20T20:16:34+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:16:34 +0000"
+      }
+    },
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "it",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_paid_all_apps",
+      "rank": 5,
+      "store_app_id": "6822194774",
+      "name": "TypeDraw: Your Notebook",
+      "developer": "Trautmann & Dorre GbR Shaped Agency",
+      "genre": null,
+      "release_date": "2026-10-20",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/it/app/typedraw-your-notebook/id6822194774",
+      "collected_at": "2026-12-20T20:16:34+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:16:34 +0000"
+      }
+    }
+  ]
+}

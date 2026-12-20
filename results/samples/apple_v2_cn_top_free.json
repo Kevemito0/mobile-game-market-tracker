@@ -1,0 +1,111 @@
+{
+  "saved_at": "2026-12-20T20:15:05+00:00",
+  "total_records": 100,
+  "records": [
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "cn",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_free_all_apps",
+      "rank": 1,
+      "store_app_id": "1485191072",
+      "name": "抖音商城-下单返积分、退货包运费",
+      "developer": "Beijing Douyin Technology Co., Ltd.",
+      "genre": null,
+      "release_date": "2019-11-08",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/cn/app/%E6%8A%96%E9%9F%B3%E5%95%86%E5%9F%8E-%E4%B8%8B%E5%8D%95%E8%BF%94%E7%A7%AF%E5%88%86-%E9%80%80%E8%B4%A7%E5%8C%85%E8%BF%90%E8%B4%B9/id1485191072",
+      "collected_at": "2026-12-20T20:15:05+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:15:05 +0000"
+      }
+    },
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "cn",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_free_all_apps",
+      "rank": 2,
+      "store_app_id": "6745890963",
+      "name": "红果漫剧 - 热门精彩漫剧",
+      "developer": "Hainan Yuyue Technology Co., Ltd.",
+      "genre": null,
+      "release_date": "2025-12-08",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/cn/app/%E7%BA%A2%E6%9E%9C%E6%BC%AB%E5%89%A7-%E7%83%AD%E9%97%A8%E7%B2%BE%E5%BD%A9%E6%BC%AB%E5%89%A7/id6745890963",
+      "collected_at": "2026-12-20T20:15:05+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:15:05 +0000"
+      }
+    },
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "cn",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_free_all_apps",
+      "rank": 3,
+      "store_app_id": "6451407032",
+      "name": "红果短剧 - 好内容多品类随心看",
+      "developer": "Beijing Bimo Liuxiang Technology Co., Ltd.",
+      "genre": null,
+      "release_date": "2023-08-13",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/cn/app/%E7%BA%A2%E6%9E%9C%E7%9F%AD%E5%89%A7-%E5%A5%BD%E5%86%85%E5%AE%B9%E5%A4%9A%E5%93%81%E7%B1%BB%E9%9A%8F%E5%BF%83%E7%9C%8B/id6451407032",
+      "collected_at": "2026-12-20T20:15:05+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:15:05 +0000"
+      }
+    },
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "cn",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_free_all_apps",
+      "rank": 4,
+      "store_app_id": "6459478672",
+      "name": "豆包 - 生活工作 AI 助手",
+      "developer": "Beijing Chuntian Zhiyun Technology Co., Ltd.",
+      "genre": null,
+      "release_date": "2023-08-24",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/cn/app/%E8%B1%86%E5%8C%85-%E7%94%9F%E6%B4%BB%E5%B7%A5%E4%BD%9C-ai-%E5%8A%A9%E6%89%8B/id6459478672",
+      "collected_at": "2026-12-20T20:15:05+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:15:05 +0000"
+      }
+    },
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "cn",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_free_all_apps",
+      "rank": 5,
+      "store_app_id": "6466733523",
+      "name": "千问 - 阿里AI助手",
+      "developer": "Shanghai Zhixin Puhui Technology Co., Ltd.",
+      "genre": null,
+      "release_date": "2023-10-31",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/cn/app/%E5%8D%83%E9%97%AE-%E9%98%BF%E9%87%8Cai%E5%8A%A9%E6%89%8B/id6466733523",
+      "collected_at": "2026-12-20T20:15:05+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:15:05 +0000"
+      }
+    }
+  ]
+}

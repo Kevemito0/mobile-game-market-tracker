@@ -1,0 +1,240 @@
+{
+  "saved_at": "2026-12-20T20:19:59+00:00",
+  "total_records": 9,
+  "records": [
+    {
+      "source": "appbrain_web",
+      "store": "google_play",
+      "country": "it",
+      "market_scope": "Google Play storefront as mirrored by AppBrain (third party)",
+      "chart": "top_new_paid",
+      "rank": 1,
+      "store_app_id": "com.slugdisco.pathogenic",
+      "name": "Pathogenic",
+      "developer": "Slug Disco",
+      "genre": null,
+      "release_date": null,
+      "rating": 4.8,
+      "review_count": null,
+      "store_url": "https://play.google.com/store/apps/details?id=com.slugdisco.pathogenic",
+      "collected_at": "2026-12-20T20:19:59+00:00",
+      "data_type": "actual (third-party mirror)",
+      "extra": {
+        "rank_change": "=",
+        "change_class": [
+          "ranking-equal"
+        ],
+        "installs_total_estimate": "3.6 K",
+        "installs_recent_estimate": "3.6 K"
+      }
+    },
+    {
+      "source": "appbrain_web",
+      "store": "google_play",
+      "country": "it",
+      "market_scope": "Google Play storefront as mirrored by AppBrain (third party)",
+      "chart": "top_new_paid",
+      "rank": 2,
+      "store_app_id": "com.zeptolab.ctr.remastered",
+      "name": "Cut the Rope Remastered",
+      "developer": "ZeptoLab",
+      "genre": null,
+      "release_date": null,
+      "rating": 4.2,
+      "review_count": null,
+      "store_url": "https://play.google.com/store/apps/details?id=com.zeptolab.ctr.remastered",
+      "collected_at": "2026-12-20T20:19:59+00:00",
+      "data_type": "actual (third-party mirror)",
+      "extra": {
+        "rank_change": "=",
+        "change_class": [
+          "ranking-equal"
+        ],
+        "installs_total_estimate": "11 K",
+        "installs_recent_estimate": "11 K"
+      }
+    },
+    {
+      "source": "appbrain_web",
+      "store": "google_play",
+      "country": "it",
+      "market_scope": "Google Play storefront as mirrored by AppBrain (third party)",
+      "chart": "top_new_paid",
+      "rank": 3,
+      "store_app_id": "com.adhoc.dispatch",
+      "name": "Dispatch",
+      "developer": "AdHoc Studio, Inc.",
+      "genre": null,
+      "release_date": null,
+      "rating": 4.8,
+      "review_count": null,
+      "store_url": "https://play.google.com/store/apps/details?id=com.adhoc.dispatch",
+      "collected_at": "2026-12-20T20:19:59+00:00",
+      "data_type": "actual (third-party mirror)",
+      "extra": {
+        "rank_change": "=",
+        "change_class": [
+          "ranking-equal"
+        ],
+        "installs_total_estimate": "12 K",
+        "installs_recent_estimate": "12 K"
+      }
+    },
+    {
+      "source": "appbrain_web",
+      "store": "google_play",
+      "country": "it",
+      "market_scope": "Google Play storefront as mirrored by AppBrain (third party)",
+      "chart": "top_new_paid",
+      "rank": 4,
+      "store_app_id": "com.space.kick.the.toy.smash.physics.game",
+      "name": "Smack Talk Dummy",
+      "developer": "SPACE INC 786",
+      "genre": null,
+      "release_date": null,
+      "rating": 0.0,
+      "review_count": null,
+      "store_url": "https://play.google.com/store/apps/details?id=com.space.kick.the.toy.smash.physics.game",
+      "collected_at": "2026-12-20T20:19:59+00:00",
+      "data_type": "actual (third-party mirror)",
+      "extra": {
+        "rank_change": "new",
+        "change_class": [
+          "ranking-new"
+        ],
+        "installs_total_estimate": "7",
+        "installs_recent_estimate": "7"
+      }
+    },
+    {
+      "source": "appbrain_web",
+      "store": "google_play",
+      "country": "it",
+      "market_scope": "Google Play storefront as mirrored by AppBrain (third party)",
+      "chart": "top_new_paid",
+      "rank": 5,
+      "store_app_id": "com.ps.bus.driving.game",
+      "name": "Egg Snach: Obby Run Adventure",
+      "developer": "Play Street",
+      "genre": null,
+      "release_date": null,
+      "rating": 0.0,
+      "review_count": null,
+      "store_url": "https://play.google.com/store/apps/details?id=com.ps.bus.driving.game",
+      "collected_at": "2026-12-20T20:19:59+00:00",
+      "data_type": "actual (third-party mirror)",
+      "extra": {
+        "rank_change": "1",
+        "change_class": [
+          "ranking-decrease"
+        ],
+        "installs_total_estimate": "120 K",
+        "installs_recent_estimate": "120 K"
+      }
+    },
+    {
+      "source": "appbrain_web",
+      "store": "google_play",
+      "country": "it",
+      "market_scope": "Google Play storefront as mirrored by AppBrain (third party)",
+      "chart": "top_new_paid",
+      "rank": 6,
+      "store_app_id": "com.thunderful.replaced4mobile",
+      "name": "REPLACED",
+      "developer": "Atari, Inc.",
+      "genre": null,
+      "release_date": null,
+      "rating": 4.0,
+      "review_count": null,
+      "store_url": "https://play.google.com/store/apps/details?id=com.thunderful.replaced4mobile",
+      "collected_at": "2026-12-20T20:19:59+00:00",
+      "data_type": "actual (third-party mirror)",
+      "extra": {
+        "rank_change": "1",
+        "change_class": [
+          "ranking-decrease"
+        ],
+        "installs_total_estimate": "2.6 K",
+        "installs_recent_estimate": "2.6 K"
+      }
+    },
+    {
+      "source": "appbrain_web",
+      "store": "google_play",
+      "country": "it",
+      "market_scope": "Google Play storefront as mirrored by AppBrain (third party)",
+      "chart": "top_new_paid",
+      "rank": 7,
+      "store_app_id": "com.SecretModeLimited.EverythingisCrab",
+      "name": "Everything is Crab",
+      "developer": "Secret Mode Ltd",
+      "genre": null,
+      "release_date": null,
+      "rating": 3.9,
+      "review_count": null,
+      "store_url": "https://play.google.com/store/apps/details?id=com.SecretModeLimited.EverythingisCrab",
+      "collected_at": "2026-12-20T20:19:59+00:00",
+      "data_type": "actual (third-party mirror)",
+      "extra": {
+        "rank_change": "1",
+        "change_class": [
+          "ranking-decrease"
+        ],
+        "installs_total_estimate": "7.9 K",
+        "installs_recent_estimate": "7.9 K"
+      }
+    },
+    {
+      "source": "appbrain_web",
+      "store": "google_play",
+      "country": "it",
+      "market_scope": "Google Play storefront as mirrored by AppBrain (third party)",
+      "chart": "top_new_paid",
+      "rank": 8,
+      "store_app_id": "com.playdead.inside.full",
+      "name": "INSIDE",
+      "developer": "Playdead",
+      "genre": null,
+      "release_date": null,
+      "rating": 4.4,
+      "review_count": null,
+      "store_url": "https://play.google.com/store/apps/details?id=com.playdead.inside.full",
+      "collected_at": "2026-12-20T20:19:59+00:00",
+      "data_type": "actual (third-party mirror)",
+      "extra": {
+        "rank_change": "new",
+        "change_class": [
+          "ranking-new"
+        ],
+        "installs_total_estimate": "21 K",
+        "installs_recent_estimate": "21 K"
+      }
+    },
+    {
+      "source": "appbrain_web",
+      "store": "google_play",
+      "country": "it",
+      "market_scope": "Google Play storefront as mirrored by AppBrain (third party)",
+      "chart": "top_new_paid",
+      "rank": 9,
+      "store_app_id": "com.gsz.ultimate.fighter.martial.arts.battle.arena.game",
+      "name": "GILLA",
+      "developer": "GamerzStudioz",
+      "genre": null,
+      "release_date": null,
+      "rating": 1.0,
+      "review_count": null,
+      "store_url": "https://play.google.com/store/apps/details?id=com.gsz.ultimate.fighter.martial.arts.battle.arena.game",
+      "collected_at": "2026-12-20T20:19:59+00:00",
+      "data_type": "actual (third-party mirror)",
+      "extra": {
+        "rank_change": "2",
+        "change_class": [
+          "ranking-decrease"
+        ],
+        "installs_total_estimate": "65 K",
+        "installs_recent_estimate": "65 K"
+      }
+    }
+  ]
+}

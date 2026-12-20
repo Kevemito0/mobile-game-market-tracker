@@ -1,0 +1,106 @@
+apple legacy us top_free: ok=True n=100 
+apple legacy us top_paid: ok=True n=99 
+apple legacy us top_grossing: ok=True n=100 
+apple legacy us new_apps: ok=True n=109 
+apple legacy us new_free: ok=True n=108 
+apple legacy us new_paid: ok=True n=110 
+apple v2 us top_free: ok=True n=100 
+apple v2 us top_paid: ok=True n=100 
+apple legacy cn top_free: ok=True n=100 
+apple legacy cn top_paid: ok=True n=100 
+apple legacy cn top_grossing: ok=True n=100 
+apple legacy cn new_apps: ok=True n=103 
+apple legacy cn new_free: ok=True n=103 
+apple legacy cn new_paid: ok=True n=101 
+apple v2 cn top_free: ok=True n=100 
+apple v2 cn top_paid: ok=True n=100 
+apple legacy gb top_free: ok=True n=100 
+apple legacy gb top_paid: ok=True n=97 
+apple legacy gb top_grossing: ok=True n=100 
+apple legacy gb new_apps: ok=True n=110 
+apple legacy gb new_free: ok=True n=110 
+apple legacy gb new_paid: ok=True n=109 
+apple v2 gb top_free: ok=True n=100 
+apple v2 gb top_paid: ok=True n=96 
+apple legacy de top_free: ok=True n=100 
+apple legacy de top_paid: ok=True n=97 
+apple legacy de top_grossing: ok=True n=100 
+apple legacy de new_apps: ok=True n=110 
+apple legacy de new_free: ok=True n=110 
+apple legacy de new_paid: ok=True n=110 
+apple v2 de top_free: ok=True n=100 
+apple v2 de top_paid: ok=True n=100 
+apple legacy fr top_free: ok=True n=100 
+apple legacy fr top_paid: ok=True n=98 
+apple legacy fr top_grossing: ok=True n=100 
+apple legacy fr new_apps: ok=True n=109 
+apple legacy fr new_free: ok=True n=110 
+apple legacy fr new_paid: ok=True n=109 
+apple v2 fr top_free: ok=True n=100 
+apple v2 fr top_paid: ok=True n=98 
+apple legacy es top_free: ok=True n=100 
+apple legacy es top_paid: ok=True n=97 
+apple legacy es top_grossing: ok=True n=100 
+apple legacy es new_apps: ok=True n=110 
+apple legacy es new_free: ok=True n=110 
+apple legacy es new_paid: ok=True n=109 
+apple v2 es top_free: ok=True n=100 
+apple v2 es top_paid: ok=True n=99 
+apple legacy it top_free: ok=True n=100 
+apple legacy it top_paid: ok=True n=98 
+apple legacy it top_grossing: ok=True n=100 
+apple legacy it new_apps: ok=True n=110 
+apple legacy it new_free: ok=True n=110 
+apple legacy it new_paid: ok=True n=110 
+apple v2 it top_free: ok=True n=100 
+apple v2 it top_paid: ok=True n=98 
+apple legacy us top_free limit=200: 100
+apple legacy us top_free_ipad: 100 None
+appbrain us top_free: ok=True n=100 
+appbrain us top_paid: ok=True n=99 
+appbrain us top_grossing: ok=True n=98 
+appbrain us top_new_free: ok=True n=100 
+appbrain us top_new_paid: ok=True n=24 
+appbrain gb top_free: ok=True n=100 
+appbrain gb top_paid: ok=True n=99 
+appbrain gb top_grossing: ok=True n=99 
+appbrain gb top_new_free: ok=True n=100 
+appbrain gb top_new_paid: ok=True n=12 
+appbrain de top_free: ok=True n=100 
+appbrain de top_paid: ok=True n=99 
+appbrain de top_grossing: ok=True n=99 
+appbrain de top_new_free: ok=True n=100 
+appbrain de top_new_paid: ok=True n=16 
+appbrain fr top_free: ok=True n=100 
+appbrain fr top_paid: ok=True n=56 
+appbrain fr top_grossing: ok=True n=99 
+appbrain fr top_new_free: ok=True n=100 
+appbrain fr top_new_paid: ok=True n=13 
+appbrain es top_free: ok=False n=0 HTTP 429: <!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1.0,minimum-scale=1.0">
+        <title>AppBrain</titl
+Stopping AppBrain run: source is refusing requests
+gplay chart probe us: 200 {"tabs_found": ["apps_topgrossing", "apps_topselling_free", "apps_topselling_paid"], "other_clusters": [{"cluster": 0, "n_apps": 20, "first_ids": ["co
+gplay chart probe cn: 200 {"tabs_found": ["apps_topgrossing", "apps_topselling_free", "apps_topselling_paid"], "other_clusters": [{"cluster": 0, "n_apps": 5, "first_ids": ["com
+gplay chart probe gb: 200 {"tabs_found": ["apps_topgrossing", "apps_topselling_free", "apps_topselling_paid"], "other_clusters": [{"cluster": 0, "n_apps": 20, "first_ids": ["co
+gplay chart probe de: 200 {"tabs_found": ["apps_topgrossing", "apps_topselling_free", "apps_topselling_paid"], "other_clusters": [{"cluster": 0, "n_apps": 20, "first_ids": ["co
+gplay chart probe fr: 200 {"tabs_found": ["apps_topgrossing", "apps_topselling_free", "apps_topselling_paid"], "other_clusters": [{"cluster": 0, "n_apps": 20, "first_ids": ["co
+gplay chart probe es: 200 {"tabs_found": ["apps_topgrossing", "apps_topselling_free", "apps_topselling_paid"], "other_clusters": [{"cluster": 0, "n_apps": 20, "first_ids": ["co
+gplay chart probe it: 200 {"tabs_found": ["apps_topgrossing", "apps_topselling_free", "apps_topselling_paid"], "other_clusters": [{"cluster": 0, "n_apps": 20, "first_ids": ["co
+gplay details us com.scopely.monopolygo: 200  {'genre': 'Board', 'released': 'Apr 11, 2023', 'score': 4.5888205, 'ratings': 3248599}
+gplay details us com.roblox.client: 200  {'genre': 'Adventure', 'released': 'Jul 15, 2014', 'score': 4.2685595, 'ratings': 54910932}
+gplay details us com.dreamgames.royalmatch: 200  {'genre': 'Puzzle', 'released': 'Feb 25, 2021', 'score': 4.635331, 'ratings': 11130116}
+gplay details de com.mergegames.gossipharbor: 200  {'genre': 'Puzzle', 'released': 'Sep 9, 2022', 'score': 3.830672, 'ratings': 759598}
+gplay details de com.moonactive.coinmaster: 200  {'genre': 'Casual', 'released': 'Mar 17, 2016', 'score': 4.6099606, 'ratings': 10432119}
+gplay details de com.dreamgames.royalmatch: 200  {'genre': 'Puzzle', 'released': 'Feb 25, 2021', 'score': 4.4619823, 'ratings': 11130266}
+taptap hot: n=10
+taptap reserve: n=10
+taptap pop: n=10
+taptap new: n=10
+taptap sell: n=10
+taptap in_app_event_reserve: n=10
+taptap exclusive: n=10
+taptap action: n=10

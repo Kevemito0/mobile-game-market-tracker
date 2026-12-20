@@ -1,0 +1,111 @@
+{
+  "saved_at": "2026-12-20T20:16:00+00:00",
+  "total_records": 98,
+  "records": [
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "fr",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_paid_all_apps",
+      "rank": 1,
+      "store_app_id": "498732510",
+      "name": "Blitzer.de PRO",
+      "developer": "Eifrig Media",
+      "genre": null,
+      "release_date": "2023-01-26",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/fr/app/blitzer-de-pro/id498732510",
+      "collected_at": "2026-12-20T20:16:00+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:15:59 +0000"
+      }
+    },
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "fr",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_paid_all_apps",
+      "rank": 2,
+      "store_app_id": "373493387",
+      "name": "AnkiMobile Flashcards",
+      "developer": "Anki Software, LLC",
+      "genre": null,
+      "release_date": "2010-05-27",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/fr/app/ankimobile-flashcards/id373493387",
+      "collected_at": "2026-12-20T20:16:00+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:15:59 +0000"
+      }
+    },
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "fr",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_paid_all_apps",
+      "rank": 3,
+      "store_app_id": "6805318319",
+      "name": "ROLLIE'S: Photo argentique",
+      "developer": "마야크루",
+      "genre": null,
+      "release_date": "2026-09-28",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/fr/app/rollies-photo-argentique/id6805318319",
+      "collected_at": "2026-12-20T20:16:00+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:15:59 +0000"
+      }
+    },
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "fr",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_paid_all_apps",
+      "rank": 4,
+      "store_app_id": "932747118",
+      "name": "Shadowrocket",
+      "developer": "Shadow Launch Technology Limited",
+      "genre": null,
+      "release_date": "2015-04-14",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/fr/app/shadowrocket/id932747118",
+      "collected_at": "2026-12-20T20:16:00+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:15:59 +0000"
+      }
+    },
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "fr",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_paid_all_apps",
+      "rank": 5,
+      "store_app_id": "1241909999",
+      "name": "WorkOutDoors",
+      "developer": "CCS Ltd",
+      "genre": null,
+      "release_date": "2017-07-13",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/fr/app/workoutdoors/id1241909999",
+      "collected_at": "2026-12-20T20:16:00+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:15:59 +0000"
+      }
+    }
+  ]
+}

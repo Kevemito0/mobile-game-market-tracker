@@ -1,0 +1,111 @@
+{
+  "saved_at": "2026-12-20T20:15:23+00:00",
+  "total_records": 100,
+  "records": [
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "gb",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_free_all_apps",
+      "rank": 1,
+      "store_app_id": "6760173601",
+      "name": "Muse from Meta",
+      "developer": "Meta Platforms, Inc.",
+      "genre": null,
+      "release_date": "2026-11-23",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/gb/app/muse-from-meta/id6760173601",
+      "collected_at": "2026-12-20T20:15:23+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:15:23 +0000"
+      }
+    },
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "gb",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_free_all_apps",
+      "rank": 2,
+      "store_app_id": "6762010774",
+      "name": "CrownCards - Trading Cards",
+      "developer": "CrownCards",
+      "genre": null,
+      "release_date": "2026-06-03",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/gb/app/crowncards-trading-cards/id6762010774",
+      "collected_at": "2026-12-20T20:15:23+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:15:23 +0000"
+      }
+    },
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "gb",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_free_all_apps",
+      "rank": 3,
+      "store_app_id": "6737119425",
+      "name": "GOV.UK One Login",
+      "developer": "Government Digital Service",
+      "genre": null,
+      "release_date": "2025-06-09",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/gb/app/gov-uk-one-login/id6737119425",
+      "collected_at": "2026-12-20T20:15:23+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:15:23 +0000"
+      }
+    },
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "gb",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_free_all_apps",
+      "rank": 4,
+      "store_app_id": "1591214233",
+      "name": "InPost UK",
+      "developer": "InPost UK Ltd",
+      "genre": null,
+      "release_date": "2021-11-23",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/gb/app/inpost-uk/id1591214233",
+      "collected_at": "2026-12-20T20:15:23+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:15:23 +0000"
+      }
+    },
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "gb",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_free_all_apps",
+      "rank": 5,
+      "store_app_id": "6448311069",
+      "name": "ChatGPT",
+      "developer": "OpenAI OpCo, LLC",
+      "genre": null,
+      "release_date": "2023-05-24",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/gb/app/chatgpt/id6448311069",
+      "collected_at": "2026-12-20T20:15:23+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:15:23 +0000"
+      }
+    }
+  ]
+}

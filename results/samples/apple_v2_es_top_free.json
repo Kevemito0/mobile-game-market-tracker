@@ -1,0 +1,111 @@
+{
+  "saved_at": "2026-12-20T20:16:15+00:00",
+  "total_records": 100,
+  "records": [
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "es",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_free_all_apps",
+      "rank": 1,
+      "store_app_id": "6760173601",
+      "name": "Muse from Meta",
+      "developer": "Meta Platforms, Inc.",
+      "genre": null,
+      "release_date": "2026-12-06",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/es/app/muse-from-meta/id6760173601",
+      "collected_at": "2026-12-20T20:16:15+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:16:15 +0000"
+      }
+    },
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "es",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_free_all_apps",
+      "rank": 2,
+      "store_app_id": "1636235979",
+      "name": "ReelShort: ¡Miniseries Ya!",
+      "developer": "NewLeaf Publishing",
+      "genre": null,
+      "release_date": "2022-09-18",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/es/app/reelshort-miniseries-ya/id1636235979",
+      "collected_at": "2026-12-20T20:16:15+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:16:15 +0000"
+      }
+    },
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "es",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_free_all_apps",
+      "rank": 3,
+      "store_app_id": "6473753684",
+      "name": "Claude by Anthropic",
+      "developer": "Anthropic PBC",
+      "genre": null,
+      "release_date": "2024-05-13",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/es/app/claude-by-anthropic/id6473753684",
+      "collected_at": "2026-12-20T20:16:15+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:16:15 +0000"
+      }
+    },
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "es",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_free_all_apps",
+      "rank": 4,
+      "store_app_id": "948041023",
+      "name": "TuLotero compra Lotería online",
+      "developer": "TuLotero",
+      "genre": null,
+      "release_date": "2015-01-28",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/es/app/tulotero-compra-loter%C3%ADa-online/id948041023",
+      "collected_at": "2026-12-20T20:16:15+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:16:15 +0000"
+      }
+    },
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "es",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_free_all_apps",
+      "rank": 5,
+      "store_app_id": "6448311069",
+      "name": "ChatGPT",
+      "developer": "OpenAI OpCo, LLC",
+      "genre": null,
+      "release_date": "2023-05-30",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/es/app/chatgpt/id6448311069",
+      "collected_at": "2026-12-20T20:16:15+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:16:15 +0000"
+      }
+    }
+  ]
+}

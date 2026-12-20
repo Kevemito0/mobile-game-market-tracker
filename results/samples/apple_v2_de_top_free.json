@@ -1,0 +1,111 @@
+{
+  "saved_at": "2026-12-20T20:15:40+00:00",
+  "total_records": 100,
+  "records": [
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "de",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_free_all_apps",
+      "rank": 1,
+      "store_app_id": "6760173601",
+      "name": "Muse von Meta",
+      "developer": "Meta Platforms, Inc.",
+      "genre": null,
+      "release_date": "2026-12-06",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/de/app/muse-von-meta/id6760173601",
+      "collected_at": "2026-12-20T20:15:40+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:15:40 +0000"
+      }
+    },
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "de",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_free_all_apps",
+      "rank": 2,
+      "store_app_id": "6742321547",
+      "name": "i-Kfz",
+      "developer": "Kraftfahrt-Bundesamt",
+      "genre": null,
+      "release_date": "2025-11-05",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/de/app/i-kfz/id6742321547",
+      "collected_at": "2026-12-20T20:15:40+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:15:40 +0000"
+      }
+    },
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "de",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_free_all_apps",
+      "rank": 3,
+      "store_app_id": "6473753684",
+      "name": "Claude by Anthropic",
+      "developer": "Anthropic PBC",
+      "genre": null,
+      "release_date": "2024-05-13",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/de/app/claude-by-anthropic/id6473753684",
+      "collected_at": "2026-12-20T20:15:40+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:15:40 +0000"
+      }
+    },
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "de",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_free_all_apps",
+      "rank": 4,
+      "store_app_id": "6737608605",
+      "name": "AOK Ident",
+      "developer": "AOK Mein Leben GbR",
+      "genre": null,
+      "release_date": "2025-01-15",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/de/app/aok-ident/id6737608605",
+      "collected_at": "2026-12-20T20:15:40+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:15:40 +0000"
+      }
+    },
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "de",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_free_all_apps",
+      "rank": 5,
+      "store_app_id": "6448311069",
+      "name": "ChatGPT",
+      "developer": "OpenAI OpCo, LLC",
+      "genre": null,
+      "release_date": "2023-05-24",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/de/app/chatgpt/id6448311069",
+      "collected_at": "2026-12-20T20:15:40+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:15:40 +0000"
+      }
+    }
+  ]
+}

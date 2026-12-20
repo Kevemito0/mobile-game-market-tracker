@@ -1,0 +1,111 @@
+{
+  "saved_at": "2026-12-20T20:15:42+00:00",
+  "total_records": 100,
+  "records": [
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "de",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_paid_all_apps",
+      "rank": 1,
+      "store_app_id": "498732510",
+      "name": "Blitzer.de PRO",
+      "developer": "Eifrig Media",
+      "genre": null,
+      "release_date": "2012-03-27",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/de/app/blitzer-de-pro/id498732510",
+      "collected_at": "2026-12-20T20:15:42+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:15:42 +0000"
+      }
+    },
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "de",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_paid_all_apps",
+      "rank": 2,
+      "store_app_id": "578665578",
+      "name": "Threema. Der sichere Messenger",
+      "developer": "Threema GmbH",
+      "genre": null,
+      "release_date": "2012-12-13",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/de/app/threema-der-sichere-messenger/id578665578",
+      "collected_at": "2026-12-20T20:15:42+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:15:42 +0000"
+      }
+    },
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "de",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_paid_all_apps",
+      "rank": 3,
+      "store_app_id": "373493387",
+      "name": "AnkiMobile Flashcards",
+      "developer": "Anki Software, LLC",
+      "genre": null,
+      "release_date": "2010-05-27",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/de/app/ankimobile-flashcards/id373493387",
+      "collected_at": "2026-12-20T20:15:42+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:15:42 +0000"
+      }
+    },
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "de",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_paid_all_apps",
+      "rank": 4,
+      "store_app_id": "1423115391",
+      "name": "Führerschein 2027 GOLD",
+      "developer": "theorie24 GmbH",
+      "genre": null,
+      "release_date": "2018-08-15",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/de/app/f%C3%BChrerschein-2027-gold/id1423115391",
+      "collected_at": "2026-12-20T20:15:42+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:15:42 +0000"
+      }
+    },
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "de",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_paid_all_apps",
+      "rank": 5,
+      "store_app_id": "6757082762",
+      "name": "DartStreak",
+      "developer": "Louis Seiger",
+      "genre": null,
+      "release_date": "2026-01-07",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/de/app/dartstreak/id6757082762",
+      "collected_at": "2026-12-20T20:15:42+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:15:42 +0000"
+      }
+    }
+  ]
+}

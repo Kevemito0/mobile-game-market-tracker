@@ -1,0 +1,226 @@
+{
+  "saved_at": "2026-12-20T20:25:11+00:00",
+  "total_records": 105,
+  "records": [
+    {
+      "source": "xiaomi_web_html",
+      "store": "xiaomi_app_store_cn",
+      "country": "cn",
+      "market_scope": "Xiaomi App Store China only (NOT nationwide China Android)",
+      "chart": "xiaomi_game_top_list",
+      "rank": 1,
+      "store_app_id": "com.tencent.tmgp.sgame",
+      "name": "王者荣耀",
+      "developer": null,
+      "genre": "网游RPG",
+      "release_date": null,
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://app.xiaomi.com/details?id=com.tencent.tmgp.sgame",
+      "collected_at": "2026-12-20T20:24:54+00:00",
+      "data_type": "actual",
+      "extra": {
+        "page": 1,
+        "rank_basis": "display order (methodology undisclosed)"
+      }
+    },
+    {
+      "source": "xiaomi_web_html",
+      "store": "xiaomi_app_store_cn",
+      "country": "cn",
+      "market_scope": "Xiaomi App Store China only (NOT nationwide China Android)",
+      "chart": "xiaomi_game_top_list",
+      "rank": 2,
+      "store_app_id": "com.kiloo.subwaysurf",
+      "name": "地铁跑酷-哈尔滨文旅联动",
+      "developer": null,
+      "genre": "跑酷闯关",
+      "release_date": null,
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://app.xiaomi.com/details?id=com.kiloo.subwaysurf",
+      "collected_at": "2026-12-20T20:24:54+00:00",
+      "data_type": "actual",
+      "extra": {
+        "page": 1,
+        "rank_basis": "display order (methodology undisclosed)"
+      }
+    },
+    {
+      "source": "xiaomi_web_html",
+      "store": "xiaomi_app_store_cn",
+      "country": "cn",
+      "market_scope": "Xiaomi App Store China only (NOT nationwide China Android)",
+      "chart": "xiaomi_game_top_list",
+      "rank": 3,
+      "store_app_id": "com.tencent.tmgp.pubgmhd",
+      "name": "和平精英：雪战冬日版本上线",
+      "developer": null,
+      "genre": "动作枪战",
+      "release_date": null,
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://app.xiaomi.com/details?id=com.tencent.tmgp.pubgmhd",
+      "collected_at": "2026-12-20T20:24:54+00:00",
+      "data_type": "actual",
+      "extra": {
+        "page": 1,
+        "rank_basis": "display order (methodology undisclosed)"
+      }
+    },
+    {
+      "source": "xiaomi_web_html",
+      "store": "xiaomi_app_store_cn",
+      "country": "cn",
+      "market_scope": "Xiaomi App Store China only (NOT nationwide China Android)",
+      "chart": "xiaomi_game_top_list",
+      "rank": 4,
+      "store_app_id": "com.minitech.miniworld.TMobile.mi",
+      "name": "迷你世界",
+      "developer": null,
+      "genre": "休闲创意",
+      "release_date": null,
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://app.xiaomi.com/details?id=com.minitech.miniworld.TMobile.mi",
+      "collected_at": "2026-12-20T20:24:54+00:00",
+      "data_type": "actual",
+      "extra": {
+        "page": 1,
+        "rank_basis": "display order (methodology undisclosed)"
+      }
+    },
+    {
+      "source": "xiaomi_web_html",
+      "store": "xiaomi_app_store_cn",
+      "country": "cn",
+      "market_scope": "Xiaomi App Store China only (NOT nationwide China Android)",
+      "chart": "xiaomi_game_top_list",
+      "rank": 5,
+      "store_app_id": "com.tencent.lolm",
+      "name": "英雄联盟手游",
+      "developer": null,
+      "genre": "网游RPG",
+      "release_date": null,
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://app.xiaomi.com/details?id=com.tencent.lolm",
+      "collected_at": "2026-12-20T20:24:54+00:00",
+      "data_type": "actual",
+      "extra": {
+        "page": 1,
+        "rank_basis": "display order (methodology undisclosed)"
+      }
+    },
+    {
+      "source": "xiaomi_web_html",
+      "store": "xiaomi_app_store_cn",
+      "country": "cn",
+      "market_scope": "Xiaomi App Store China only (NOT nationwide China Android)",
+      "chart": "xiaomi_game_top_list",
+      "rank": 6,
+      "store_app_id": "com.bairimeng.dmmdzz.mi",
+      "name": "逃跑吧！少年",
+      "developer": null,
+      "genre": "休闲创意",
+      "release_date": null,
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://app.xiaomi.com/details?id=com.bairimeng.dmmdzz.mi",
+      "collected_at": "2026-12-20T20:24:54+00:00",
+      "data_type": "actual",
+      "extra": {
+        "page": 1,
+        "rank_basis": "display order (methodology undisclosed)"
+      }
+    },
+    {
+      "source": "xiaomi_web_html",
+      "store": "xiaomi_app_store_cn",
+      "country": "cn",
+      "market_scope": "Xiaomi App Store China only (NOT nationwide China Android)",
+      "chart": "xiaomi_game_top_list",
+      "rank": 7,
+      "store_app_id": "com.outfit7.talkingtomgoldrun.mi",
+      "name": "汤姆猫跑酷",
+      "developer": null,
+      "genre": "跑酷闯关",
+      "release_date": null,
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://app.xiaomi.com/details?id=com.outfit7.talkingtomgoldrun.mi",
+      "collected_at": "2026-12-20T20:24:54+00:00",
+      "data_type": "actual",
+      "extra": {
+        "page": 1,
+        "rank_basis": "display order (methodology undisclosed)"
+      }
+    },
+    {
+      "source": "xiaomi_web_html",
+      "store": "xiaomi_app_store_cn",
+      "country": "cn",
+      "market_scope": "Xiaomi App Store China only (NOT nationwide China Android)",
+      "chart": "xiaomi_game_top_list",
+      "rank": 8,
+      "store_app_id": "com.tencent.tmgp.cf",
+      "name": "穿越火线-枪战王者（火线新生）",
+      "developer": null,
+      "genre": "动作枪战",
+      "release_date": null,
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://app.xiaomi.com/details?id=com.tencent.tmgp.cf",
+      "collected_at": "2026-12-20T20:24:54+00:00",
+      "data_type": "actual",
+      "extra": {
+        "page": 1,
+        "rank_basis": "display order (methodology undisclosed)"
+      }
+    },
+    {
+      "source": "xiaomi_web_html",
+      "store": "xiaomi_app_store_cn",
+      "country": "cn",
+      "market_scope": "Xiaomi App Store China only (NOT nationwide China Android)",
+      "chart": "xiaomi_game_top_list",
+      "rank": 9,
+      "store_app_id": "com.tencent.tmgp.cod",
+      "name": "使命召唤手游",
+      "developer": null,
+      "genre": "动作枪战",
+      "release_date": null,
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://app.xiaomi.com/details?id=com.tencent.tmgp.cod",
+      "collected_at": "2026-12-20T20:24:54+00:00",
+      "data_type": "actual",
+      "extra": {
+        "page": 1,
+        "rank_basis": "display order (methodology undisclosed)"
+      }
+    },
+    {
+      "source": "xiaomi_web_html",
+      "store": "xiaomi_app_store_cn",
+      "country": "cn",
+      "market_scope": "Xiaomi App Store China only (NOT nationwide China Android)",
+      "chart": "xiaomi_game_top_list",
+      "rank": 10,
+      "store_app_id": "com.tencent.tmgp.speedmobile",
+      "name": "QQ飞车-9周年提豪车",
+      "developer": null,
+      "genre": "赛车体育",
+      "release_date": null,
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://app.xiaomi.com/details?id=com.tencent.tmgp.speedmobile",
+      "collected_at": "2026-12-20T20:24:54+00:00",
+      "data_type": "actual",
+      "extra": {
+        "page": 1,
+        "rank_basis": "display order (methodology undisclosed)"
+      }
+    }
+  ]
+}

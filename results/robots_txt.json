@@ -1,0 +1,65 @@
+{
+  "https://itunes.apple.com": {
+    "status": 200,
+    "error": null,
+    "body": "User-agent: *\nDisallow: /WebObjects/MZFastFinance.woa\nDisallow: /WebObjects/MZFinance.woa\nDisallow: /WebObjects/MZPersonalizer.woa\nDisallow: /WebObjects/MZStoreElements.woa\nDisallow: /station/idst.\nDisallow: /WebObjects/*\nAllow: /WebObjects/MZStore.woa/wa/viewMultiRoom?*\nDisallow: /search*\nDisallow: /*/rss/*\nDisallow: /*/lookup?\n\nUser-agent: Googlebot      \nDisallow: /*/album/*/*?i=*\nDisallow: /*/tv-season/*/*?i=*\nDisallow: /*/podcast/*/*?i=*\n",
+    "fetched_at": "2026-12-20T20:11:07+00:00"
+  },
+  "https://apps.apple.com": {
+    "status": 200,
+    "error": null,
+    "body": "User-agent: *\nDisallow: /WebObjects/*\nDisallow: /api/*\nDisallow: /includes/*\nDisallow: /v1/*\nDisallow: */search?*\n\nSitemap: https://apps.apple.com/sitemaps_apps_index_chart_1.xml\nSitemap: https://apps.apple.com/sitemaps_apps_index_app_1.xml\nSitemap: https://apps.apple.com/sitemaps_apps_index_new-app_1.xml\nSitemap: https://apps.apple.com/sitemaps_apps_index_story_1.xml\nSitemap: https://apps.apple.com/sitemaps_apps_index_grouping_1.xml\nSitemap: https://apps.apple.com/sitemaps_apps_index_static-url_1.xml",
+    "fetched_at": "2026-12-20T20:11:08+00:00"
+  },
+  "https://play.google.com": {
+    "status": 200,
+    "error": null,
+    "body": "User-Agent: *\nAllow: /store/devices\nAllow: /about\nAllow: /apps/publish\nAllow: /artists\nAllow: /books\nAllow: /books/publish\nDisallow: /books/*\nDisallow: /googlebooks/images\nDisallow: /music\nDisallow: /music/*\nDisallow: /store/purchase\nDisallow: /store/apps/datasafety*\nDisallow: /store/apps/editorial?*id=mc_apps_us_sponsored_feature_pilot_turbotax_fcp_option_a*\nDisallow: /store/apps/editorial?*id=mc_games_battlestar*\nDisallow: /store/apps/editorial?*id=mc__games_battlestar*\nDisallow: /store/apps/editorial?*id=mc_battlestar*\nDisallow: /work/acceptinvitation\nDisallow: /work/adminsettings\nDisallow: /work/adminsignup\nDisallow: /work/approveitem\nDisallow: /work/licenses/apps\nDisallow: /work/xhr/inviteadmin\nDisallow: /work/permissionsupdate\nDisallow: /work/xhr/removeadmin\nDisallow: /work/signin\nDisallow: /work/unapproveitem\nDisallow: /apps\nDisallow: /library/devices\nDisallow: /newsstand\nDisallow: /movies\nDisallow: /store/xhr\nDisallow: /wishlist\nDisallow: /store/people/details\nDisallow: /store/account\nDisallow: /store/addtocart\nDisallow: /_\nDisallow: /store/cancelpreorder\nDisallow: /store/cart\nDisallow: /store/checkoutcallback\nDisallow: /ct\nDisallow: /unsub\nDisallow: /store/xhr/getdevicepermissions\nDisallow: /store/getdevicepermissions\nDisallow: /store/getreviews\nDisallow: /store/xhr/install\nDisallow: /internalPref\nDisallow: /logout\nDisallow: /lsoinstall\nDisallow: /store/movie-device\nDisallow: /store/myaccount\nDisallow: /store/mylibrary\nDisallow: /plusinstall\nDisallow: /store/ratereview\nDisallow: /store/recommended\nDisallow: /remotelogout\nDisallow: /store/search\nDisallow: /store/setuserdata\nDisallow: /store/submitreview\nDisallow: /store/updatecart\nDisallow: /settings\nDisallow: /store/watch\nDisallow: /xhr\nDisallow: /work/account\nDisallow: /work/addtocart\nDisallow: /work/_\nDisallow: /work/cancelpreorder\nDisallow: /work/cart\nDisallow: /work/checkoutcallback\nDisallow: /work/ct\nDisallow: /work/unsub\nDisallow: /work/xhr/getdevicepermissions\nDisallow: /work/getdevicepermissions\nDisallow: /work/getreviews\nDisallow: /work/xhr/install\nDisallow: /work/internalPref\nDisallow: /work/logout\nDisallow: /work/lsoinstall\nDisallow: /work/movie-device\nDisallow: /work/myaccount\nDisallow: /work/mylibrary\nDisallow: /work/plusinstall\nDisallow: /work/ratereview\nDisallow: /work/recommended\nDisallow: /work/remotelogout\nDisallow: /work/search\nDisallow: /work/setuserdata\nDisallow: /work/submitreview\nDisallow: /work/updatecart\nDisallow: /work/settings\nDisallow: /work/watch\nDisallow: /work/xhr\nDisallow: /store/multi/collection/p3_details_*\nDisallow: /store/books/collection/p3_details_*\nDisallow: /store/music/collection/p3_details_*\nDisallow: /store/apps/collection/p3_details_*\nDisallow: /store/movies/collection/p3_details_*\nDisallow: /store/devices/collection/p3_details_*\nDisallow: /store/newsstand/collection/p3_details_*\nDisallow: /store/people/collection/p3_details_*\nDisallow: /store/null/collection/p3_details_*\nDisallow: /store/info/collection/p3_details_*\nDisallow: /store/chrome/collection/p3_details_*\nDisallow: /store/giftcards/collection/p3_details_*\n\nSitemap: https://play.google.com/sitemaps/sitemaps-index-0.xml\nSitemap: https://play.google.com/sitemaps/sitemaps-index-1.xml\n",
+    "fetched_at": "2026-12-20T20:11:08+00:00"
+  },
+  "https://www.appbrain.com": {
+    "status": 200,
+    "error": null,
+    "body": "User-agent: Mediapartners-Google*\nDisallow:\n\nUser-agent: *\nDisallow: /createaccount\nDisallow: /password_reset\nDisallow: /loginerror\nDisallow: /authpropagation\nDisallow: /settings\nDisallow: /email_settings\nDisallow: /my_apps\nDisallow: /search\nDisallow: /appstore/search\nDisallow: /apptimizer/\nDisallow: /user/\nDisallow: /filedownload\nDisallow: /admin/\nDisallow: /app_details/\nDisallow: /login\nDisallow: /logout\nDisallow: /signup\n\nSitemap: https://www.appbrain.com/sitemap.xml\nSitemap: https://www.appbrain.com/sitemap-apps.xml\nSitemap: https://www.appbrain.com/sitemap-phones.xml\nSitemap: https://www.appbrain.com/sitemap-marketplace.xml\nSitemap: https://www.appbrain.com/sitemap-topics.xml\n",
+    "fetched_at": "2026-12-20T20:11:08+00:00"
+  },
+  "https://www.taptap.cn": {
+    "status": 200,
+    "error": null,
+    "body": "User-agent: *\nDisallow: /user/*/following\nDisallow: /user/*/fans\nDisallow: /user/*/collected\nDisallow: /post/\nDisallow: /album/\nDisallow: /video/*/for-client\nDisallow: /auth/\nDisallow: /ajax/\nDisallow: /appsem/\nDisallow: /in-game/\nDisallow: /event/*/post/\nDisallow: /widget/\nDisallow: /qrcode/\nDisallow: /account/\nDisallow: /admin/\nDisallow: /app-by-identifier/\nDisallow: /callback/\nDisallow: /children-privacy\nDisallow: /debug/\nDisallow: /doc/\nDisallow: /forum-management/\nDisallow: /friend/\nDisallow: /oauth2/\nDisallow: /openapi/\nDisallow: /passport/\nDisallow: /payment/\nDisallow: /phone/\nDisallow: /privacy-policy\nDisallow: /privacy-third-sdk\nDisallow: /profile\nDisallow: /sem/\nDisallow: /social/\nDisallow: /tap-test/\nDisallow: /terms\nDisallow: /third-video/\nDisallow: /topic-draft/\nDisallow: /user-certification/\nDisallow: /user-permission/\nDisallow: /user-verification-terms\nDisallow: /webapi/\nDisallow: /webapiv2/\nDisallow: /device\nDisallow: /test-ip\nDisallow: /review-draft\nDisallow: /notifications\nDisallow: /apply-add-game/\nDisallow: /settings\nDisallow: /tp\nDisallow: /vote-chs\nDisallow: /vote-cht\nDisallow: /vote-en\nDisallow: /vote-user\nDisallow: /history\nDisallow: /appsem-js/\nDisallow: *search*\n\nDisallow: /to-review$\nDisallow: /shop/order-confirm$\nDisallow: /shop/order-list$\nDisallow: /shop/order-detail$\nDisallow: /shop/order-payment$\nDisallow: /shop/discount-coupon$\nDisallow: /shop/account-verify$\nDisallow: /present/\nDisallow: /received/\nDisallow: /redeem-code/\nDisallow: /live/prize-address$\nDisallow: /user/delivery-address$\nDisallow: /illegal-content$\nDisallow: /tools/upload/\nDisallow: /tools/user$\nDisallow: /steam-cloud-save/\nDisallow: /web-cloud-game/pay/\nDisallow: /levitator/\n\nDisallow: /web-app-next/test/\n\n# Crawl-budget guard: block tracking and junk query parameters while preserving ?page= and ?sort=.\nDisallow: /*?*__tn__=\nDisallow: /*?*__cft__\nDisallow: /*?*eid=\nDisallow: /*?*fbclid=\nDisallow: /*?*gclid=\nDisallow: /*?*sess_id=\nDisallow: /*?*request_id=\nDisallow: /*?*click_id=\nDisallow: /*?amp;\nDisallow: /*&amp;\nDisallow: /*?*page[\nDisallow: /*?*hreflang[\n\nSitemap: https://www.taptap.cn/sitemap-index.xml\n",
+    "fetched_at": "2026-12-20T20:11:09+00:00"
+  },
+  "https://rss.marketingtools.apple.com": {
+    "status": 200,
+    "error": null,
+    "body": "# See https://www.robotstxt.org/robotstxt.html for documentation on how to use the robots.txt file\n",
+    "fetched_at": "2026-12-20T20:25:27+00:00"
+  },
+  "https://app.xiaomi.com": {
+    "status": 200,
+    "error": null,
+    "body": "User-agent: *\nDisallow:\nCrawl-delay: 5\nDisallow: /download/\nDisallow: /search\nDisallow: /searchAll",
+    "fetched_at": "2026-12-20T20:25:28+00:00"
+  },
+  "https://a.9game.cn": {
+    "status": 200,
+    "error": null,
+    "body": "\r\nUser-agent: * \r\nDisallow: /*?* \r\nDisallow: /game/detail/ \r\nDisallow: /game/2/ \r\nDisallow: /game/down* \r\nDisallow: /game/downs* \r\nDisallow: /search/ \r\nDisallow: /ng-* \r\n",
+    "fetched_at": "2026-12-20T20:25:30+00:00"
+  },
+  "https://appgallery.huawei.com": {
+    "status": 200,
+    "error": null,
+    "body": "User-agent: *\nAllow: /$\nAllow: /Featured\nDisallow: /*#*\nDisallow: /*?*\nDisallow: /*\n",
+    "fetched_at": "2026-12-20T20:25:32+00:00"
+  },
+  "https://sj.qq.com": {
+    "status": null,
+    "error": "ConnectionError: ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))",
+    "body": null,
+    "fetched_at": "2026-12-20T20:25:37+00:00"
+  },
+  "https://rss.applemarketingtools.com": {
+    "note": "redirects (301) to rss.marketingtools.apple.com"
+  }
+}

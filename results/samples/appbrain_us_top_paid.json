@@ -1,0 +1,266 @@
+{
+  "saved_at": "2026-12-20T20:16:41+00:00",
+  "total_records": 99,
+  "records": [
+    {
+      "source": "appbrain_web",
+      "store": "google_play",
+      "country": "us",
+      "market_scope": "Google Play storefront as mirrored by AppBrain (third party)",
+      "chart": "top_paid",
+      "rank": 1,
+      "store_app_id": "com.mojang.minecraftpe",
+      "name": "Minecraft: Dream it, Build it!",
+      "developer": "Mojang",
+      "genre": null,
+      "release_date": null,
+      "rating": 4.3,
+      "review_count": null,
+      "store_url": "https://play.google.com/store/apps/details?id=com.mojang.minecraftpe",
+      "collected_at": "2026-12-20T20:16:40+00:00",
+      "data_type": "actual (third-party mirror)",
+      "extra": {
+        "rank_change": "=",
+        "change_class": [
+          "ranking-equal"
+        ],
+        "installs_total_estimate": "100 M",
+        "installs_recent_estimate": "1.7 M"
+      }
+    },
+    {
+      "source": "appbrain_web",
+      "store": "google_play",
+      "country": "us",
+      "market_scope": "Google Play storefront as mirrored by AppBrain (third party)",
+      "chart": "top_paid",
+      "rank": 2,
+      "store_app_id": "com.playstack.balatro.android",
+      "name": "Balatro",
+      "developer": "Playstack",
+      "genre": null,
+      "release_date": null,
+      "rating": 4.7,
+      "review_count": null,
+      "store_url": "https://play.google.com/store/apps/details?id=com.playstack.balatro.android",
+      "collected_at": "2026-12-20T20:16:40+00:00",
+      "data_type": "actual (third-party mirror)",
+      "extra": {
+        "rank_change": "=",
+        "change_class": [
+          "ranking-equal"
+        ],
+        "installs_total_estimate": "2 M",
+        "installs_recent_estimate": "41 K"
+      }
+    },
+    {
+      "source": "appbrain_web",
+      "store": "google_play",
+      "country": "us",
+      "market_scope": "Google Play storefront as mirrored by AppBrain (third party)",
+      "chart": "top_paid",
+      "rank": 3,
+      "store_app_id": "com.hg.wreckfest",
+      "name": "Wreckfest - Demolition Racing",
+      "developer": "THQ Nordic Mobileㅤ",
+      "genre": null,
+      "release_date": null,
+      "rating": 4.0,
+      "review_count": null,
+      "store_url": "https://play.google.com/store/apps/details?id=com.hg.wreckfest",
+      "collected_at": "2026-12-20T20:16:40+00:00",
+      "data_type": "actual (third-party mirror)",
+      "extra": {
+        "rank_change": "=",
+        "change_class": [
+          "ranking-equal"
+        ],
+        "installs_total_estimate": "490 K",
+        "installs_recent_estimate": "28 K"
+      }
+    },
+    {
+      "source": "appbrain_web",
+      "store": "google_play",
+      "country": "us",
+      "market_scope": "Google Play storefront as mirrored by AppBrain (third party)",
+      "chart": "top_paid",
+      "rank": 4,
+      "store_app_id": "com.robtopx.geometryjump",
+      "name": "Geometry Dash",
+      "developer": "RobTop Games",
+      "genre": null,
+      "release_date": null,
+      "rating": 4.8,
+      "review_count": null,
+      "store_url": "https://play.google.com/store/apps/details?id=com.robtopx.geometryjump",
+      "collected_at": "2026-12-20T20:16:40+00:00",
+      "data_type": "actual (third-party mirror)",
+      "extra": {
+        "rank_change": "=",
+        "change_class": [
+          "ranking-equal"
+        ],
+        "installs_total_estimate": "12 M",
+        "installs_recent_estimate": "110 K"
+      }
+    },
+    {
+      "source": "appbrain_web",
+      "store": "google_play",
+      "country": "us",
+      "market_scope": "Google Play storefront as mirrored by AppBrain (third party)",
+      "chart": "top_paid",
+      "rank": 5,
+      "store_app_id": "com.ninjakiwi.bloonstd6",
+      "name": "Bloons TD 6",
+      "developer": "ninja kiwi",
+      "genre": null,
+      "release_date": null,
+      "rating": 4.8,
+      "review_count": null,
+      "store_url": "https://play.google.com/store/apps/details?id=com.ninjakiwi.bloonstd6",
+      "collected_at": "2026-12-20T20:16:40+00:00",
+      "data_type": "actual (third-party mirror)",
+      "extra": {
+        "rank_change": "=",
+        "change_class": [
+          "ranking-equal"
+        ],
+        "installs_total_estimate": "7.1 M",
+        "installs_recent_estimate": "50 K"
+      }
+    },
+    {
+      "source": "appbrain_web",
+      "store": "google_play",
+      "country": "us",
+      "market_scope": "Google Play storefront as mirrored by AppBrain (third party)",
+      "chart": "top_paid",
+      "rank": 6,
+      "store_app_id": "com.dotemu.titanquest",
+      "name": "Titan Quest",
+      "developer": "THQ Nordic Mobileㅤ",
+      "genre": null,
+      "release_date": null,
+      "rating": 3.8,
+      "review_count": null,
+      "store_url": "https://play.google.com/store/apps/details?id=com.dotemu.titanquest",
+      "collected_at": "2026-12-20T20:16:40+00:00",
+      "data_type": "actual (third-party mirror)",
+      "extra": {
+        "rank_change": "1",
+        "change_class": [
+          "ranking-increase"
+        ],
+        "installs_total_estimate": "700 K",
+        "installs_recent_estimate": "6.7 K"
+      }
+    },
+    {
+      "source": "appbrain_web",
+      "store": "google_play",
+      "country": "us",
+      "market_scope": "Google Play storefront as mirrored by AppBrain (third party)",
+      "chart": "top_paid",
+      "rank": 7,
+      "store_app_id": "com.FireproofStudios.TheRoom",
+      "name": "The Room",
+      "developer": "Fireproof Games",
+      "genre": null,
+      "release_date": null,
+      "rating": 4.8,
+      "review_count": null,
+      "store_url": "https://play.google.com/store/apps/details?id=com.FireproofStudios.TheRoom",
+      "collected_at": "2026-12-20T20:16:40+00:00",
+      "data_type": "actual (third-party mirror)",
+      "extra": {
+        "rank_change": "4",
+        "change_class": [
+          "ranking-increase"
+        ],
+        "installs_total_estimate": "3.3 M",
+        "installs_recent_estimate": "15 K"
+      }
+    },
+    {
+      "source": "appbrain_web",
+      "store": "google_play",
+      "country": "us",
+      "market_scope": "Google Play storefront as mirrored by AppBrain (third party)",
+      "chart": "top_paid",
+      "rank": 8,
+      "store_app_id": "com.slugdisco.pathogenic",
+      "name": "Pathogenic",
+      "developer": "Slug Disco",
+      "genre": null,
+      "release_date": null,
+      "rating": 4.8,
+      "review_count": null,
+      "store_url": "https://play.google.com/store/apps/details?id=com.slugdisco.pathogenic",
+      "collected_at": "2026-12-20T20:16:40+00:00",
+      "data_type": "actual (third-party mirror)",
+      "extra": {
+        "rank_change": "2",
+        "change_class": [
+          "ranking-decrease"
+        ],
+        "installs_total_estimate": "3.6 K",
+        "installs_recent_estimate": "3.6 K"
+      }
+    },
+    {
+      "source": "appbrain_web",
+      "store": "google_play",
+      "country": "us",
+      "market_scope": "Google Play storefront as mirrored by AppBrain (third party)",
+      "chart": "top_paid",
+      "rank": 9,
+      "store_app_id": "com.marmalade.monopoly",
+      "name": "MONOPOLY",
+      "developer": "Marmalade Game Studio",
+      "genre": null,
+      "release_date": null,
+      "rating": 4.1,
+      "review_count": null,
+      "store_url": "https://play.google.com/store/apps/details?id=com.marmalade.monopoly",
+      "collected_at": "2026-12-20T20:16:40+00:00",
+      "data_type": "actual (third-party mirror)",
+      "extra": {
+        "rank_change": "5",
+        "change_class": [
+          "ranking-increase"
+        ],
+        "installs_total_estimate": "3 M",
+        "installs_recent_estimate": "13 K"
+      }
+    },
+    {
+      "source": "appbrain_web",
+      "store": "google_play",
+      "country": "us",
+      "market_scope": "Google Play storefront as mirrored by AppBrain (third party)",
+      "chart": "top_paid",
+      "rank": 10,
+      "store_app_id": "com.chucklefish.stardewvalley",
+      "name": "Stardew Valley",
+      "developer": "ConcernedApe",
+      "genre": null,
+      "release_date": null,
+      "rating": 4.6,
+      "review_count": null,
+      "store_url": "https://play.google.com/store/apps/details?id=com.chucklefish.stardewvalley",
+      "collected_at": "2026-12-20T20:16:40+00:00",
+      "data_type": "actual (third-party mirror)",
+      "extra": {
+        "rank_change": "=",
+        "change_class": [
+          "ranking-equal"
+        ],
+        "installs_total_estimate": "7.4 M",
+        "installs_recent_estimate": "150 K"
+      }
+    }
+  ]
+}

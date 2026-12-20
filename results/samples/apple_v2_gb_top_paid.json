@@ -1,0 +1,111 @@
+{
+  "saved_at": "2026-12-20T20:15:25+00:00",
+  "total_records": 96,
+  "records": [
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "gb",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_paid_all_apps",
+      "rank": 1,
+      "store_app_id": "829581836",
+      "name": "Driving Theory Test 4 in 1 Kit",
+      "developer": "Driving Test Success Limited",
+      "genre": null,
+      "release_date": "2014-08-18",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/gb/app/driving-theory-test-4-in-1-kit/id829581836",
+      "collected_at": "2026-12-20T20:15:25+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:15:25 +0000"
+      }
+    },
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "gb",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_paid_all_apps",
+      "rank": 2,
+      "store_app_id": "463295925",
+      "name": "Official DVSA Theory Test Kit",
+      "developer": "TSO (The Stationery Office)",
+      "genre": null,
+      "release_date": "2011-09-20",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/gb/app/official-dvsa-theory-test-kit/id463295925",
+      "collected_at": "2026-12-20T20:15:25+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:15:25 +0000"
+      }
+    },
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "gb",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_paid_all_apps",
+      "rank": 3,
+      "store_app_id": "632064672",
+      "name": "Official Life in the UK Test",
+      "developer": "TSO (The Stationery Office)",
+      "genre": null,
+      "release_date": "2013-04-12",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/gb/app/official-life-in-the-uk-test/id632064672",
+      "collected_at": "2026-12-20T20:15:25+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:15:25 +0000"
+      }
+    },
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "gb",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_paid_all_apps",
+      "rank": 4,
+      "store_app_id": "932747118",
+      "name": "Shadowrocket",
+      "developer": "Shadow Launch Technology Limited",
+      "genre": null,
+      "release_date": "2015-04-14",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/gb/app/shadowrocket/id932747118",
+      "collected_at": "2026-12-20T20:15:25+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:15:25 +0000"
+      }
+    },
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "gb",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_paid_all_apps",
+      "rank": 5,
+      "store_app_id": "700740791",
+      "name": "Squeezy",
+      "developer": "Living With Ltd",
+      "genre": null,
+      "release_date": "2013-09-17",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/gb/app/squeezy/id700740791",
+      "collected_at": "2026-12-20T20:15:25+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:15:25 +0000"
+      }
+    }
+  ]
+}

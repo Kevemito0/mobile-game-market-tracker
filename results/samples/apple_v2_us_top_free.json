@@ -1,0 +1,111 @@
+{
+  "saved_at": "2026-12-20T20:14:49+00:00",
+  "total_records": 100,
+  "records": [
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "us",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_free_all_apps",
+      "rank": 1,
+      "store_app_id": "6760173601",
+      "name": "Muse from Meta",
+      "developer": "Meta Platforms, Inc.",
+      "genre": null,
+      "release_date": "2026-09-08",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/us/app/muse-from-meta/id6760173601",
+      "collected_at": "2026-12-20T20:14:49+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:14:49 +0000"
+      }
+    },
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "us",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_free_all_apps",
+      "rank": 2,
+      "store_app_id": "6753807741",
+      "name": "frenzy - friends only",
+      "developer": "Fire Apps Ltd",
+      "genre": null,
+      "release_date": "2025-12-12",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/us/app/frenzy-friends-only/id6753807741",
+      "collected_at": "2026-12-20T20:14:49+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:14:49 +0000"
+      }
+    },
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "us",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_free_all_apps",
+      "rank": 3,
+      "store_app_id": "6741796873",
+      "name": "TikTok Pro - Events",
+      "developer": "TikTok Ltd.",
+      "genre": null,
+      "release_date": "2026-06-03",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/us/app/tiktok-pro-events/id6741796873",
+      "collected_at": "2026-12-20T20:14:49+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:14:49 +0000"
+      }
+    },
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "us",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_free_all_apps",
+      "rank": 4,
+      "store_app_id": "6448311069",
+      "name": "ChatGPT",
+      "developer": "OpenAI OpCo, LLC",
+      "genre": null,
+      "release_date": "2023-05-18",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/us/app/chatgpt/id6448311069",
+      "collected_at": "2026-12-20T20:14:49+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:14:49 +0000"
+      }
+    },
+    {
+      "source": "apple_marketing_rss_v2",
+      "store": "apple_app_store",
+      "country": "us",
+      "market_scope": "national App Store storefront (ALL apps, not games-only)",
+      "chart": "top_free_all_apps",
+      "rank": 5,
+      "store_app_id": "6447582581",
+      "name": "Netflix Game Controller",
+      "developer": "Netflix, Inc.",
+      "genre": null,
+      "release_date": "2023-08-07",
+      "rating": null,
+      "review_count": null,
+      "store_url": "https://apps.apple.com/us/app/netflix-game-controller/id6447582581",
+      "collected_at": "2026-12-20T20:14:49+00:00",
+      "data_type": "actual",
+      "extra": {
+        "feed_updated": "Sun, 20 Dec 2026 20:14:49 +0000"
+      }
+    }
+  ]
+}
