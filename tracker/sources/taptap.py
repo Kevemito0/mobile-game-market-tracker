@@ -35,15 +35,14 @@ def parse_top_page(html: str) -> dict[str, list[tuple[Entry, float | None, str |
         if not chart_type or not app_id:
             continue
         rows = charts.setdefault(chart_type, [])
-        if any(e.store_app_id == app_id for e, _, _ in rows):
-            continue
         rank_el = card.select_one(".ranking-card__rank-number")
         rank_txt = rank_el.get_text(strip=True) if rank_el else ""
         title = card.select_one(".ranking-card__title")
         rating = card.select_one(".tap-rating__number")
         hint = card.select_one(".ranking-card__hint")
         rows.append((
-            Entry(rank=int(rank_txt) if rank_txt.isdigit() else len(rows) + 1, store_app_id=app_id,
+            # rank 0 = the card shows no rank number; the validator drops and reports it
+            Entry(rank=int(rank_txt) if rank_txt.isdigit() else 0, store_app_id=app_id,
                   name=title.get_text(strip=True) if title else None),
             _float(rating.get_text(strip=True)) if rating else None,
             hint.get_text(" ", strip=True) if hint else None,
@@ -114,7 +113,7 @@ def collect(http: HttpClient, charts: list[ChartDef], max_details: int = 80) -> 
                                     store_url=f"{BASE}/app/{e.store_app_id}",
                                     raw={"hint": hint} if hint else {}))
     # Detail pages: developer, tags, rating count.
-    ids = list(dict.fromkeys(a.store_app_id for a in out.apps))
+    ids = list(dict.fromkeys(a.store_app_id for a in out.apps if a.store_app_id))
     for app_id in ids[:max_details]:
         try:
             d = parse_app_page(http.get(f"{BASE}/app/{app_id}").text)

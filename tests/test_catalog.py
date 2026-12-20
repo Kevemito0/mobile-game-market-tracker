@@ -1,22 +1,5 @@
-"""The Python catalog must match the seed migration.
-
-Runs against a real Postgres when TEST_DATABASE_URL is set (e.g. a throwaway local
-instance); skipped otherwise. CI provides one through a service container.
-"""
-import os
-import subprocess
-
-import pytest
-
+"""The Python catalog must match the seed and hardening migrations."""
 from tracker.catalog import build_catalog
-
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DB = os.environ.get("TEST_DATABASE_URL")
-
-
-def _psql(sql_or_file, is_file=False):
-    args = ["psql", DB, "-v", "ON_ERROR_STOP=1", "-q", "-At"] + (["-f", sql_or_file] if is_file else ["-c", sql_or_file])
-    return subprocess.run(args, check=True, capture_output=True, text=True).stdout
 
 
 def test_catalog_counts():
@@ -27,14 +10,19 @@ def test_catalog_counts():
     assert not any(c.country == "cn" for c in charts if c.store_id == "google_play")
 
 
-@pytest.mark.skipif(not DB, reason="TEST_DATABASE_URL not set")
-def test_catalog_matches_seed():
-    assert "supabase" not in DB, "TEST_DATABASE_URL must be a throwaway database: this test drops the public schema"
-    _psql("drop schema public cascade; create schema public;")
-    for f in ("0001_init.sql", "0002_seed_reference.sql"):
-        _psql(os.path.join(ROOT, "supabase", "migrations", f), is_file=True)
-    rows = _psql("select chart_id, source_id, coalesce(expected_depth, 0), rank_basis, is_ranking, active from charts")
-    db = {tuple(r.split("|")) for r in rows.strip().splitlines()}
-    py = {(c.chart_id, c.source_id, str(c.expected_depth or 0), c.rank_basis, "t" if c.is_ranking else "f",
-           "t" if c.active else "f") for c in build_catalog()}
-    assert db == py
+def test_thresholds_are_source_specific():
+    by_id = {c.chart_id: c for c in build_catalog()}
+    assert by_id["apple_app_store:us:top_free"].min_complete_rows == 95
+    assert by_id["apple_app_store:us:new_releases"].min_complete_rows == 1
+    assert by_id["taptap_cn:cn:hot"].min_complete_rows == 10
+    assert by_id["xiaomi_cn:cn:game_top_list"].min_complete_rows == 100
+    assert by_id["9game_cn:cn:daily"].min_complete_rows == 20
+    assert all(c.min_complete_rows <= (c.expected_depth or 1) for c in by_id.values())
+
+
+def test_catalog_matches_database(db):
+    rows = db.execute("select chart_id, source_id, coalesce(expected_depth, 0), rank_basis, is_ranking, active, "
+                      "min_complete_rows from charts").fetchall()
+    py = {(c.chart_id, c.source_id, c.expected_depth or 0, c.rank_basis, c.is_ranking, c.active,
+           c.min_complete_rows) for c in build_catalog()}
+    assert set(rows) == py

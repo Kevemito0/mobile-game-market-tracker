@@ -1,6 +1,8 @@
 """One collection run: fetch every active chart, validate, store, summarise.
 
 A failure in one source never stops the others; it is recorded on its charts.
+A failed database write is never silent: it makes the run 'partial' (or
+'failed' when nothing could be stored) and is listed in the run's notes.
 """
 from __future__ import annotations
 
@@ -8,7 +10,7 @@ import logging
 from collections import Counter
 
 from .catalog import build_catalog
-from .config import Settings
+from .config import STORAGE_WARN_BYTES, Settings
 from .http import HttpClient
 from .models import ChartResult, SourceOutput, now_utc
 from .sources import apple, appbrain, ninegame, taptap, xiaomi
@@ -35,7 +37,9 @@ def run(store, settings: Settings | None = None, only: list[str] | None = None, 
     started = now_utc()
     statuses: Counter = Counter()
     notes: list[str] = []
-    entries_total = apps_total = 0
+    storage_errors = 0
+    entries_total = 0
+    app_totals: Counter = Counter()
 
     for group, (source_id, fn) in SOURCES.items():
         if only and group not in only:
@@ -56,25 +60,57 @@ def run(store, settings: Settings | None = None, only: list[str] | None = None, 
             validate_chart(res)
             try:
                 store.save_chart(run_id, res)
+                entries_total += len(res.entries)
             except Exception as e:
-                res.status = "failed"
+                storage_errors += 1
                 notes.append(f"storage error {res.chart.chart_id}: {e}"[:500])
+                log.error("storage error %s: %s", res.chart.chart_id, e)
+                # Nothing of this snapshot was stored (one transaction). Record the failure itself.
+                lost = len(res.entries)
+                res.status, res.entries = "failed", []
+                res.error = f"not stored: {e}"[:1000]
+                res.warnings.append(f"{lost} collected rows lost to a storage error")
+                try:
+                    store.save_chart(run_id, res)
+                except Exception as e2:
+                    notes.append(f"storage error recording failure of {res.chart.chart_id}: {e2}"[:500])
             statuses[res.status] += 1
-            entries_total += len(res.entries)
             log.info("  %-40s %-7s %3d rows %s", res.chart.chart_id, res.status, len(res.entries), res.error or "")
         apps = [a for a in (validate_app(x) for x in out.apps) if a]
         apps = merge_app_infos(apps)
         try:
-            store.save_apps(run_id, apps)
-            apps_total += len(apps)
+            app_totals.update(store.save_apps(run_id, apps) or {"records": len(apps)})
         except Exception as e:
+            storage_errors += 1
             notes.append(f"storage error app snapshots ({group}): {e}"[:500])
+            log.error("storage error app snapshots (%s): %s", group, e)
 
-    ok = statuses["ok"] + statuses["partial"]
-    status = "success" if ok and not statuses["failed"] and not statuses["partial"] else (
-        "partial" if ok else "failed")
-    stats = {"charts": dict(statuses), "chart_entries": entries_total, "app_snapshots": apps_total,
+    storage = None
+    if hasattr(store, "storage_report"):
+        try:
+            storage = store.storage_report()
+            size = storage.get("database_bytes") or 0
+            if size > STORAGE_WARN_BYTES:
+                notes.append(f"database is {size / 2**20:.0f} MB, over the {STORAGE_WARN_BYTES / 2**20:.0f} MB "
+                             "warning level: archive old months (HARDENING.md)")
+                log.warning(notes[-1])
+        except Exception as e:   # a report, not a write: noted, does not change the run status
+            notes.append(f"storage report unavailable: {e}"[:300])
+
+    status = run_status(statuses, storage_errors)
+    stats = {"charts": dict(statuses), "chart_entries": entries_total, "app_records": dict(app_totals),
+             "storage_errors": storage_errors, "storage": storage,
              "requests_per_host": dict(http.requests_per_host), "blocked_hosts": http.blocked,
              "notes": notes[:100], "duration_s": int((now_utc() - started).total_seconds())}
-    where = store.finish_run(run_id, status, stats)
+    where = store.finish_run(run_id, status, stats)   # a failure here propagates: the CLI exits 1
     return {"run_id": run_id, "status": status, "stored_at": where, **stats}
+
+
+def run_status(statuses: Counter, storage_errors: int = 0) -> str:
+    """success: every chart ok and every write stored; failed: no chart stored; else partial."""
+    stored = statuses["ok"] + statuses["partial"]
+    if not stored:
+        return "failed"
+    if statuses["partial"] or statuses["failed"] or storage_errors:
+        return "partial"
+    return "success"

@@ -18,16 +18,18 @@ MAX_PAGES = 5
 
 
 def parse_list_page(html: str) -> list[tuple[str, str | None, str | None]]:
-    """[(package, name, genre), ...] in display order."""
+    """[(package, name, genre), ...] for every list item, in display order.
+
+    package is None when an item has no app link; it keeps its place so the
+    display positions of the other items are not shifted.
+    """
     out = []
     for li in BeautifulSoup(html, "lxml").select("ul.applist li"):
         a = li.select_one("a[href*='/details?id=']")
         m = re.search(r"id=([\w.]+)", a["href"]) if a else None
-        if not m:
-            continue
         name = li.select_one("h5 a")
         genre = li.select_one("p.app-desc a")
-        out.append((m.group(1), name.get_text(strip=True) if name else None,
+        out.append((m.group(1) if m else None, name.get_text(strip=True) if name else None,
                     genre.get_text(strip=True) if genre else None))
     return out
 
@@ -46,14 +48,16 @@ def collect(http: HttpClient, charts: list[ChartDef]) -> SourceOutput:
             items = parse_list_page(r.text)
             if not items:
                 break
-            rows.extend(i for i in items if i[0] not in {x[0] for x in rows})
+            rows.extend(items)   # duplicates across pages are left for the validator to reject
         res = ChartResult(chart=chart, collected_at=collected_at, http_status=200 if rows else None,
-                          entries=[Entry(n + 1, pkg, name) for n, (pkg, name, _) in enumerate(rows)])
+                          entries=[Entry(n + 1, pkg or "", name) for n, (pkg, name, _) in enumerate(rows)])
         if error:
             res.error = error
             res.status = "partial" if rows else "failed"
         out.results.append(res)
         for pkg, name, genre in rows:
+            if not pkg:
+                continue
             out.apps.append(AppInfo(store_id=STORE, store_app_id=pkg, country="cn", source_id="xiaomi_html",
                                     collected_at=collected_at, name=name, genre=genre,
                                     store_url=f"{BASE}/details?id={pkg}"))

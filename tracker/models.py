@@ -24,6 +24,7 @@ class ChartDef:
     rank_basis: str = "source"          # 'source' | 'display_order'
     is_ranking: bool = True
     active: bool = True
+    min_complete_rows: int = 1          # fewer rows than this -> 'partial' (config.MIN_COMPLETE_ROWS)
 
 
 @dataclass

@@ -1,7 +1,7 @@
 """Apple App Store: legacy iTunes RSS (charts) + iTunes Lookup API (enrichment). Decision D1."""
 from __future__ import annotations
 
-from ..http import FetchError, HttpClient
+from ..http import BudgetExceeded, FetchError, HttpClient
 from ..models import AppInfo, ChartDef, ChartResult, Entry, SourceOutput, now_utc, parse_iso_date
 
 STORE = "apple_app_store"
@@ -40,15 +40,17 @@ def parse_rss(data: dict, chart: ChartDef, collected_at) -> tuple[list[Entry], l
     if isinstance(entries_raw, dict):
         entries_raw = [entries_raw]
     entries, apps = [], []
-    for e in entries_raw:
+    for position, e in enumerate(entries_raw, start=1):
         app_id = _g(e, "id", "attributes", "im:id")
         genre_id = _g(e, "category", "attributes", "im:id")
         if chart.chart_type == "new_releases" and genre_id != GAMES_GENRE_ID:
             continue  # the new-apps feed is all genres
-        if not app_id:
-            continue
         name = _g(e, "im:name", "label")
-        entries.append(Entry(rank=len(entries) + 1, store_app_id=str(app_id), name=name))
+        # rank = position in Apple's feed. In the new-releases list (filtered to games)
+        # this leaves gaps where non-game apps were; they are kept, not closed up.
+        entries.append(Entry(rank=position, store_app_id=str(app_id or ""), name=name))
+        if not app_id:
+            continue   # the validator drops and reports the row
         released_raw = _g(e, "im:releaseDate", "label")
         apps.append(AppInfo(
             store_id=STORE, store_app_id=str(app_id), country=chart.country,
@@ -88,8 +90,7 @@ def parse_lookup(data: dict, country: str, collected_at) -> list[AppInfo]:
     return out
 
 
-# Decision D1: under 50 requests to itunes.apple.com per daily run.
-MAX_REQUESTS_PER_RUN = 49
+HOST = "itunes.apple.com"   # capped at 49 requests per run: config.HOST_REQUEST_LIMITS (D1)
 
 
 def collect(http: HttpClient, charts: list[ChartDef]) -> SourceOutput:
@@ -112,18 +113,20 @@ def collect(http: HttpClient, charts: list[ChartDef]) -> SourceOutput:
             res.http_status = getattr(e, "status", None)
         results.append(res)
     # Lookup enrichment: ratings, rating counts, genres for apps seen today, within the
-    # per-run request budget of decision D1. Apps past the budget keep their feed data only.
-    budget = MAX_REQUESTS_PER_RUN - len(charts)
+    # per-run cap of decision D1. The HTTP client enforces the cap on every request,
+    # retries included; apps past it keep their feed data only.
     for country, ids in ids_by_country.items():
         for i in range(0, len(ids), LOOKUP_BATCH):
-            if budget <= 0:
-                out.notes.append(f"apple lookup {country}: {len(ids) - i} apps not enriched (D1 request budget)")
+            if http.remaining(HOST) <= 0:
+                out.notes.append(f"apple lookup {country}: {len(ids) - i} apps not enriched (D1 request cap)")
                 break
-            budget -= 1
             try:
                 r = http.get(LOOKUP_URL, params={"id": ",".join(ids[i:i + LOOKUP_BATCH]),
                                                  "country": country, "entity": "software"})
                 apps.extend(parse_lookup(r.json(), country, now_utc()))
+            except BudgetExceeded:
+                out.notes.append(f"apple lookup {country}: {len(ids) - i} apps not enriched (D1 request cap)")
+                break
             except (FetchError, ValueError) as e:
                 # chart data is kept; enrichment for this country is simply missing today
                 out.notes.append(f"apple lookup {country} stopped at id {i}: {e}")

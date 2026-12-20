@@ -50,7 +50,11 @@ def main(argv=None) -> int:
         store = JsonStore(args.output) if args.dry_run else SupabaseStore(settings.supabase_url, settings.supabase_key)
     except StorageError as e:
         p.error(str(e))
-    summary = run(store, settings, only=only, trigger=args.trigger, code_version=_code_version())
+    try:
+        summary = run(store, settings, only=only, trigger=args.trigger, code_version=_code_version())
+    except StorageError as e:   # could not open or close the run record: the run is not trustworthy
+        logging.error("storage error: %s", e)
+        return 1
     print(json.dumps(summary, ensure_ascii=False, indent=1))
     return 0 if summary["status"] in ("success", "partial") else 1
 

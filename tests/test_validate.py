@@ -1,28 +1,61 @@
+from collections import Counter
+
 from tracker.models import AppInfo, ChartDef, ChartResult, Entry
+from tracker.pipeline import run_status
 from tracker.validate import merge_app_infos, validate_app, validate_chart
 
-CHART = ChartDef("apple_app_store:us:top_free", "apple_app_store", "us", "top_free", "apple_itunes_rss_legacy", 100)
+APPLE = ChartDef("apple_app_store:us:top_free", "apple_app_store", "us", "top_free", "apple_itunes_rss_legacy",
+                 100, min_complete_rows=95)
+TAPTAP = ChartDef("taptap_cn:cn:hot", "taptap_cn", "cn", "hot", "taptap_html", 10, min_complete_rows=10)
 
 
-def _res(entries, **kw):
-    return ChartResult(chart=CHART, collected_at=None, entries=entries, **kw)
+def _res(entries, chart=APPLE, **kw):
+    return ChartResult(chart=chart, collected_at=None, entries=entries, **kw)
 
 
-def test_short_chart_is_partial_but_kept():
-    res = validate_chart(_res([Entry(i, f"id{i}") for i in range(1, 31)]))
-    assert res.status == "partial" and len(res.entries) == 30
+def _n(n, skip=()):
+    return [Entry(i, f"id{i}") for i in range(1, n + 1) if i not in skip]
 
 
-def test_full_chart_ok_and_gaps_kept():
-    # a missing rank (source gap) is stored as-is, never renumbered
-    res = validate_chart(_res([Entry(i, f"id{i}") for i in range(1, 101) if i != 22]))
-    assert res.status == "ok" and 22 not in [e.rank for e in res.entries]
+# --- finding 2: source-specific completeness -------------------------------
+
+def test_apple_98_of_100_is_complete():
+    assert validate_chart(_res(_n(98))).status == "ok"
+
+
+def test_apple_60_of_100_is_partial():
+    # the old generic 50% rule called this complete
+    res = validate_chart(_res(_n(60)))
+    assert res.status == "partial" and len(res.entries) == 60
+
+
+def test_taptap_9_of_10_is_partial():
+    # the old generic 50% rule called this complete
+    assert validate_chart(_res(_n(9), TAPTAP)).status == "partial"
+    assert validate_chart(_res(_n(10), TAPTAP)).status == "ok"
+
+
+# --- finding 3: duplicates rejected, ranks preserved -----------------------
+
+def test_gaps_are_kept_not_renumbered():
+    res = validate_chart(_res(_n(100, skip={22})))
+    assert res.status == "ok" and 22 not in [e.rank for e in res.entries] and res.entries[-1].rank == 100
+
+
+def test_duplicate_app_id_rejected_first_rank_kept():
+    entries = _n(100)
+    entries[49] = Entry(50, "id3")       # id3 already at rank 3
+    res = validate_chart(_res(entries))
+    assert [e.rank for e in res.entries if e.store_app_id == "id3"] == [3]
+    assert 50 not in [e.rank for e in res.entries]           # dropped, not shifted up
+    assert res.entries[49].rank == 51
+    assert res.status == "partial" and any("duplicate app id3" in w for w in res.warnings)
 
 
 def test_bad_rows_dropped():
-    res = validate_chart(_res([Entry(1, "a"), Entry(1, "b"), Entry(2, ""), Entry(0, "c")]))
+    res = validate_chart(_res([Entry(1, "a"), Entry(1, "b"), Entry(2, ""), Entry(0, "c"), Entry(3, "a")]))
     assert [(e.rank, e.store_app_id) for e in res.entries] == [(1, "a")]
-    assert sum("dropped" in w for w in res.warnings) == 3
+    assert sum("dropped" in w for w in res.warnings) == 4
     assert res.status == "partial"
 
 
@@ -30,6 +63,18 @@ def test_empty_chart_fails():
     res = validate_chart(_res([]))
     assert res.status == "failed" and res.error
 
+
+# --- finding 4: run status ---------------------------------------------------
+
+def test_run_status_rules():
+    assert run_status(Counter(ok=40)) == "success"
+    assert run_status(Counter(ok=40), storage_errors=1) == "partial"
+    assert run_status(Counter(ok=39, failed=1)) == "partial"
+    assert run_status(Counter(failed=40)) == "failed"
+    assert run_status(Counter()) == "failed"
+
+
+# --- app records -------------------------------------------------------------
 
 def _app(**kw):
     base = dict(store_id="apple_app_store", store_app_id="1", country="us", source_id="apple_lookup",

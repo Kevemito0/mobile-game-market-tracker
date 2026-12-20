@@ -26,11 +26,21 @@ def test_apple_rss_chart(fixture_text, ts):
 
 def test_apple_new_releases_filtered_to_games(fixture_text, ts):
     data = json.loads(fixture_text("apple_rss_new.json"))
-    games_in_feed = sum(1 for e in data["feed"]["entry"] if e["category"]["attributes"]["im:id"] == "6014")
+    feed = data["feed"]["entry"]
+    game_positions = [i for i, e in enumerate(feed, 1) if e["category"]["attributes"]["im:id"] == "6014"]
     entries, apps, _ = apple.parse_rss(data, APPLE_NEW, ts)
-    assert 0 < len(entries) == games_in_feed < len(data["feed"]["entry"])
+    assert 0 < len(entries) == len(game_positions) < len(feed)
     assert all(a.genre_id == "6014" for a in apps)
-    assert [e.rank for e in entries] == list(range(1, len(entries) + 1))
+    # finding 3: ranks are Apple's feed positions, gaps where non-games were, never renumbered
+    assert [e.rank for e in entries] == game_positions
+    assert game_positions != list(range(1, len(entries) + 1))
+
+
+def test_apple_entry_without_id_keeps_other_ranks(fixture_text, ts):
+    data = json.loads(fixture_text("apple_rss_top_grossing.json"))
+    del data["feed"]["entry"][1]["id"]["attributes"]["im:id"]
+    entries, _, _ = apple.parse_rss(data, APPLE_GROSSING, ts)
+    assert [(e.rank, bool(e.store_app_id)) for e in entries] == [(1, True), (2, False), (3, True), (4, True), (5, True)]
 
 
 def test_apple_lookup(fixture_text, ts):
@@ -98,28 +108,87 @@ def test_9game_daily(fixture_text):
     assert rows[0]["tags"] == ["放置挂机", "即时战斗"]
 
 
-def test_apple_request_budget(fixture_text):
-    """D1: never more than 49 requests to itunes.apple.com in one run."""
+# --- finding 3: display-order sources keep every item's position ------------
+
+def test_xiaomi_item_without_link_keeps_positions(fixture_text):
+    from bs4 import BeautifulSoup
+    soup = BeautifulSoup(fixture_text("xiaomi_page1.html"), "lxml")
+    items = soup.select("ul.applist li")
+    original = xiaomi.parse_list_page(str(soup))
+    for a in items[2].select("a"):
+        a.unwrap()                                   # third item loses its app link
+    rows = xiaomi.parse_list_page(str(soup))
+    assert len(rows) == len(original)
+    assert rows[2][0] is None and rows[3] == original[3]
+
+
+def test_xiaomi_duplicate_across_pages_rejected(fixture_text):
     from tests.test_http import FakeResp, FakeSession
     from tracker.catalog import build_catalog
     from tracker.http import HttpClient
+    from tracker.validate import validate_chart
+    page = fixture_text("xiaomi_page1.html")
+    session = FakeSession({"robots.txt": [FakeResp(404)],
+                           "catTopList/15": [FakeResp(200, page), FakeResp(200, page),
+                                             FakeResp(200, fixture_text("xiaomi_page_empty.html"))]})
+    chart = next(c for c in build_catalog() if c.store_id == "xiaomi_cn")
+    res = validate_chart(xiaomi.collect(HttpClient(sleep=lambda s: None, session=session), [chart]).results[0])
+    n = len(xiaomi.parse_list_page(page))
+    assert [e.rank for e in res.entries] == list(range(1, n + 1))     # page 2 repeats page 1: all rejected
+    assert res.status == "partial" and any("duplicate app" in w for w in res.warnings)
 
-    rows = [{"id": {"attributes": {"im:id": str(n)}}, "im:name": {"label": f"g{n}"},
-             "category": {"attributes": {"im:id": "6014"}}} for n in range(100)]
-    calls = {"n": 0}
 
-    class Counting(FakeSession):
+def test_9game_item_without_slug_keeps_positions(fixture_text):
+    html = fixture_text("9game_daily.html")
+    original = ninegame.parse_rank_page(html)
+    broken = html.replace(f'href="{original[1]["url"]}"', 'href=""', 1)
+    rows = ninegame.parse_rank_page(broken)
+    assert len(rows) == 20 and rows[1]["slug"] is None and rows[2]["slug"] == original[2]["slug"]
+
+
+def test_taptap_card_without_rank_is_not_given_one(fixture_text):
+    html = fixture_text("taptap_top_download.html").replace("ranking-card__rank-number", "x-rank", 1)
+    hot = taptap.parse_top_page(html)["hot"]
+    assert hot[0][0].rank == 0                       # unknown: the validator drops and reports it
+    assert [e.rank for e, _, _ in hot[1:]] == list(range(2, 11))
+
+
+# --- finding 6: Apple's 49-request cap, retries included ---------------------
+
+def _apple_session(lookup_status):
+    from tests.test_http import FakeResp, FakeSession
+    calls = []
+
+    class Apple(FakeSession):
         def get(self, url, **kw):
-            calls["n"] += 1
-            if "/rss/" in url:
-                # disjoint ids per feed, so every country needs 4 lookup batches
-                base = calls["n"] * 1000
-                feed = {"feed": {"entry": [dict(r, id={"attributes": {"im:id": str(base + i)}}) for i, r in enumerate(rows)]}}
+            calls.append(url)
+            if "/rss/" in url:   # disjoint ids per feed, so every country needs 4 lookup batches
+                base = len(calls) * 1000
+                feed = {"feed": {"entry": [{"id": {"attributes": {"im:id": str(base + i)}}, "im:name": {"label": "g"},
+                                            "category": {"attributes": {"im:id": "6014"}}} for i in range(100)]}}
                 return FakeResp(200, json.dumps(feed), "application/json")
-            return FakeResp(200, '{"results": []}', "application/json")
+            return FakeResp(lookup_status, '{"results": []}', "application/json")
+    return Apple({}), calls
 
-    http = HttpClient(sleep=lambda s: None, session=Counting({}))
-    charts = [c for c in build_catalog() if c.store_id == "apple_app_store" and c.active]
-    out = apple.collect(http, charts)
-    assert calls["n"] <= apple.MAX_REQUESTS_PER_RUN < 50
-    assert any("D1 request budget" in n for n in out.notes)
+
+def _apple_charts():
+    from tracker.catalog import build_catalog
+    return [c for c in build_catalog() if c.store_id == "apple_app_store" and c.active]
+
+
+def test_apple_request_cap():
+    from tracker.http import HttpClient
+    session, calls = _apple_session(200)
+    http = HttpClient(sleep=lambda s: None, session=session)
+    out = apple.collect(http, _apple_charts())
+    assert len(calls) == 49 and http.requests_per_host["itunes.apple.com"] == 49
+    assert any("D1 request cap" in n for n in out.notes)
+    assert all(r.status == "ok" or r.chart.chart_type == "new_releases" for r in out.results)
+
+
+def test_apple_request_cap_counts_retries():
+    from tracker.http import HttpClient
+    session, calls = _apple_session(503)            # every Lookup call fails and is retried
+    http = HttpClient(sleep=lambda s: None, session=session, max_retries=2)
+    apple.collect(http, _apple_charts())
+    assert len(calls) == 49                          # 28 feeds + 21 lookup attempts, retries included

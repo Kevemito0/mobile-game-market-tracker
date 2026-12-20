@@ -17,6 +17,37 @@ HOST_INTERVALS: dict[str, float] = {
 }
 DEFAULT_INTERVAL = 2.0
 
+# Supabase Free plan database limit is 500 MB. Past this size every run adds a
+# warning to its notes: time to archive old months (HARDENING.md, storage strategy).
+STORAGE_WARN_BYTES = 350 * 1024 * 1024
+
+# Hard cap on requests to a host in one run, counting retries and robots.txt.
+# itunes.apple.com: decision D1 ("under 50 requests per daily run").
+HOST_REQUEST_LIMITS: dict[str, int] = {
+    "itunes.apple.com": 49,
+}
+
+# Rows a chart must have to count as complete ('ok'); fewer rows -> 'partial'.
+# Set per source from what each source actually serves (Phase 1 + live runs):
+#   Apple RSS top charts: 100 requested; a few apps pulled from sale can leave 98-99.
+#   Apple new releases: a release list of varying length; any games at all is complete.
+#   TapTap /top/ pages: always exactly 10 cards per chart.
+#   Xiaomi game top list: ~105 over 3 pages; fewer than 100 means a page went missing.
+#   9Game ranking pages: always 20.
+#   AppBrain: 100 per page; same tolerance as Apple.
+MIN_COMPLETE_ROWS: dict[str, dict[str, int]] = {   # source_id -> chart_type ("*" = any) -> rows
+    "apple_itunes_rss_legacy": {"*": 95, "new_releases": 1},
+    "taptap_html": {"*": 10},
+    "xiaomi_html": {"*": 100},
+    "9game_html": {"*": 20},
+    "appbrain_web": {"*": 95},
+}
+
+
+def min_complete_rows(source_id: str, chart_type: str) -> int:
+    rule = MIN_COMPLETE_ROWS[source_id]
+    return rule.get(chart_type, rule["*"])
+
 # Paths that robots.txt disallows for crawlers but which the project uses by
 # explicit decision D1 (documented Apple feeds/API, low volume).
 ROBOTS_EXEMPT: dict[str, tuple[str, ...]] = {

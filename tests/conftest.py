@@ -1,5 +1,7 @@
+import json
 import os
 import sys
+import uuid
 from datetime import datetime, timezone
 
 import pytest
@@ -7,6 +9,10 @@ import pytest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 FIXTURES = os.path.join(ROOT, "tests", "fixtures")
+MIGRATIONS = sorted(os.path.join(ROOT, "supabase", "migrations", f)
+                    for f in os.listdir(os.path.join(ROOT, "supabase", "migrations")) if f.endswith(".sql"))
+
+from tests.dbguard import UnsafeTestDatabase, check_admin_url, check_scratch_name, with_dbname  # noqa: E402
 
 
 @pytest.fixture
@@ -20,3 +26,55 @@ def fixture_text():
 @pytest.fixture
 def ts():
     return datetime(2026, 12, 20, 20, 0, tzinfo=timezone.utc)
+
+
+# ---------------------------------------------------------------------------
+# Disposable database (see tests/dbguard.py for the rules)
+# ---------------------------------------------------------------------------
+
+@pytest.fixture(scope="session")
+def scratch_db_url():
+    url = os.environ.get("TEST_DATABASE_URL")
+    if not url and os.environ.get("TRACKER_DESTRUCTIVE_DB_TESTS") != "1":
+        pytest.skip("database tests need TEST_DATABASE_URL and TRACKER_DESTRUCTIVE_DB_TESTS=1")
+    try:
+        admin = check_admin_url(url)
+    except UnsafeTestDatabase as e:
+        pytest.fail(f"unsafe test database configuration: {e}")   # loud, never silently skipped
+    psycopg = pytest.importorskip("psycopg")
+    name = check_scratch_name(f"tracker_test_{uuid.uuid4().hex[:8]}")
+    with psycopg.connect(admin, autocommit=True) as c:
+        c.execute(f'create database "{name}"')
+    url = with_dbname(admin, name)
+    try:
+        with psycopg.connect(url, autocommit=True) as c:
+            for path in MIGRATIONS:
+                with open(path, encoding="utf-8") as fh:
+                    c.execute(fh.read())
+        yield url
+    finally:
+        with psycopg.connect(admin, autocommit=True) as c:
+            c.execute(f'drop database if exists "{check_scratch_name(name)}" with (force)')
+
+
+@pytest.fixture
+def db(scratch_db_url):
+    """Connection to the scratch database; collected data is wiped before each test."""
+    import psycopg
+    with psycopg.connect(scratch_db_url, autocommit=True) as c:
+        c.execute("truncate collection_runs, chart_snapshots, chart_entries, app_snapshots, app_metrics, apps "
+                  "restart identity cascade")
+        yield c
+
+
+RPC_FUNCTIONS = {"start_collection_run", "finish_collection_run", "ingest_chart_snapshot", "ingest_app_snapshots", "storage_report"}
+
+
+@pytest.fixture
+def pg_rpc(db):
+    """Calls the database functions the way PostgREST does: one transaction per call."""
+    def rpc(name, payload):
+        assert name in RPC_FUNCTIONS
+        row = db.execute(f"select {name}(%s::jsonb)", [json.dumps(payload, default=str)]).fetchone()
+        return row[0]
+    return rpc

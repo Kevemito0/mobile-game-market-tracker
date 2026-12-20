@@ -3,7 +3,7 @@
 A zero-budget mobile game market intelligence project: game rankings, trends and long-term popularity across US, CN, GB, DE, FR, ES and IT, from official APIs, public feeds and permitted public pages.
 
 **Status: Phase 2 (collection pipeline) in progress.** Daily collectors, the Supabase schema and the GitHub Actions schedule are in place. Trend algorithms and a dashboard come later.
-See **[DATA_SOURCE_REPORT.md](DATA_SOURCE_REPORT.md)** for the Phase 1 findings and **[DECISIONS.md](DECISIONS.md)** for the decisions taken after that review.
+See **[DATA_SOURCE_REPORT.md](DATA_SOURCE_REPORT.md)** for the Phase 1 findings, **[DECISIONS.md](DECISIONS.md)** for the decisions taken after that review, and **[HARDENING.md](HARDENING.md)** for the Phase 2 hardening pass, test results and storage strategy.
 
 ## Layout
 
@@ -11,9 +11,10 @@ See **[DATA_SOURCE_REPORT.md](DATA_SOURCE_REPORT.md)** for the Phase 1 findings 
 |---|---|
 | `tracker/` | Production collector package (`python -m tracker collect`) |
 | `tracker/sources/` | One module per source: `apple`, `taptap`, `xiaomi`, `ninegame`, `appbrain` (disabled, D3), `google_play` (detail pages only) |
-| `supabase/migrations/` | `0001_init.sql` (tables, RLS), `0002_seed_reference.sql` (stores, sources, 70 chart definitions) |
+| `supabase/migrations/` | `0001_init.sql` (tables, RLS), `0002_seed_reference.sql` (stores, sources, 70 chart definitions), `0003_hardening.sql` (atomic write functions, completeness thresholds, views, change-only app metadata). Apply in order. |
 | `.github/workflows/` | `collect.yml` (daily 03:17 UTC + manual), `tests.yml` |
 | `tests/` | pytest suite with saved real pages in `tests/fixtures/` |
+| `tools/measure_storage.py` | Measures database growth from a real dry-run file on a scratch local database |
 | `poc/` | Phase 1 proof-of-concept collectors and `run_validation.py` |
 | `results/` | Phase 1 test evidence |
 
@@ -29,8 +30,9 @@ python -m tracker collect                                # writes to Supabase
 Writing to Supabase needs two environment variables (never commit them): `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`.
 In GitHub, add them under Settings → Secrets and variables → Actions. Without them the scheduled workflow runs as a dry run and keeps the JSON as an artifact.
 
-Each run records, per chart, a status: `ok`, `partial` (fewer rows than the source normally shows, or an error mid-way) or `failed` (no rows).
-Rows are stored exactly as the source ranks them; gaps are not renumbered. App fields a source does not give stay `null`. Third-party figures such as AppBrain install counts go to `estimates`, never to the main columns.
+Each run records, per chart, a status: `ok`, `partial` (fewer rows than that source normally serves, a dropped row, or an error mid-way) or `failed` (no rows).
+A chart snapshot and its rows are written in one database transaction. A failed write makes the run `partial` (or `failed`) and is listed in the run's notes.
+Rows are stored exactly as the source ranks them; gaps are not renumbered, and an app appearing twice in one chart keeps only its first rank. App fields a source does not give stay `null`. Third-party figures such as AppBrain install counts go to `estimates`, never to the main columns.
 
 ## Tests
 
@@ -39,7 +41,8 @@ pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-Set `TEST_DATABASE_URL` to a throwaway Postgres to also check the chart catalog against the seed migration (the test drops and recreates the `public` schema there).
+Database tests run only with **both** `TEST_DATABASE_URL` (a *local* PostgreSQL: localhost, 127.0.0.1 or a socket) and `TRACKER_DESTRUCTIVE_DB_TESTS=1`.
+They never touch the database in the URL: each test session creates its own `tracker_test_<random>` database, applies the migrations there and drops it afterwards. Supabase and other remote URLs are refused.
 
 ## Phase 1 proof of concept
 

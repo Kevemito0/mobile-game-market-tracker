@@ -35,8 +35,9 @@ class JsonStore:
             "http_status": res.http_status, "source_updated": res.source_updated, "error": res.error,
             "warnings": res.warnings, "entries": [e.__dict__ for e in res.entries]})
 
-    def save_apps(self, run_id: int, apps: list[AppInfo]):
+    def save_apps(self, run_id: int, apps: list[AppInfo]) -> dict:
         self.data["apps"].extend(a.to_row() for a in apps)
+        return {"records": len(apps)}
 
     def finish_run(self, run_id: int, status: str, stats: dict) -> str:
         self.data.update(finished_at=now_utc().isoformat(), status=status, stats=stats)
@@ -47,8 +48,49 @@ class JsonStore:
         return path
 
 
-class SupabaseStore:
+class RpcStore:
+    """Writes through the database functions of migration 0003.
+
+    Each call is one database transaction: a chart snapshot and its entries are
+    stored together or not at all. ``rpc(name, payload)`` performs the call.
+    """
     BATCH = 500
+
+    def __init__(self, rpc):
+        self.rpc = rpc
+
+    def start_run(self, trigger: str, code_version: str | None) -> int:
+        return int(self.rpc("start_collection_run", {"trigger": trigger, "code_version": code_version}))
+
+    def save_chart(self, run_id: int, res: ChartResult) -> int:
+        return int(self.rpc("ingest_chart_snapshot", {
+            "run_id": run_id, "chart_id": res.chart.chart_id, "collected_at": res.collected_at.isoformat(),
+            "status": res.status, "http_status": res.http_status, "source_updated": res.source_updated,
+            "error": "; ".join(x for x in [res.error] + res.warnings if x)[:4000] or None,
+            "entries": [{"rank": e.rank, "store_app_id": e.store_app_id, "name": e.name} for e in res.entries]}))
+
+    def save_apps(self, run_id: int, apps: list[AppInfo]) -> dict:
+        totals = {"inserted": 0, "unchanged": 0, "metrics": 0}
+        rows = [a.to_row() for a in apps]
+        for i in range(0, len(rows), self.BATCH):
+            got = self.rpc("ingest_app_snapshots", {"run_id": run_id, "rows": rows[i:i + self.BATCH]}) or {}
+            for k in totals:
+                totals[k] += int(got.get(k, 0))
+        return totals
+
+    def storage_report(self) -> dict:
+        return self.rpc("storage_report", {}) or {}
+
+    def finish_run(self, run_id: int, status: str, stats: dict) -> str:
+        self.rpc("finish_collection_run", {"run_id": run_id, "status": status, "stats": stats})
+        return f"collection_runs.run_id={run_id}"
+
+
+class SupabaseStore(RpcStore):
+    """RpcStore over Supabase's REST API (PostgREST /rest/v1/rpc/<function>).
+
+    The service-role key only ever comes from the environment.
+    """
 
     def __init__(self, url: str, key: str, session=None):
         if not url or not key:
@@ -58,56 +100,14 @@ class SupabaseStore:
         self.s.headers.update({"apikey": key, "Content-Type": "application/json"})
         if key.startswith("eyJ"):   # legacy JWT service_role key; new sb_secret_ keys go in apikey only
             self.s.headers["Authorization"] = f"Bearer {key}"
-        self._app_ids: dict[tuple[str, str], int] = {}
+        super().__init__(self._post_rpc)
 
-    def _req(self, method: str, path: str, *, json_body=None, params=None, prefer: str | None = None):
-        headers = {"Prefer": prefer} if prefer else {}
-        r = self.s.request(method, f"{self.rest}/{path}", json=json_body, params=params, headers=headers, timeout=60)
+    def _post_rpc(self, name: str, payload: dict):
+        try:
+            r = self.s.post(f"{self.rest}/rpc/{name}", data=json.dumps({"payload": payload}, default=str),
+                            timeout=120)
+        except requests.RequestException as e:
+            raise StorageError(f"rpc {name}: {type(e).__name__}: {e}"[:500]) from e
         if r.status_code >= 300:
-            raise StorageError(f"{method} {path}: HTTP {r.status_code}: {r.text[:500]}")
+            raise StorageError(f"rpc {name}: HTTP {r.status_code}: {r.text[:500]}")
         return r.json() if r.text else None
-
-    def start_run(self, trigger: str, code_version: str | None) -> int:
-        rows = self._req("POST", "collection_runs", json_body=[{"trigger": trigger, "code_version": code_version}],
-                         prefer="return=representation")
-        return rows[0]["run_id"]
-
-    def _ensure_apps(self, pairs: set[tuple[str, str]]):
-        todo = [p for p in pairs if p not in self._app_ids]
-        now = now_utc().isoformat()
-        for i in range(0, len(todo), self.BATCH):
-            body = [{"store_id": s, "store_app_id": a, "last_seen_at": now} for s, a in todo[i:i + self.BATCH]]
-            rows = self._req("POST", "apps", json_body=body, params={"on_conflict": "store_id,store_app_id"},
-                             prefer="resolution=merge-duplicates,return=representation")
-            for r in rows:
-                self._app_ids[(r["store_id"], r["store_app_id"])] = r["app_id"]
-
-    def save_chart(self, run_id: int, res: ChartResult):
-        store = res.chart.store_id
-        self._ensure_apps({(store, e.store_app_id) for e in res.entries})
-        snap = self._req("POST", "chart_snapshots", prefer="return=representation", json_body=[{
-            "run_id": run_id, "chart_id": res.chart.chart_id, "collected_at": res.collected_at.isoformat(),
-            "status": res.status, "http_status": res.http_status, "entry_count": len(res.entries),
-            "source_updated": res.source_updated,
-            "error": "; ".join(x for x in [res.error] + res.warnings if x) or None}])[0]
-        rows = [{"snapshot_id": snap["snapshot_id"], "rank": e.rank,
-                 "app_id": self._app_ids[(store, e.store_app_id)], "name": e.name} for e in res.entries]
-        for i in range(0, len(rows), self.BATCH):
-            self._req("POST", "chart_entries", json_body=rows[i:i + self.BATCH], prefer="return=minimal")
-
-    def save_apps(self, run_id: int, apps: list[AppInfo]):
-        self._ensure_apps({(a.store_id, a.store_app_id) for a in apps})
-        rows = []
-        for a in apps:
-            row = a.to_row()
-            row["app_id"] = self._app_ids[(a.store_id, a.store_app_id)]
-            row["run_id"] = run_id
-            del row["store_id"], row["store_app_id"]
-            rows.append(row)
-        for i in range(0, len(rows), self.BATCH):
-            self._req("POST", "app_snapshots", json_body=rows[i:i + self.BATCH], prefer="return=minimal")
-
-    def finish_run(self, run_id: int, status: str, stats: dict) -> str:
-        self._req("PATCH", "collection_runs", params={"run_id": f"eq.{run_id}"}, prefer="return=minimal",
-                  json_body={"finished_at": now_utc().isoformat(), "status": status, "stats": stats})
-        return f"collection_runs.run_id={run_id}"

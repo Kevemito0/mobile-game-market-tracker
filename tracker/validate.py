@@ -6,34 +6,48 @@ from __future__ import annotations
 
 from .models import AppInfo, ChartResult
 
-PARTIAL_THRESHOLD = 0.5   # a ranking with fewer than half its expected rows is marked 'partial'
-
 
 def validate_chart(res: ChartResult) -> ChartResult:
+    """Drop rows that cannot be stored truthfully; never renumber the rest.
+
+    * empty app id, rank < 1 or a rank seen before: row dropped
+    * an app id seen before in the same chart: later row dropped (first rank kept)
+    * any dropped row, a collector error, or fewer rows than the chart's
+      source-specific minimum (ChartDef.min_complete_rows): 'partial'
+    * no rows left: 'failed'
+    Ranks are stored exactly as the source gave them, gaps included.
+    """
     if res.status == "failed":
         res.entries = []
         return res
-    clean, seen_ranks = [], set()
+    clean, seen_ranks, seen_ids, dropped = [], set(), {}, 0
     for e in res.entries:
-        if not e.store_app_id or not str(e.store_app_id).strip():
+        app_id = str(e.store_app_id).strip() if e.store_app_id is not None else ""
+        if not app_id:
             res.warnings.append(f"rank {e.rank}: empty app id, dropped")
+        elif not isinstance(e.rank, int) or e.rank <= 0:
+            res.warnings.append(f"rank {e.rank!r}: invalid rank, dropped")
+        elif e.rank in seen_ranks:
+            res.warnings.append(f"rank {e.rank}: duplicate rank, dropped")
+        elif app_id in seen_ids:
+            res.warnings.append(f"rank {e.rank}: duplicate app {app_id} (already at rank {seen_ids[app_id]}), dropped")
+        else:
+            seen_ranks.add(e.rank)
+            seen_ids[app_id] = e.rank
+            e.store_app_id = app_id
+            clean.append(e)
             continue
-        if e.rank <= 0 or e.rank in seen_ranks:
-            res.warnings.append(f"rank {e.rank}: invalid or duplicate rank, dropped")
-            continue
-        seen_ranks.add(e.rank)
-        e.store_app_id = str(e.store_app_id).strip()
-        clean.append(e)
-    res.entries = clean
+        dropped += 1
+    res.entries = sorted(clean, key=lambda e: e.rank)
     if not clean:
         res.status = "failed"
-        res.error = res.error or "no entries parsed (page layout may have changed)"
+        res.error = res.error or "no valid entries parsed (page layout may have changed)"
         return res
-    depth = res.chart.expected_depth
-    if res.chart.is_ranking and depth and len(clean) < depth * PARTIAL_THRESHOLD:
+    need = res.chart.min_complete_rows
+    if len(clean) < need:
         res.status = "partial"
-        res.warnings.append(f"{len(clean)} of {depth} expected rows")
-    if res.error:
+        res.warnings.append(f"{len(clean)} rows, fewer than the {need} this source normally serves")
+    if dropped or res.error:
         res.status = "partial"
     return res
 

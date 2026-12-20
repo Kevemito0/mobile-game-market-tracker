@@ -17,9 +17,7 @@ PATHS = {"daily": "/rank/", "weekly": "/rank/week/", "monthly": "/rank/month/"}
 def parse_rank_page(html: str) -> list[dict]:
     out = []
     for a in BeautifulSoup(html, "lxml").select("a[class^='gameBaseInfo']"):
-        slug = a.get("href", "").rstrip("/").split("/")[-1]
-        if not slug:
-            continue
+        slug = a.get("href", "").rstrip("/").split("/")[-1] or None   # None keeps its place
         name = a.select_one("[class^='gameName']")
         score = a.select_one("[class^='gameScore']")
         tags = [s.get_text(strip=True) for s in a.select("[class^='gameTags'] > span")
@@ -45,8 +43,10 @@ def collect(http: HttpClient, charts: list[ChartDef]) -> SourceOutput:
                                            error=str(e), http_status=e.status))
             continue
         out.results.append(ChartResult(chart=chart, collected_at=collected_at, http_status=200,
-                                       entries=[Entry(n + 1, r["slug"], r["name"]) for n, r in enumerate(rows)]))
+                                       entries=[Entry(n + 1, r["slug"] or "", r["name"]) for n, r in enumerate(rows)]))
         for r in rows:
+            if not r["slug"]:
+                continue
             out.apps.append(AppInfo(store_id=STORE, store_app_id=r["slug"], country="cn", source_id="9game_html",
                                     collected_at=collected_at, name=r["name"], tags=r["tags"],
                                     rating=r["rating"], rating_scale_max=10 if r["rating"] is not None else None,

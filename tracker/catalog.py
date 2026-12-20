@@ -5,6 +5,9 @@ tests/test_catalog.py checks that against a real Postgres when one is available.
 """
 from __future__ import annotations
 
+from dataclasses import replace
+
+from .config import min_complete_rows
 from .models import ChartDef
 
 APPLE_COUNTRIES = ["us", "cn", "gb", "de", "fr", "es", "it"]
@@ -37,4 +40,5 @@ def build_catalog(enable_appbrain: bool = False) -> list[ChartDef]:
                            105, "display_order"))
     for t in NINEGAME_CHARTS:
         charts.append(ChartDef(f"9game_cn:cn:{t}", "9game_cn", "cn", t, "9game_html", 20, "display_order"))
-    return charts
+    # completeness thresholds are source-specific (config.MIN_COMPLETE_ROWS)
+    return [replace(c, min_complete_rows=min_complete_rows(c.source_id, c.chart_type)) for c in charts]
