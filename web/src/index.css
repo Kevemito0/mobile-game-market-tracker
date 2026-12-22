@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Palette: neutral slate surfaces, teal accent; up/down use green/red with text labels too (not colour alone). */
+:root {
+  --bg: #f6f7f9; --panel: #ffffff; --sunken: #eef0f3; --line: #e2e5ea;
+  --fg: #111827; --muted: #5b6475; --accent: #0f766e; --up: #15803d; --down: #b91c1c; --warn: #a16207;
+  --c1: #0f766e; --c2: #6d28d9; --c3: #c2410c; --c4: #0369a1; --c5: #be185d; --c6: #4d7c0f;
+  color-scheme: light;
+}
+.dark {
+  --bg: #0b1120; --panel: #111a2e; --sunken: #1a2540; --line: #24314f;
+  --fg: #e5e9f2; --muted: #93a0b8; --accent: #2dd4bf; --up: #4ade80; --down: #f87171; --warn: #fbbf24;
+  --c1: #2dd4bf; --c2: #a78bfa; --c3: #fb923c; --c4: #38bdf8; --c5: #f472b6; --c6: #a3e635;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-sunken: var(--sunken);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-up: var(--up);
+  --color-down: var(--down);
+  --color-warn: var(--warn);
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Noto Sans SC", sans-serif;
+}
+
+html { background: var(--bg); color: var(--fg); -webkit-text-size-adjust: 100%; }
+body { font-family: var(--font-sans); overflow-x: hidden; }
+
+@layer components {
+  .field {
+    @apply min-h-10 rounded-lg border border-line bg-panel px-3 py-2 text-sm text-fg outline-none focus-visible:ring-2 focus-visible:ring-accent;
+  }
+  .btn {
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-line bg-panel px-3 text-sm font-medium hover:bg-sunken focus-visible:outline-2 focus-visible:outline-accent;
+  }
+  .btn-primary {
+    @apply inline-flex min-h-11 items-center justify-center rounded-lg bg-accent px-4 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60 dark:text-slate-900;
+  }
+  .icon-btn {
+    @apply inline-flex h-10 w-10 items-center justify-center rounded-lg text-muted hover:bg-sunken hover:text-fg focus-visible:outline-2 focus-visible:outline-accent;
+  }
+}
+
+:focus-visible { outline-color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

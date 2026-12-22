@@ -1,0 +1,107 @@
+import type { ReactNode } from "react";
+import { NavLink, Link } from "react-router-dom";
+import { supabase } from "../lib/supabase";
+import { useAuth, useTheme } from "../lib/hooks";
+
+const ICONS: Record<string, string> = {
+  overview: "M3 12l9-8 9 8M5 10v10h5v-6h4v6h5V10",
+  rankings: "M4 19h4V9H4zm6 0h4V5h-4zm6 0h4v-7h-4z",
+  trends: "M3 17l6-6 4 4 8-8M15 7h6v6",
+  explorer: "M12 21a9 9 0 100-18 9 9 0 000 18zM3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 010 18M12 3a14 14 0 000 18",
+  watchlist: "M12 17.3l-6.2 3.7 1.6-7L2 9.2l7.1-.6L12 2l2.9 6.6 7.1.6-5.4 4.8 1.6 7z",
+  status: "M12 8v4l3 2M12 21a9 9 0 110-18 9 9 0 010 18z",
+};
+
+const NAV = [
+  { to: "/", key: "overview", label: "Overview" },
+  { to: "/rankings", key: "rankings", label: "Rankings" },
+  { to: "/trends", key: "trends", label: "Trends" },
+  { to: "/explorer", key: "explorer", label: "Markets" },
+  { to: "/watchlist", key: "watchlist", label: "Watchlist" },
+  { to: "/status", key: "status", label: "Data status" },
+];
+
+export function Icon({ name, className = "h-5 w-5" }: { name: string; className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.8"
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICONS[name]} /></svg>
+  );
+}
+
+function ThemeButton() {
+  const [dark, toggle] = useTheme();
+  return (
+    <button onClick={toggle} className="icon-btn" aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}>
+      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+        {dark ? <path d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.4-6.4L17 7M7 17l-1.4 1.4m12.8 0L17 17M7 7 5.6 5.6M12 16a4 4 0 100-8 4 4 0 000 8z" />
+          : <path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z" />}
+      </svg>
+    </button>
+  );
+}
+
+function SignOut({ compact }: { compact?: boolean }) {
+  return (
+    <button onClick={() => supabase?.auth.signOut()} className={compact ? "icon-btn" : "btn w-full"} aria-label="Sign out">
+      {compact ? <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" /></svg> : "Sign out"}
+    </button>
+  );
+}
+
+export function Layout({ children }: { children: ReactNode }) {
+  const { session } = useAuth();
+  return (
+    <div className="min-h-dvh md:grid md:grid-cols-[15rem_1fr]">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 btn">Skip to content</a>
+
+      {/* desktop sidebar */}
+      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-panel md:flex">
+        <Link to="/" className="flex items-center gap-2.5 px-5 py-5">
+          <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="h-7 w-7" />
+          <span className="font-semibold leading-tight">Market Tracker<span className="block text-xs font-normal text-muted">Mobile games</span></span>
+        </Link>
+        <nav aria-label="Main" className="flex-1 space-y-0.5 px-3">
+          {NAV.map((n) => (
+            <NavLink key={n.to} to={n.to} end={n.to === "/"}
+              className={({ isActive }) => `flex items-center gap-3 rounded-lg px-3 py-2 text-sm ${isActive ? "bg-accent/12 font-medium text-accent" : "text-muted hover:bg-sunken hover:text-fg"}`}>
+              <Icon name={n.key} />{n.label}
+            </NavLink>
+          ))}
+        </nav>
+        <div className="space-y-2 border-t border-line p-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="truncate text-xs text-muted" title={session?.user.email ?? ""}>{session?.user.email}</span>
+            <ThemeButton />
+          </div>
+          <SignOut />
+        </div>
+      </aside>
+
+      {/* mobile top bar */}
+      <header className="sticky top-0 z-20 flex items-center justify-between border-b border-line bg-panel/90 px-4 py-2 backdrop-blur md:hidden"
+        style={{ paddingTop: "max(0.5rem, env(safe-area-inset-top))" }}>
+        <Link to="/" className="flex items-center gap-2 font-semibold">
+          <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="h-6 w-6" />Market Tracker
+        </Link>
+        <div className="flex items-center gap-1">
+          <NavLink to="/status" className="icon-btn" aria-label="Data status"><Icon name="status" /></NavLink>
+          <ThemeButton />
+          <SignOut compact />
+        </div>
+      </header>
+
+      <main id="main" className="min-w-0">{children}</main>
+
+      {/* mobile bottom navigation */}
+      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-line bg-panel/95 backdrop-blur md:hidden"
+        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
+        {NAV.slice(0, 5).map((n) => (
+          <NavLink key={n.to} to={n.to} end={n.to === "/"}
+            className={({ isActive }) => `flex flex-col items-center gap-0.5 py-2 text-[11px] ${isActive ? "text-accent" : "text-muted"}`}>
+            <Icon name={n.key} />{n.label}
+          </NavLink>
+        ))}
+      </nav>
+    </div>
+  );
+}

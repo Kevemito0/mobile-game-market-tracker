@@ -46,6 +46,12 @@ Rows are stored exactly as the source ranks them; gaps are not renumbered, and a
 - Rules, formulas and configurable thresholds are in [docs/ANALYTICS.md](docs/ANALYTICS.md). What the dashboard reads is in [docs/DATA_CONTRACT.md](docs/DATA_CONTRACT.md).
 - To apply the migration, run the file once in the Supabase SQL Editor. It is additive and keeps all history.
 
+## Dashboard (Phase 4A)
+
+- A private web dashboard lives in `web/`, built with React, Vite, TypeScript and Tailwind.
+- It is hosted on GitHub Pages and reads Supabase through row-level security. Only authorized accounts can sign in and read data, and anonymous visitors get nothing.
+- Setup, deployment, local development, the security model and limitations are in [docs/DASHBOARD.md](docs/DASHBOARD.md).
+
 ## Tests
 
 ```

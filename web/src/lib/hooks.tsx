@@ -1,0 +1,82 @@
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import type { Session } from "@supabase/supabase-js";
+import { supabase } from "./supabase";
+import { api, type Chart, type Status } from "./data";
+
+export interface Async<T> { data: T | undefined; error: string | null; loading: boolean; reload: () => void }
+
+/** Runs `fn` when `deps` change; keeps the last good data while reloading. */
+export function useAsync<T>(fn: () => Promise<T>, deps: unknown[]): Async<T> {
+  const [state, setState] = useState<{ data: T | undefined; error: string | null; loading: boolean }>(
+    { data: undefined, error: null, loading: true });
+  const [tick, setTick] = useState(0);
+  const fnRef = useRef(fn);
+  fnRef.current = fn;
+  useEffect(() => {
+    let live = true;
+    setState((s) => ({ ...s, loading: true, error: null }));
+    fnRef.current().then(
+      (data) => live && setState({ data, error: null, loading: false }),
+      (e: unknown) => live && setState((s) => ({ data: s.data, error: e instanceof Error ? e.message : String(e), loading: false })),
+    );
+    return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [...deps, tick]);
+  const reload = useCallback(() => setTick((t) => t + 1), []);
+  return { ...state, reload };
+}
+
+// --- session ------------------------------------------------------------------------
+
+interface AuthState { session: Session | null; ready: boolean }
+const AuthCtx = createContext<AuthState>({ session: null, ready: false });
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [state, setState] = useState<AuthState>({ session: null, ready: !supabase });
+  useEffect(() => {
+    if (!supabase) return;
+    supabase.auth.getSession().then(({ data }) => setState({ session: data.session, ready: true }));
+    const { data } = supabase.auth.onAuthStateChange((_e, session) => setState({ session, ready: true }));
+    return () => data.subscription.unsubscribe();
+  }, []);
+  return <AuthCtx.Provider value={state}>{children}</AuthCtx.Provider>;
+}
+export const useAuth = () => useContext(AuthCtx);
+
+// --- shared reference data (loaded once per session) ---------------------------------
+
+interface Ref { charts: Chart[]; chartById: Map<string, Chart>; status: Status | null; analytics: boolean }
+const RefCtx = createContext<Ref>({ charts: [], chartById: new Map(), status: null, analytics: false });
+
+export function RefProvider({ children }: { children: ReactNode }) {
+  const res = useAsync(async () => {
+    const [charts, status] = await Promise.all([api.charts(), api.status().catch(() => null)]);
+    return { charts, status };
+  }, []);
+  if (res.loading && !res.data) return <FullPage text="Loading…" />;
+  if (res.error && !res.data) return <FullPage text={`Could not load reference data: ${res.error}`} />;
+  const charts = res.data!.charts;
+  const value: Ref = {
+    charts, chartById: new Map(charts.map((c) => [c.chart_id, c])), status: res.data!.status,
+    analytics: res.data!.status?.analytics_installed ?? false,
+  };
+  return <RefCtx.Provider value={value}>{children}</RefCtx.Provider>;
+}
+export const useRef_ = () => useContext(RefCtx);
+
+export function FullPage({ text }: { text: string }) {
+  return <div className="min-h-dvh grid place-items-center p-6 text-center text-muted" role="status">{text}</div>;
+}
+
+// --- theme --------------------------------------------------------------------------
+
+export function useTheme(): [boolean, () => void] {
+  const [dark, setDark] = useState(() => document.documentElement.classList.contains("dark"));
+  const toggle = () => {
+    const next = !dark;
+    document.documentElement.classList.toggle("dark", next);
+    try { localStorage.setItem("theme", next ? "dark" : "light"); } catch { /* private mode */ }
+    setDark(next);
+  };
+  return [dark, toggle];
+}

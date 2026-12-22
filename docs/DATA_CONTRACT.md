@@ -11,12 +11,12 @@ This is the interface between the backend (collector and analytics, Workstream A
 | Relation | Use | Key columns |
 |---|---|---|
 | `charts` | selectors, chart labels | chart_id, store_id, country, chart_type, chart_label, market_scope, is_ranking, active, expected_depth, max_rank |
-| `stores`, `sources` | store names, source method and terms notes | store_id, name, platform, region; source_id, method, access_notes |
-| `latest_complete_chart_entries` | Rankings page: the latest complete list of each chart | chart_id, snapshot_id, collected_at, rank, app_id, name |
+| `stores`, `sources` | store names, rating scales, source method and terms notes | store_id, name, platform, rating_min, rating_max; source_id, name, method, enabled, notes |
+| `latest_complete_chart_entries` | Rankings page: the latest complete list of each chart | chart_id, snapshot_id, collected_at, rank, store_app_id, name, app_id (app_id added by 0005) |
 | `latest_chart_entries` | latest list even if incomplete, with `snapshot_status` and `is_complete` | as above |
-| `chart_freshness` | Data Status and Overview: last attempt, last complete, stale flag | chart_id, last_attempt_at, last_status, last_complete_at, is_stale |
+| `chart_freshness` | Data Status and Overview: last attempt, last complete, stale flag | chart_id, last_attempt_at, last_attempt_status, last_attempt_rows, last_complete_at, is_stale |
 | `chart_snapshot_completeness` | Data Status: history of ok / partial / failed | snapshot_id, chart_id, collected_at, status, entry_count, min_complete_rows, is_complete |
-| `collection_runs` | last run and its status | run_id, started_at, finished_at, status, stats, notes |
+| `collection_runs` | last run and its status | run_id, started_at, finished_at, trigger, status, stats |
 | `apps` | store ids | app_id, store_id, store_app_id, first_seen_at |
 | `app_snapshots` | game details (change-only history) | app_id, source_id, country, name, developer, genre, tags, release_date, rating, rating_scale_max, store_url, collected_at |
 | `app_metrics` | daily rating and count | app_id, source_id, country, collected_at, rating, rating_scale_max, rating_count |

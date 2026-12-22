@@ -48,6 +48,8 @@ def scratch_db_url():
     url = with_dbname(admin, name)
     try:
         with psycopg.connect(url, autocommit=True) as c:
+            with open(os.path.join(ROOT, "tests", "supabase_stub.sql"), encoding="utf-8") as fh:
+                c.execute(fh.read())          # roles and auth.uid() as on Supabase
             for path in MIGRATIONS:
                 with open(path, encoding="utf-8") as fh:
                     c.execute(fh.read())

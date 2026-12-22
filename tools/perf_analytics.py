@@ -62,6 +62,7 @@ def main(admin_url: str, days: int):
         c.execute(f'create database "{name}"')
     try:
         with psycopg.connect(with_dbname(admin, name), autocommit=True) as c:
+            c.execute(open(os.path.join(os.path.dirname(root), "..", "tests", "supabase_stub.sql"), encoding="utf-8").read())
             for f in sorted(os.listdir(root)):
                 c.execute(open(os.path.join(root, f), encoding="utf-8").read())
             t = time.time()
