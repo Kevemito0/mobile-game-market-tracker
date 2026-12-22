@@ -76,6 +76,30 @@ export interface DatasetResult {
   accepted: Record<string, number>; newly_created: Record<string, number>;
   rejected: { section: string; index: number; id: string | null; reason: string }[]; rejected_count: number;
 }
+export interface FeaturedRow {
+  store_id: string; country: string; collected_at: string; collection_id: number; collection_key: string;
+  kind: "pre_registration" | "early_access" | "live_events" | "made_in_country" | "new" | "editorial";
+  title: string; subtitle: string | null; collection_position: number; position: number; app_id: number;
+  name: string | null; store_app_id: string;
+}
+export interface PlayApp {
+  app_id: number; store_app_id: string; name: string | null; developer: string | null; genre: string | null;
+  genre_id: string | null; tags: string[] | null; release_date: string | null; updated_raw: string | null;
+  rating: number | null; rating_count: number | null; review_count: number | null; price: number | null;
+  currency: string | null; installs: string | null; installs_min: number | null; content_rating: string | null;
+  details_country: string; collected_at: string; store_url: string | null;
+}
+export interface CrossStoreGame {
+  apple_app_id: number; play_app_id: number; status: "verified" | "verified_manual"; method: string;
+  evidence: { confirmations?: string[]; bundle_id?: string; note?: string }; checked_at: string;
+  apple_store_app_id: string; play_store_app_id: string; apple_name: string | null; apple_genre: string | null;
+  play_name: string | null; play_genre: string | null; play_tags: string[] | null; installs: string | null;
+  installs_min: number | null; play_rating: number | null; play_rating_count: number | null; play_release_date: string | null;
+}
+export interface PlayCoverage {
+  chart_id: string; country: string; chart_type: string; collected_at: string; games: number; looked_up: number;
+  on_play_verified: number; candidates: number;
+}
 export interface Status {
   database_bytes: number; tables: Record<string, number>; checked_at: string; analytics_installed: boolean;
 }
@@ -313,6 +337,57 @@ export const api = {
   },
   async linkExternalGame(p: { kind: "metric" | "release"; id: number; store_id: string; store_app_id: string }): Promise<{ linked: number }> {
     return must(await db().rpc("link_external_game", { payload: p }));
+  },
+  // --- Google Play (migration 0010) ---------------------------------------------------
+  /** Google's editorial game lists for one country (latest successful page). Display order, not ranks. */
+  async playFeatured(country: string): Promise<FeaturedRow[]> {
+    const r = await db().from("featured_latest").select("*").eq("store_id", "google_play").eq("country", country)
+      .order("collection_position").order("position").limit(400);
+    if (missing(r.error)) return [];
+    return must(r);
+  },
+  async playApps(appIds: number[]): Promise<Map<number, PlayApp>> {
+    const out = new Map<number, PlayApp>();
+    const ids = [...new Set(appIds)].slice(0, 400);
+    if (!ids.length) return out;
+    const r = await db().from("play_latest").select("*").in("app_id", ids);
+    if (missing(r.error)) return out;
+    for (const x of must(r) as PlayApp[]) out.set(x.app_id, x);
+    return out;
+  },
+  /** Verified iOS <-> Android pairs that involve this app (either side). */
+  async crossStoreFor(appId: number): Promise<CrossStoreGame[]> {
+    const r = await db().from("cross_store_games").select("*").or(`apple_app_id.eq.${appId},play_app_id.eq.${appId}`);
+    if (missing(r.error)) return [];
+    return must(r);
+  },
+  async crossStoreForApple(appleIds: number[]): Promise<Map<number, CrossStoreGame>> {
+    const out = new Map<number, CrossStoreGame>();
+    const ids = [...new Set(appleIds)].slice(0, 300);
+    if (!ids.length) return out;
+    const r = await db().from("cross_store_games").select("*").in("apple_app_id", ids);
+    if (missing(r.error)) return out;
+    for (const x of must(r) as CrossStoreGame[]) out.set(x.apple_app_id, x);
+    return out;
+  },
+  async crossStoreAll(): Promise<CrossStoreGame[]> {
+    const r = await db().from("cross_store_games").select("*").limit(3000);
+    if (missing(r.error)) return [];
+    return must(r);
+  },
+  async playCoverage(): Promise<PlayCoverage[]> {
+    const r = await db().from("ios_chart_play_coverage").select("*");
+    if (missing(r.error)) return [];
+    return must(r);
+  },
+  /** Where this Play app appears in Google's editorial lists today. */
+  async featuredFor(appId: number): Promise<FeaturedRow[]> {
+    const r = await db().from("featured_latest").select("*").eq("app_id", appId).limit(50);
+    if (missing(r.error)) return [];
+    return must(r);
+  },
+  async setCrossStoreLink(p: { apple_store_app_id: string; play_store_app_id: string; status: "verified_manual" | "rejected_manual"; note?: string }) {
+    return must(await db().rpc("set_cross_store_link", { payload: p }));
   },
   /** Biggest moves since the previous observed day, on ranking lists. */
   /** Biggest day-over-day moves, restricted to the given (ranking) charts. */

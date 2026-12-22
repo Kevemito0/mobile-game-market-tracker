@@ -4,6 +4,7 @@ import { api, type AppMeta, type LatestEntry } from "../lib/data";
 import { useAsync, useRef_ } from "../lib/hooks";
 import { chartTypeName, countryName, dateTime, flag, genreName, pct } from "../lib/format";
 import { GameRow } from "../components/GameRow";
+import { Lists } from "./GooglePlay";
 import { Badge, Card, Chips, Empty, Help, Load, Note, Page, Section } from "../components/ui";
 
 const TYPES = ["top_free", "top_grossing", "top_paid", "new_releases"] as const;
@@ -35,6 +36,9 @@ export default function Turkiye() {
           {(d) => <Body d={d!} type={type} setType={setType} />}
         </Load>
       )}
+      <Section title="Google Play Türkiye" hint="Google's own lists for Türkiye, in the store's order. Not a ranking.">
+        <Lists country="tr" kinds={["made_in_country", "pre_registration", "live_events"]} />
+      </Section>
       <Coverage />
     </Page>
   );
@@ -127,9 +131,10 @@ function Coverage() {
       <Card>
         <ul className="space-y-2 text-sm">
           <li className="flex gap-2"><Badge tone="ok">Collected daily</Badge> App Store Türkiye: Top Free, Top Paid, Top Grossing and New Releases (Apple's public feeds). Top Grossing is a position, not revenue.</li>
-          <li className="flex gap-2"><Badge tone="bad">Not available</Badge> Google Play Türkiye: Google Play chart pages do not allow automated collection, and there is no free official API.</li>
+          <li className="flex gap-2"><Badge tone="ok">Collected daily</Badge> Google Play Türkiye: Google's editorial game lists (pre-registration, open beta, live events, “Made in Turkey”) and store details such as install ranges. <Link className="text-accent" to="/play?country=tr">Open →</Link></li>
+          <li className="flex gap-2"><Badge tone="bad">Not available</Badge> Google Play Türkiye rankings: the chart data loads from a part of the site that blocks automated access, and there is no free official API.</li>
           <li className="flex gap-2"><Badge tone="info">Manual</Badge> Google Trends Türkiye: download a CSV from trends.google.com (region: Turkey) and add it under Market reports → Add figures.</li>
-          <li className="flex gap-2"><Badge>Not available yet</Badge> Turkish studios and publishers: we have no verified list of where developers are based. We never guess a studio's country from a game's name or language, so this part stays empty until a verified source is added.</li>
+          <li className="flex gap-2"><Badge>Not available yet</Badge> Turkish studios and publishers: we have no verified list of where developers are based. We never guess a studio's country from a game's name or language. Google's own “Made in Turkey” list is shown as Google's label, not as our check.</li>
           <li className="flex gap-2"><Badge>Not available yet</Badge> Download and revenue estimates for Türkiye: only shown when an imported source covers Türkiye.</li>
         </ul>
       </Card>

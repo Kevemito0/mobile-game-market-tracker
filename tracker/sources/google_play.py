@@ -287,11 +287,20 @@ def _compact(s: str | None) -> str:
     return "".join(_tokens(s))
 
 
+_SUFFIX = {"ltd", "limited", "inc", "llc", "co", "corp", "corporation", "company", "gmbh", "sa", "sas", "srl",
+           "oy", "ab", "as", "pte", "plc", "kk", "bv", "ag", "spa", "sl", "s", "a", "the"}
+
+
 def developer_agrees(a: str | None, b: str | None) -> bool:
     if not a or not b:
         return False
     ca, cb = _compact(a), _compact(b)
     if ca and ca == cb:
+        return True
+    # only legal suffixes removed: 'Game Duo Co.,Ltd.' == 'Gameduo'
+    sa = "".join(t for t in _tokens(a) if t not in _SUFFIX)
+    sb = "".join(t for t in _tokens(b) if t not in _SUFFIX)
+    if len(sa) >= 4 and sa == sb:
         return True
     ta = [t for t in _tokens(a) if t not in _LEGAL]
     tb = [t for t in _tokens(b) if t not in _LEGAL]

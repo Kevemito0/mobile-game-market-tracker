@@ -81,6 +81,7 @@ def test_collection_kind_rules():
     ("Crazy Labs", "CrazyLabs LTD", True),
     ("Circle Games", "Circle Games Teknoloji A.Ş.", True),
     ("MELIH KAZANCIOGLU", "Melih Kazancıoğlu", True),
+    ("Game Duo Co.,Ltd.", "Gameduo", True),
     ("Tencent Mobile International", "Level Infinite", False),
     ("Games Inc", "Mobile Games Ltd", False),        # only legal/generic words in common
 ])

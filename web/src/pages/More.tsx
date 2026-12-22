@@ -4,6 +4,7 @@ import { Page } from "../components/ui";
 
 const ITEMS = [
   { to: "/turkiye", icon: "turkiye", title: "Türkiye", text: "Turkish App Store lists and how they compare with other countries." },
+  { to: "/play", icon: "play", title: "Google Play", text: "Google's game lists in 11 countries, store details, and Android vs iOS." },
   { to: "/market", icon: "market", title: "Market intelligence", text: "Downloads, spending and genre growth as other sources estimate them, plus release news." },
   { to: "/explorer", icon: "explorer", title: "Countries", text: "The same list side by side in different countries." },
   { to: "/reports", icon: "reports", title: "Market reports", text: "Outside estimates, benchmarks and search interest — kept apart from our data." },

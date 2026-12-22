@@ -5,6 +5,7 @@ import { CHINA_STORES, chartShort, countryName, date, dateTime, DASH, flag, genr
 import { RankChart } from "../components/LineChart";
 import { Card, Empty, GameIcon, Help, Load, Move, Note, Page, Section } from "../components/ui";
 import { Mechanics } from "../components/Mechanics";
+import { CrossStore } from "../components/CrossStore";
 import { displayName, MachineTag } from "../components/GameRow";
 import type { Description, Media } from "../lib/data";
 import { useState } from "react";
@@ -100,7 +101,7 @@ export default function GameDetails() {
                   ? <li>📋 Right now it is on <b>{onNow.length} {onNow.length === 1 ? "list" : "lists"}</b>, highest at <b>#{onNow[0].current_rank}</b> ({chartShort(chartById.get(onNow[0].chart_id)!)}).</li>
                   : <li>📋 It is not on any list we track today.</li>)}
                 {best && <li>🏆 Its best position so far is <b>#{best.best_rank}</b> ({chartShort(chartById.get(best.chart_id)!)}, {date(best.best_rank_date)}).</li>}
-                <li>📅 {p?.release_date ? <>Released on <b>{date(p.release_date)}</b>.</> : "The store does not give a release date."}</li>
+                <li>📅 {p?.release_date ? <>Released on <b>{date(p.release_date)}</b>.</> : snap?.release_date ? <>Released on <b>{date(String(snap.release_date))}</b>.</> : "The store does not give a release date."}</li>
                 <li>👀 We first saw it on {dateTime(g.app.first_seen_at)}.</li>
               </ul>
             </Card>
@@ -162,6 +163,8 @@ export default function GameDetails() {
                 ) : <div className="p-4"><Empty icon="⭐" title="No ratings from the stores." /></div>}
               </Card>
             </Section>
+
+            <CrossStore appId={appId} store={store} />
 
             <About d={g.description} store={store} />
 

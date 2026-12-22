@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { api, type AppMeta, type GameStat } from "../lib/data";
 import { useAsync, useRef_ } from "../lib/hooks";
 import { chartShort, chartTitle, date, dateTime } from "../lib/format";
@@ -106,6 +106,7 @@ export default function Rankings() {
             </div>
           </details>
           {chart && <MarketNote chart={chart} />}
+          <p className="text-xs text-muted">Looking for Google Play? Its rankings can't be collected, but Google's own game lists and store details are on the <Link className="text-accent" to="/play">Google Play page</Link>.</p>
         </div>
       </Card>
 

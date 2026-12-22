@@ -16,6 +16,7 @@ const ICONS: Record<string, string> = {
   more: "M5 12h.01M12 12h.01M19 12h.01",
   market: "M3 3v18h18M7 15l3-4 3 2 5-7",
   turkiye: "M12 21a9 9 0 100-18 9 9 0 000 18zM14.5 9.5a3.5 3.5 0 100 5M16 12l3-1-1.9 2.4V11.6L19 13z",
+  play: "M6 3.5v17l14-8.5z",
 };
 
 const NAV = [
@@ -25,6 +26,7 @@ const NAV = [
   { to: "/explorer", key: "explorer", label: "Countries" },
   { to: "/watchlist", key: "watchlist", label: "Watchlist" },
   { to: "/turkiye", key: "turkiye", label: "Türkiye" },
+  { to: "/play", key: "play", label: "Google Play" },
   { to: "/market", key: "market", label: "Market intelligence" },
   { to: "/reports", key: "reports", label: "Market reports" },
   { to: "/opportunities", key: "opportunities", label: "Opportunities" },

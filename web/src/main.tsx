@@ -26,6 +26,7 @@ const Opportunities = lazyPage(() => import("./pages/Opportunities"));
 const More = lazyPage(() => import("./pages/More"));
 const MarketIntel = lazyPage(() => import("./pages/MarketIntel"));
 const Turkiye = lazyPage(() => import("./pages/Turkiye"));
+const GooglePlay = lazyPage(() => import("./pages/GooglePlay"));
 
 /** One boundary per route: a failing page shows a message inside the layout, navigation still works. */
 function RouteBoundary({ children }: { children: ReactNode }) {
@@ -64,6 +65,7 @@ function Gate() {
             <Route path="/more" element={<More />} />
             <Route path="/market" element={<MarketIntel />} />
             <Route path="/turkiye" element={<Turkiye />} />
+            <Route path="/play" element={<GooglePlay />} />
             <Route path="*" element={<FullPage text="Page not found." />} />
           </Routes>
         </Suspense>
