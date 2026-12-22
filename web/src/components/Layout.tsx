@@ -11,6 +11,9 @@ const ICONS: Record<string, string> = {
   watchlist: "M12 17.3l-6.2 3.7 1.6-7L2 9.2l7.1-.6L12 2l2.9 6.6 7.1.6-5.4 4.8 1.6 7z",
   status: "M12 8v4l3 2M12 21a9 9 0 110-18 9 9 0 010 18z",
   guide: "M9.1 9a3 3 0 015.8 1c0 2-3 3-3 3M12 17h.01M12 21a9 9 0 110-18 9 9 0 010 18z",
+  reports: "M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6",
+  opportunities: "M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z",
+  more: "M5 12h.01M12 12h.01M19 12h.01",
 };
 
 const NAV = [
@@ -19,9 +22,14 @@ const NAV = [
   { to: "/trends", key: "trends", label: "Trends" },
   { to: "/explorer", key: "explorer", label: "Countries" },
   { to: "/watchlist", key: "watchlist", label: "Watchlist" },
+  { to: "/reports", key: "reports", label: "Market reports" },
+  { to: "/opportunities", key: "opportunities", label: "Opportunities" },
   { to: "/status", key: "status", label: "Data status" },
   { to: "/guide", key: "guide", label: "Guide" },
 ];
+
+/** Phone tab bar: four main pages and "More" for the rest. */
+const TABS = [NAV[0], NAV[1], NAV[2], NAV[4], { to: "/more", key: "more", label: "More" }];
 
 export function Icon({ name, className = "h-5 w-5" }: { name: string; className?: string }) {
   return (
@@ -98,7 +106,7 @@ export function Layout({ children }: { children: ReactNode }) {
       {/* mobile bottom navigation */}
       <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-line bg-panel/95 backdrop-blur md:hidden"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
-        {NAV.slice(0, 5).map((n) => (
+        {TABS.map((n) => (
           <NavLink key={n.to} to={n.to} end={n.to === "/"}
             className={({ isActive }) => `flex flex-col items-center gap-0.5 py-2 text-[11px] ${isActive ? "font-semibold text-accent" : "text-muted"}`}>
             {({ isActive }) => <><span className={`grid h-7 w-12 place-items-center rounded-full ${isActive ? "bg-accent/15" : ""}`}><Icon name={n.key} /></span>{n.label}</>}

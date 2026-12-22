@@ -16,6 +16,10 @@ const Explorer = lazy(() => import("./pages/Explorer"));
 const Watchlist = lazy(() => import("./pages/Watchlist"));
 const DataStatus = lazy(() => import("./pages/DataStatus"));
 const Guide = lazy(() => import("./pages/Guide"));
+const Reports = lazy(() => import("./pages/Reports"));
+const ImportReport = lazy(() => import("./pages/ImportReport"));
+const Opportunities = lazy(() => import("./pages/Opportunities"));
+const More = lazy(() => import("./pages/More"));
 
 function Gate() {
   const { session, ready } = useAuth();
@@ -40,6 +44,10 @@ function Gate() {
             <Route path="/watchlist" element={<Watchlist />} />
             <Route path="/status" element={<DataStatus />} />
             <Route path="/guide" element={<Guide />} />
+            <Route path="/reports" element={<Reports />} />
+            <Route path="/reports/import" element={<ImportReport />} />
+            <Route path="/opportunities" element={<Opportunities />} />
+            <Route path="/more" element={<More />} />
             <Route path="*" element={<FullPage text="Page not found." />} />
           </Routes>
         </Suspense>

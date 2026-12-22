@@ -52,6 +52,14 @@ Rows are stored exactly as the source ranks them; gaps are not renumbered, and a
 - It is hosted on GitHub Pages and reads Supabase through row-level security. Only authorized accounts can sign in and read data, and anonymous visitors get nothing.
 - Setup, deployment, local development, the security model and limitations are in [docs/DASHBOARD.md](docs/DASHBOARD.md).
 
+## External market intelligence (Phase 3 extension)
+
+- External figures are kept apart from the collected rankings, each with full provenance: download and revenue estimates, genre growth, benchmarks, and Google Trends CSV exports.
+- Figures are imported by hand in the dashboard, by an account allowed to import.
+- The Opportunity Explorer shows per-genre inputs and what is missing, with no invented score.
+- The source evaluation (AppBrain API, Google Trends API and CSV, YouTube Data API, TikTok, AppMagic, Sensor Tower and others), setup and rules are in [docs/EXTERNAL_DATA.md](docs/EXTERNAL_DATA.md).
+- To set it up, run `0007_external_intelligence.sql` once in the SQL Editor.
+
 ## Tests
 
 ```

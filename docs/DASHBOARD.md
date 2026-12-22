@@ -53,6 +53,8 @@ npm test                       # unit tests
 | Trends | rising, declining, newly observed (with release status), emerging, persistent, short-lived, genres, cross-market. Each result shows its explanation, period, coverage and evidence. Empty states say how much history exists and what is needed. |
 | Markets | one store and chart type across countries: top 10, genre mix with 7- and 30-day change, games on several countries' lists |
 | Watchlist | saved games with their current chart positions |
+| Market reports | imported external figures, each with source link, publication date, period, scope, unit and an Actual / Estimate / Derived label; methodology and limitations; the source evaluation list; "Add figures" (manual entry or Google Trends CSV) for accounts allowed to import |
+| Opportunities (preview) | per-genre coverage, ranking momentum, external growth and interest, verified mechanics, each available or "not enough data" with the reason; no score (see docs/EXTERNAL_DATA.md) |
 | Data status | latest attempt and latest complete list per chart, recent runs, sources, database size against the free-plan limit, storage per table |
 
 ## Limitations

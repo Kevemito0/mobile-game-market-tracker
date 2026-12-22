@@ -4,6 +4,7 @@ import { useAsync, useRef_ } from "../lib/hooks";
 import { CHINA_STORES, chartShort, countryName, date, dateTime, DASH, flag, genreName, num, rating, storeName } from "../lib/format";
 import { RankChart } from "../components/LineChart";
 import { Card, Empty, GameIcon, Help, Load, Move, Note, Page, Section } from "../components/ui";
+import { Mechanics } from "../components/Mechanics";
 
 const SOURCE_NAMES: Record<string, string> = {
   apple_lookup: "App Store", apple_itunes_rss_legacy: "App Store charts feed", taptap_html: "TapTap website",
@@ -151,6 +152,8 @@ export default function GameDetails() {
                 ) : <div className="p-4"><Empty icon="⭐" title="No ratings from the stores." /></div>}
               </Card>
             </Section>
+
+            <Mechanics appId={appId} />
 
             {CHINA_STORES.has(store) && <Note>{storeName(store)} uses a 10-point rating scale. Ratings from different stores can't be compared directly.</Note>}
             {genre && genre.original_genre && genre.original_genre !== genre.normalized_genre && (

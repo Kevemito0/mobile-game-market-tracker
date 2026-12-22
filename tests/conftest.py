@@ -66,6 +66,8 @@ def db(scratch_db_url):
     with psycopg.connect(scratch_db_url, autocommit=True) as c:
         c.execute("truncate collection_runs, chart_snapshots, chart_entries, app_snapshots, app_metrics, apps "
                   "restart identity cascade")
+        if c.execute("select to_regclass('public.external_reports')").fetchone()[0]:
+            c.execute("truncate external_reports, game_mechanics restart identity cascade")
         yield c
 
 

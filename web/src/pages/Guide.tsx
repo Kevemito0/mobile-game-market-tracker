@@ -15,6 +15,9 @@ const TERMS: [string, string][] = [
   ["Game type (genre)", "The kind of game — puzzle, strategy, role-playing… — as the store itself labels it."],
   ["Rating", "The average score players give in the store. App Store uses 5 stars, TapTap and 9Game use 10 points, so they can't be compared directly."],
   ["Up to date / stale", "A list is up to date when we read it fully in the last 36 hours."],
+  ["Market reports", "Numbers from other companies' public reports or from Google Trends files you uploaded. Always shown apart from our own data, with a link to where they came from."],
+  ["Actual / Estimate / Derived", "Actual = measured by the source. Estimate = the source's own model or guess (real numbers can be quite different). Derived = calculated from other data, like a 0–100 index."],
+  ["Opportunity Explorer", "Puts everything we know about a kind of game side by side: where it ranks, whether it is moving, outside growth and interest figures, and hand-checked gameplay. It shows no score until all of that has real data."],
 ];
 
 export default function Guide() {
@@ -38,6 +41,8 @@ export default function Guide() {
             ["/trends", "📈 Trends", "Patterns over a week or a month, each with a reason."],
             ["/explorer", "🌍 Countries", "The same list side by side in different countries."],
             ["/watchlist", "⭐ Watchlist", "Games you save, with their position today."],
+            ["/reports", "📄 Market reports", "Outside estimates and benchmarks, kept apart from our data."],
+            ["/opportunities", "🧭 Opportunities", "What we know about each kind of game — and what's missing."],
             ["/status", "🩺 Data status", "Whether today's collection worked."],
           ].map(([to, title, text]) => (
             <Link key={to} to={to} className="rounded-2xl border border-line bg-panel p-4 hover:border-accent/60">

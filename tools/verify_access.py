@@ -17,9 +17,17 @@ RELATIONS = ["stores", "sources", "charts", "collection_runs", "chart_snapshots"
              "chart_snapshot_completeness", "chart_freshness", "latest_chart_entries", "latest_complete_chart_entries",
              "storage_usage", "analytics_trends", "analytics_config", "genre_map", "analytics_game_stats",
              "analytics_genre_current", "analytics_game_days", "analytics_game_chart_stats", "analytics_app_profile",
-             "analytics_chart_events", "analytics_history_coverage"]
+             "analytics_chart_events", "analytics_history_coverage",
+             # 0007: external market intelligence
+             "external_sources", "external_reports", "external_metrics", "external_metrics_full",
+             "mechanic_vocab", "game_mechanics"]
 FUNCTIONS = ["start_collection_run", "finish_collection_run", "ingest_chart_snapshot", "ingest_app_snapshots",
-             "storage_report", "refresh_analytics", "dashboard_status", "is_dashboard_user"]
+             "storage_report", "refresh_analytics", "dashboard_status", "is_dashboard_user",
+             "can_import_external", "import_external_report", "delete_external_report", "record_game_mechanic",
+             "delete_game_mechanic", "opportunity_genre_inputs"]
+# real argument names, so a refused call is refused for permission, not for a wrong signature
+BODIES = {"dashboard_status": {}, "is_dashboard_user": {}, "can_import_external": {}, "opportunity_genre_inputs": {},
+          "delete_external_report": {"p_report_id": 0}, "delete_game_mechanic": {"p_mechanic_id": 0}}
 
 
 def _msg(r) -> str:
@@ -51,9 +59,10 @@ def main() -> int:
             bad.append(rel)
     for fn in FUNCTIONS:
         # the real signature: refused calls never run (a call that ran would fail on the empty payload)
-        body = {} if fn in ("dashboard_status", "is_dashboard_user") else {"payload": {}}
+        body = BODIES.get(fn, {"payload": {}})
         r = requests.post(f"{url}/rest/v1/rpc/{fn}", json=body, headers=h, timeout=20)
-        ok = r.status_code in (401, 403) and "Invalid API key" not in r.text
+        # 404 = function not installed yet (e.g. before migration 0007): nothing to call
+        ok = (r.status_code in (401, 403) and "Invalid API key" not in r.text) or r.status_code == 404
         print(f"RPC  {fn:<32} {r.status_code} {'ok' if ok else 'CALLABLE'}  {_msg(r)}")
         if not ok:
             bad.append(fn)
