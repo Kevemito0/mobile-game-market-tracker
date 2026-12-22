@@ -1,95 +1,105 @@
 import { api } from "../lib/data";
 import { useAsync, useRef_ } from "../lib/hooks";
-import { ago, bytes, chartTypeName, countryName, dateTime, flag, num, storeName } from "../lib/format";
-import { Badge, Card, Load, Page, Stat, StatusBadge } from "../components/ui";
+import { ago, bytes, chartShort, dateTime, num } from "../lib/format";
+import { Badge, Card, Load, Page, Progress, Section, StatusBadge } from "../components/ui";
 
-const FREE_PLAN_BYTES = 500 * 1024 * 1024;   // Supabase Free plan database limit
 
 export default function DataStatus() {
-  const { charts } = useRef_();
+  const { chartById } = useRef_();
   const q = useAsync(async () => {
     const [fresh, runs, status, sources] = await Promise.all([api.freshness(), api.runs(10), api.status(), api.sources()]);
     return { fresh, runs, status, sources };
   }, []);
 
   return (
-    <Page title="Data status" subtitle="Collection health, completeness and storage.">
+    <Page title="Data status" subtitle="Is the data fresh and complete? Everything about the daily collection, in one place.">
       <Load q={q}>
         {(d) => {
           const act = d.fresh.filter((f) => f.active);
-          const ok = act.filter((f) => f.last_attempt_status === "ok").length;
-          const partial = act.filter((f) => f.last_attempt_status === "partial").length;
-          const failed = act.filter((f) => f.last_attempt_status === "failed").length;
           const stale = act.filter((f) => f.is_stale);
-          const used = d.status.database_bytes / FREE_PLAN_BYTES;
+          const problems = act.filter((f) => f.last_attempt_status !== "ok");
           const last = d.runs[0];
+          const usedMb = Math.round(d.status.database_bytes / 1024 / 1024);
+          const allGood = !stale.length && !problems.length && last?.status === "success";
           return (
             <>
-              <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                <Stat label="Last run" value={last ? ago(last.started_at) : "none"} hint={last ? <><StatusBadge status={last.status} /> {dateTime(last.started_at)}</> : undefined} />
-                <Stat label="Charts ok" value={`${ok}/${act.length}`} tone={ok === act.length ? "ok" : "warn"} hint={`${partial} partial · ${failed} failed (latest attempt)`} />
-                <Stat label="Stale charts" value={stale.length} tone={stale.length ? "warn" : "ok"} hint="no complete list in 36 h" />
-                <Stat label="Database" value={bytes(d.status.database_bytes)} tone={used > 0.7 ? "warn" : undefined} hint={`${(used * 100).toFixed(1)}% of the 500 MB free plan`} />
+              <div className={`rounded-2xl border p-5 ${allGood ? "border-up/30 bg-up/8" : "border-warn/40 bg-warn/10"}`}>
+                <p className="text-lg font-semibold">{allGood ? "✅ Everything is working" : "⚠️ Some lists need attention"}</p>
+                <p className="mt-1 text-[15px] text-muted">
+                  {last ? <>The last collection ran {ago(last.started_at)} ({dateTime(last.started_at)}). </> : "No collection has run yet. "}
+                  {allGood ? `All ${act.length} lists were read completely.` : `${act.length - stale.length} of ${act.length} lists are up to date.`}
+                  {" "}A new collection runs automatically once a day.
+                </p>
               </div>
 
-              <Card title="Charts" footer="Latest attempt and latest complete list per chart. Incomplete lists are kept but never used for rankings or analytics.">
-                <table className="w-full table-fixed text-sm">
-                  <thead className="text-left text-xs text-muted">
-                    <tr className="border-b border-line">
-                      <th scope="col" className="py-2 font-medium">Chart</th>
-                      <th scope="col" className="w-20 py-2 font-medium">Latest</th>
-                      <th scope="col" className="hidden w-16 py-2 text-right font-medium sm:table-cell">Rows</th>
-                      <th scope="col" className="w-24 py-2 text-right font-medium">Complete</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {act.sort((a, b) => a.chart_id.localeCompare(b.chart_id)).map((f) => (
-                      <tr key={f.chart_id} className="border-b border-line/60 last:border-0">
-                        <td className="truncate py-1.5" title={f.chart_id}>{flag(f.country)} {storeName(f.store_id)} · <span className="text-muted">{countryName(f.country)} · {chartTypeName(f.chart_type)}</span></td>
-                        <td className="py-1.5"><StatusBadge status={f.last_attempt_status} /></td>
-                        <td className="hidden py-1.5 text-right tabular-nums sm:table-cell">{num(f.last_attempt_rows)}</td>
-                        <td className={`py-1.5 text-right text-xs ${f.is_stale ? "text-warn" : "text-muted"}`}>{f.last_complete_at ? ago(f.last_complete_at) : "never"}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              {(stale.length > 0 || problems.length > 0) && (
+                <Section title="Lists with a problem" hint="When a list can't be read fully, we keep the previous complete one and never fill in gaps.">
+                  <Card pad={false}>
+                    <ul className="divide-y divide-line">
+                      {[...new Map([...stale, ...problems].map((f) => [f.chart_id, f])).values()].map((f) => (
+                        <li key={f.chart_id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+                          <span className="min-w-0 truncate">{chartById.get(f.chart_id) ? chartShort(chartById.get(f.chart_id)!) : f.chart_id}</span>
+                          <span className="flex shrink-0 items-center gap-2 text-xs text-muted">last complete {ago(f.last_complete_at)} <StatusBadge status={f.last_attempt_status} /></span>
+                        </li>
+                      ))}
+                    </ul>
+                  </Card>
+                </Section>
+              )}
+
+              <Card>
+                <h2 className="mb-1 font-semibold">💾 Storage</h2>
+                <p className="mb-3 text-sm text-muted">The free database plan holds 500 MB. We use about {bytes(d.status.database_bytes)} now.</p>
+                <Progress value={usedMb} max={500} label="MB used" />
               </Card>
 
-              <div className="grid gap-5 lg:grid-cols-2">
-                <Card title="Recent runs">
-                  <ul className="divide-y divide-line text-sm">
-                    {d.runs.map((r) => (
-                      <li key={r.run_id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-                        <span>{dateTime(r.started_at)} <span className="text-xs text-muted">{r.trigger}</span></span>
-                        <StatusBadge status={r.status} />
-                      </li>
-                    ))}
-                  </ul>
-                </Card>
-                <Card title="Sources">
-                  <ul className="divide-y divide-line text-sm">
-                    {d.sources.map((s) => (
-                      <li key={s.source_id} className="py-2">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-medium">{s.name}</span>
-                          {s.enabled ? <Badge tone="ok">enabled</Badge> : <Badge>disabled</Badge>}
-                          <Badge>{s.method.replace(/_/g, " ")}</Badge>
-                        </div>
-                        {s.notes && <p className="text-xs text-muted">{s.notes}</p>}
-                      </li>
-                    ))}
-                  </ul>
-                  <p className="mt-3 text-xs text-muted">Google Play charts are not collected (robots.txt). {charts.filter((c) => !c.active).length} catalogued charts are inactive.</p>
-                </Card>
-              </div>
-
-              <Card title="Storage by table">
-                <ul className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
-                  {Object.entries(d.status.tables ?? {}).sort((a, b) => b[1] - a[1]).map(([t, b]) => (
-                    <li key={t} className="flex justify-between gap-3"><span className="truncate text-muted">{t}</span><span className="tabular-nums">{bytes(b)}</span></li>
-                  ))}
-                </ul>
-              </Card>
+              <details className="group rounded-2xl border border-line bg-panel">
+                <summary className="cursor-pointer select-none px-4 py-3 font-semibold">Technical details</summary>
+                <div className="space-y-5 border-t border-line p-4">
+                  <div>
+                    <h3 className="mb-2 text-sm font-semibold">Every list</h3>
+                    <ul className="divide-y divide-line text-sm">
+                      {act.sort((a, b) => a.chart_id.localeCompare(b.chart_id)).map((f) => (
+                        <li key={f.chart_id} className="flex items-center justify-between gap-3 py-1.5">
+                          <span className="min-w-0 truncate">{chartById.get(f.chart_id) ? chartShort(chartById.get(f.chart_id)!) : f.chart_id}</span>
+                          <span className="flex shrink-0 items-center gap-2 text-xs text-muted">{num(f.last_attempt_rows)} games <StatusBadge status={f.last_attempt_status} /></span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div>
+                    <h3 className="mb-2 text-sm font-semibold">Recent collections</h3>
+                    <ul className="divide-y divide-line text-sm">
+                      {d.runs.map((r) => (
+                        <li key={r.run_id} className="flex items-center justify-between gap-2 py-1.5">
+                          <span>{dateTime(r.started_at)} <span className="text-xs text-muted">{r.trigger === "schedule" ? "automatic" : r.trigger}</span></span>
+                          <StatusBadge status={r.status} />
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div>
+                    <h3 className="mb-2 text-sm font-semibold">Where the data comes from</h3>
+                    <ul className="space-y-2 text-sm">
+                      {d.sources.map((s) => (
+                        <li key={s.source_id}>
+                          <span className="font-medium">{s.name}</span> {s.enabled ? <Badge tone="ok">in use</Badge> : <Badge>off</Badge>}
+                          {s.notes && <p className="text-xs text-muted">{s.notes}</p>}
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="mt-2 text-xs text-muted">Google Play's own charts are not collected: the site doesn't allow automated reading of them.</p>
+                  </div>
+                  <div>
+                    <h3 className="mb-2 text-sm font-semibold">Storage by table</h3>
+                    <ul className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
+                      {Object.entries(d.status.tables ?? {}).sort((a, b) => b[1] - a[1]).map(([t, b]) => (
+                        <li key={t} className="flex justify-between gap-3"><span className="truncate text-muted">{t}</span><span className="tabular-nums">{bytes(b)}</span></li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </details>
             </>
           );
         }}

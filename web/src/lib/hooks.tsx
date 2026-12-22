@@ -54,7 +54,7 @@ export function RefProvider({ children }: { children: ReactNode }) {
     return { charts, status };
   }, []);
   if (res.loading && !res.data) return <FullPage text="Loading…" />;
-  if (res.error && !res.data) return <FullPage text={`Could not load reference data: ${res.error}`} />;
+  if (res.error && !res.data) return <FullPage text={`Could not load data: ${res.error}`} />;
   const charts = res.data!.charts;
   const value: Ref = {
     charts, chartById: new Map(charts.map((c) => [c.chart_id, c])), status: res.data!.status,

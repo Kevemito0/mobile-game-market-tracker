@@ -24,7 +24,7 @@ export function Login() {
           <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="h-8 w-8" />
           <div>
             <h1 className="font-semibold">Market Tracker</h1>
-            <p className="text-xs text-muted">Private dashboard. Sign in with your account.</p>
+            <p className="text-xs text-muted">Private dashboard · sign in with your account</p>
           </div>
         </div>
         <label className="block text-sm font-medium">
@@ -37,7 +37,7 @@ export function Login() {
         </label>
         {error && <p role="alert" className="text-sm text-down">{error}</p>}
         <button type="submit" disabled={busy} className="btn-primary w-full">{busy ? "Signing in…" : "Sign in"}</button>
-        <p className="text-xs text-muted">There is no sign-up: access is limited to accounts the owner has authorized.</p>
+        <p className="text-xs text-muted">There is no sign-up: only accounts the owner has authorized can sign in.</p>
       </form>
     </main>
   );
@@ -49,8 +49,8 @@ export function NotAuthorized({ email }: { email?: string }) {
       <div className="max-w-sm space-y-3">
         <h1 className="text-lg font-semibold">No access</h1>
         <p className="text-sm text-muted">
-          {email ? <>The account <b>{email}</b> is signed in but is not authorized for this dashboard.</> : "This account is not authorized."}
-          {" "}No market data is shared with it.
+          {email ? <>You are signed in as <b>{email}</b>, but this account is not authorized for this dashboard.</> : "This account is not authorized."}
+          {" "}No data is shared with it.
         </p>
         <button onClick={() => supabase?.auth.signOut()} className="btn">Sign out</button>
       </div>

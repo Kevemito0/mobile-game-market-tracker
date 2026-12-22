@@ -1,65 +1,81 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { CHINA_STORES, chartTitle, rankChange, type ChartLike } from "../lib/format";
+import { CHINA_STORES, rankChange, storeName, type ChartLike } from "../lib/format";
 
-export function Page({ title, subtitle, actions, children }: { title: string; subtitle?: ReactNode; actions?: ReactNode; children: ReactNode }) {
+export function Page({ title, subtitle, actions, children }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode; children: ReactNode }) {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 pb-28 pt-5 md:px-8 md:pb-12 md:pt-8">
-      <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
+      <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-xl font-semibold tracking-tight md:text-2xl">{title}</h1>
-          {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}
+          <h1 className="text-2xl font-bold tracking-tight md:text-3xl">{title}</h1>
+          {subtitle && <p className="mt-1.5 max-w-2xl text-[15px] text-muted">{subtitle}</p>}
         </div>
         {actions}
       </header>
-      <div className="space-y-5">{children}</div>
+      <div className="space-y-6">{children}</div>
     </div>
   );
 }
 
-export function Card({ title, children, footer, className = "" }: { title?: ReactNode; children: ReactNode; footer?: ReactNode; className?: string }) {
+export function Section({ title, hint, action, children }: { title: ReactNode; hint?: ReactNode; action?: ReactNode; children: ReactNode }) {
   return (
-    <section className={`rounded-xl border border-line bg-panel ${className}`}>
-      {title && <h2 className="border-b border-line px-4 py-3 text-sm font-semibold">{title}</h2>}
-      <div className="p-4">{children}</div>
-      {footer && <div className="border-t border-line px-4 py-2.5 text-xs text-muted">{footer}</div>}
+    <section>
+      <div className="mb-3 flex items-end justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-lg font-semibold">{title}</h2>
+          {hint && <p className="text-sm text-muted">{hint}</p>}
+        </div>
+        {action}
+      </div>
+      {children}
     </section>
   );
 }
 
-export function Stat({ label, value, hint, tone }: { label: string; value: ReactNode; hint?: ReactNode; tone?: "ok" | "warn" | "bad" }) {
+export function Card({ title, children, footer, className = "", pad = true }: { title?: ReactNode; children: ReactNode; footer?: ReactNode; className?: string; pad?: boolean }) {
+  return (
+    <section className={`overflow-hidden rounded-2xl border border-line bg-panel shadow-[0_1px_2px_rgba(0,0,0,.04)] ${className}`}>
+      {title && <h2 className="border-b border-line px-4 py-3 font-semibold">{title}</h2>}
+      <div className={pad ? "p-4" : ""}>{children}</div>
+      {footer && <div className="border-t border-line bg-sunken/40 px-4 py-2.5 text-xs text-muted">{footer}</div>}
+    </section>
+  );
+}
+
+export function Stat({ label, value, hint, tone, icon }: { label: string; value: ReactNode; hint?: ReactNode; tone?: "ok" | "warn" | "bad"; icon?: ReactNode }) {
   const color = tone === "ok" ? "text-up" : tone === "warn" ? "text-warn" : tone === "bad" ? "text-down" : "";
   return (
-    <div className="rounded-xl border border-line bg-panel p-4">
-      <div className="text-xs font-medium uppercase tracking-wide text-muted">{label}</div>
-      <div className={`mt-1 text-2xl font-semibold tabular-nums ${color}`}>{value}</div>
-      {hint && <div className="mt-1 text-xs text-muted">{hint}</div>}
+    <div className="rounded-2xl border border-line bg-panel p-4">
+      <div className="flex items-center gap-2 text-sm text-muted">{icon}{label}</div>
+      <div className={`mt-1 text-2xl font-bold tabular-nums ${color}`}>{value}</div>
+      {hint && <div className="mt-0.5 text-xs text-muted">{hint}</div>}
     </div>
   );
 }
 
-export function Loading({ label = "Loading…" }: { label?: string }) {
+export function Loading({ label = "Loading…", rows = 4 }: { label?: string; rows?: number }) {
   return (
     <div role="status" aria-live="polite" className="space-y-2">
       <span className="sr-only">{label}</span>
-      {[0, 1, 2].map((i) => <div key={i} className="h-10 animate-pulse rounded-lg bg-sunken" />)}
+      {Array.from({ length: rows }, (_, i) => <div key={i} className="h-14 animate-pulse rounded-xl bg-sunken" />)}
     </div>
   );
 }
 
-export function Empty({ title, children }: { title: string; children?: ReactNode }) {
+export function Empty({ title, children, icon = "🗂️" }: { title: string; children?: ReactNode; icon?: string }) {
   return (
-    <div className="rounded-lg border border-dashed border-line px-4 py-8 text-center">
-      <p className="font-medium">{title}</p>
-      {children && <div className="mx-auto mt-1.5 max-w-prose text-sm text-muted">{children}</div>}
+    <div className="rounded-2xl border border-dashed border-line px-5 py-8 text-center">
+      <div className="text-3xl" aria-hidden="true">{icon}</div>
+      <p className="mt-2 font-semibold">{title}</p>
+      {children && <div className="mx-auto mt-1.5 max-w-md text-sm text-muted">{children}</div>}
     </div>
   );
 }
 
 export function ErrorBox({ error, retry }: { error: string; retry?: () => void }) {
   return (
-    <div role="alert" className="rounded-lg border border-down/40 bg-down/10 px-4 py-3 text-sm">
-      <p className="font-medium text-down">Could not load this data.</p>
+    <div role="alert" className="rounded-2xl border border-down/40 bg-down/10 px-4 py-3 text-sm">
+      <p className="font-semibold text-down">This section could not be loaded.</p>
       <p className="mt-1 break-words text-muted">{error}</p>
       {retry && <button onClick={retry} className="btn mt-2">Try again</button>}
     </div>
@@ -67,72 +83,135 @@ export function ErrorBox({ error, retry }: { error: string; retry?: () => void }
 }
 
 /** Wraps a load: loading → error → empty → content. */
-export function Load<T>({ q, empty, children }: {
+export function Load<T>({ q, empty, children, rows }: {
   q: { data: T | undefined; error: string | null; loading: boolean; reload: () => void };
-  empty?: (d: T) => ReactNode | null; children: (d: T) => ReactNode;
+  empty?: (d: T) => ReactNode | null; children: (d: T) => ReactNode; rows?: number;
 }) {
   if (q.error && q.data === undefined) return <ErrorBox error={q.error} retry={q.reload} />;
-  if (q.data === undefined) return <Loading />;
+  if (q.data === undefined) return <Loading rows={rows} />;
   const e = empty?.(q.data);
   return <>{q.error && <ErrorBox error={q.error} retry={q.reload} />}{e ?? children(q.data)}</>;
 }
 
-export function Change({ value, title }: { value: number | null | undefined; title?: string }) {
+/** Rank movement as a coloured pill with a spoken label. */
+export function Move({ value, size = "sm" }: { value: number | null | undefined; size?: "sm" | "md" }) {
   const c = rankChange(value);
-  const color = c.tone === "up" ? "text-up" : c.tone === "down" ? "text-down" : "text-muted";
-  const label = c.tone === "none" ? "no comparable day" : c.tone === "up" ? `up ${value}` : c.tone === "down" ? `down ${-(value ?? 0)}` : "unchanged";
-  return <span className={`tabular-nums ${color}`} title={title ?? label} aria-label={label}>{c.text}</span>;
+  const style = c.tone === "up" ? "bg-up/12 text-up" : c.tone === "down" ? "bg-down/12 text-down"
+    : c.tone === "flat" ? "bg-sunken text-muted" : "text-muted";
+  return (
+    <span className={`inline-flex items-center justify-center rounded-full font-semibold tabular-nums ${size === "md" ? "min-w-12 px-2.5 py-1 text-sm" : "min-w-10 px-2 py-0.5 text-xs"} ${style}`}
+      title={c.say} aria-label={c.say}>{c.text}</span>
+  );
 }
 
 export function Badge({ children, tone = "neutral" }: { children: ReactNode; tone?: "neutral" | "ok" | "warn" | "bad" | "info" }) {
   const map = {
-    neutral: "bg-sunken text-muted", ok: "bg-up/15 text-up", warn: "bg-warn/15 text-warn",
-    bad: "bg-down/15 text-down", info: "bg-accent/15 text-accent",
+    neutral: "bg-sunken text-muted", ok: "bg-up/12 text-up", warn: "bg-warn/15 text-warn",
+    bad: "bg-down/12 text-down", info: "bg-accent/12 text-accent",
   };
-  return <span className={`inline-flex items-center whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-medium ${map[tone]}`}>{children}</span>;
+  return <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold ${map[tone]}`}>{children}</span>;
 }
 
+const STATUS_TR: Record<string, [string, "ok" | "warn" | "bad" | "info"]> = {
+  ok: ["ok", "ok"], success: ["success", "ok"], partial: ["incomplete", "warn"], failed: ["failed", "bad"], running: ["running", "info"],
+};
 export function StatusBadge({ status }: { status: string | null | undefined }) {
   if (!status) return <Badge>no data</Badge>;
-  const tone = status === "ok" || status === "success" ? "ok" : status === "partial" ? "warn" : status === "running" ? "info" : "bad";
-  return <Badge tone={tone}>{status}</Badge>;
+  const [t, tone] = STATUS_TR[status] ?? [status, "neutral"];
+  return <Badge tone={tone}>{t}</Badge>;
+}
+
+/** App icon from the store, or the first letter when the store gives none. */
+export function GameIcon({ src, name, size = 44 }: { src?: string | null; name: string; size?: number }) {
+  const [broken, setBroken] = useState(false);
+  const style = { width: size, height: size, borderRadius: size * 0.23 };
+  if (src && !broken) {
+    return <img src={src} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setBroken(true)}
+      className="shrink-0 border border-line bg-sunken object-cover" style={style} />;
+  }
+  const hue = [...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 360, 7);
+  return (
+    <span aria-hidden="true" className="grid shrink-0 place-items-center font-bold text-white"
+      style={{ ...style, background: `hsl(${hue} 45% 45%)`, fontSize: size * 0.42 }}>{[...name.trim()][0]?.toUpperCase() ?? "?"}</span>
+  );
+}
+
+/** Plain-language explanation behind a small "?" button. */
+export function Help({ children, label = "What does this mean?" }: { children: ReactNode; label?: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <span className="relative inline-block align-middle">
+      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={label}
+        className="grid h-5 w-5 place-items-center rounded-full border border-line text-[11px] font-bold text-muted hover:text-accent">?</button>
+      {open && (
+        <span role="note" className="absolute left-1/2 top-7 z-30 w-64 -translate-x-1/2 rounded-xl border border-line bg-panel p-3 text-left text-sm font-normal text-fg shadow-lg">
+          {children}
+          <button onClick={() => setOpen(false)} className="mt-2 block text-xs font-semibold text-accent">Close</button>
+        </span>
+      )}
+    </span>
+  );
+}
+
+/** A gentle explanatory note. */
+export function Note({ children, tone = "info" }: { children: ReactNode; tone?: "info" | "warn" }) {
+  return (
+    <div className={`flex gap-2.5 rounded-xl px-3.5 py-2.5 text-sm ${tone === "warn" ? "bg-warn/10" : "bg-accent/8"}`}>
+      <span aria-hidden="true">{tone === "warn" ? "⚠️" : "💡"}</span>
+      <div className="min-w-0 text-fg/90">{children}</div>
+    </div>
+  );
+}
+
+export function Progress({ value, max, label }: { value: number; max: number; label: string }) {
+  const p = Math.min(1, max ? value / max : 0);
+  return (
+    <div>
+      <div className="mb-1 flex justify-between text-xs text-muted"><span>{label}</span><span className="tabular-nums">{value}/{max}</span></div>
+      <div className="h-2.5 overflow-hidden rounded-full bg-sunken" role="progressbar" aria-valuenow={value} aria-valuemin={0} aria-valuemax={max} aria-label={label}>
+        <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${p * 100}%` }} />
+      </div>
+    </div>
+  );
 }
 
 export function MarketNote({ chart }: { chart: ChartLike }) {
   if (!CHINA_STORES.has(chart.store_id)) return null;
   return (
-    <p className="text-xs text-muted">
-      {chartTitle(chart)} is a ranking from one Chinese Android store. It is a separate market, not a national China Android ranking.
-    </p>
+    <Note>{storeName(chart.store_id)} is just one of many Android stores in China. This is that store's own list — it does not represent all of China.</Note>
   );
 }
 
-export function GameLink({ appId, children }: { appId: number; children: ReactNode }) {
-  return <Link to={`/game/${appId}`} className="font-medium hover:text-accent hover:underline">{children}</Link>;
+export function GameLink({ appId, children, className = "" }: { appId: number; children: ReactNode; className?: string }) {
+  return <Link to={`/game/${appId}`} className={`font-semibold hover:text-accent ${className}`}>{children}</Link>;
 }
 
 export function Select({ label, value, onChange, children, className = "" }: {
   label: string; value: string; onChange: (v: string) => void; children: ReactNode; className?: string;
 }) {
   return (
-    <label className={`flex min-w-0 flex-col gap-1 text-xs font-medium text-muted ${className}`}>
+    <label className={`flex min-w-0 flex-col gap-1 text-xs font-semibold text-muted ${className}`}>
       {label}
       <select value={value} onChange={(e) => onChange(e.target.value)} className="field">{children}</select>
     </label>
   );
 }
 
-export function Segmented<T extends string>({ value, options, onChange, label }: {
-  value: T; options: { value: T; label: string; count?: number }[]; onChange: (v: T) => void; label: string;
+/** Large, thumb-friendly choice chips; scrolls sideways inside itself on small screens. */
+export function Chips<T extends string>({ value, options, onChange, label }: {
+  value: T; options: { value: T; label: ReactNode; count?: number }[]; onChange: (v: T) => void; label: string;
 }) {
   return (
-    <div role="tablist" aria-label={label} className="flex gap-1 overflow-x-auto rounded-lg bg-sunken p-1 [scrollbar-width:none]">
-      {options.map((o) => (
-        <button key={o.value} role="tab" aria-selected={value === o.value} onClick={() => onChange(o.value)}
-          className={`shrink-0 rounded-md px-3 py-1.5 text-sm ${value === o.value ? "bg-panel font-medium shadow-sm" : "text-muted hover:text-fg"}`}>
-          {o.label}{o.count !== undefined && <span className="ml-1.5 text-xs text-muted">{o.count}</span>}
-        </button>
-      ))}
+    <div role="radiogroup" aria-label={label} className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
+      {options.map((o) => {
+        const on = value === o.value;
+        return (
+          <button key={o.value} role="radio" aria-checked={on} onClick={() => onChange(o.value)}
+            className={`shrink-0 rounded-full border px-3.5 py-2 text-sm transition ${on ? "border-accent bg-accent font-semibold text-white dark:text-slate-900" : "border-line bg-panel text-fg hover:border-accent/60"}`}>
+            {o.label}{o.count !== undefined && <span className={`ml-1.5 text-xs ${on ? "opacity-80" : "text-muted"}`}>{o.count}</span>}
+          </button>
+        );
+      })}
     </div>
   );
 }

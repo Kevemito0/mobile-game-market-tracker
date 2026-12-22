@@ -24,7 +24,7 @@ export interface GameStat {
   first_observed: string; last_observed: string; chart_last_date: string; chart_days: number; days_on_chart: number;
   best_rank: number; best_rank_date: string; avg_rank: number; volatility: number | null;
   current_rank: number | null; on_chart_now: boolean; consecutive_days: number | null;
-  ref_1d: string | null; change_1d: number | null; ref_7d: string | null; change_7d: number | null;
+  ref_1d: string | null; rank_1d_ago: number | null; change_1d: number | null; ref_7d: string | null; change_7d: number | null;
   ref_30d: string | null; change_30d: number | null; observed_since_tracking_start: boolean;
 }
 export interface Trend {
@@ -52,6 +52,7 @@ export interface GenreMix {
   chart_id: string; store_id: string; country: string; chart_type: string; obs_date: string; genre: string;
   games: number; share: number; share_change_7d: number | null; share_change_30d: number | null;
 }
+export interface AppMeta { icon: string | null; developer: string | null }
 export interface Status {
   database_bytes: number; tables: Record<string, number>; checked_at: string; analytics_installed: boolean;
 }
@@ -173,6 +174,30 @@ export const api = {
   async unwatch(appId: number): Promise<void> {
     const r = await db().from("watchlist").delete().eq("app_id", appId);
     if (r.error) throw new Error(r.error.message);
+  },
+  /** Icon and developer per app, from the newest snapshot that has them. */
+  async meta(appIds: number[]): Promise<Map<number, AppMeta>> {
+    const out = new Map<number, AppMeta>();
+    const ids = [...new Set(appIds)].slice(0, 300);
+    if (!ids.length) return out;
+    const rows = must(await db().from("app_snapshots").select("app_id, developer, icon:raw->>icon_url")
+      .in("app_id", ids).order("collected_at", { ascending: false }).limit(3000)) as { app_id: number; developer: string | null; icon: string | null }[];
+    for (const r of rows) {
+      const m = out.get(r.app_id) ?? { icon: null, developer: null };
+      m.icon ??= r.icon; m.developer ??= r.developer;
+      out.set(r.app_id, m);
+    }
+    return out;
+  },
+  /** Biggest moves since the previous observed day, on ranking lists. */
+  /** Biggest day-over-day moves, restricted to the given (ranking) charts. */
+  async movers(direction: "up" | "down", chartIds: string[], limit = 12): Promise<GameStat[]> {
+    return must(await db().from("analytics_game_stats").select("*").eq("on_chart_now", true).in("chart_id", chartIds)
+      .filter("change_1d", direction === "up" ? "gt" : "lt", 0).order("change_1d", { ascending: direction === "down" }).limit(limit));
+  },
+  /** Number one of every chart's latest complete list. */
+  async leaders(): Promise<LatestEntry[]> {
+    return must(await db().from("latest_complete_chart_entries").select("*").eq("rank", 1));
   },
   async names(appIds: number[]): Promise<Map<number, string>> {
     const out = new Map<number, string>();

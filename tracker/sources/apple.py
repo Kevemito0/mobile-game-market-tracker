@@ -86,6 +86,7 @@ def parse_lookup(data: dict, country: str, collected_at) -> list[AppInfo]:
             price=r.get("price"), currency=r.get("currency"), store_url=r.get("trackViewUrl"),
             raw={**{k: r.get(k) for k in ("bundleId", "sellerName", "currentVersionReleaseDate",
                                            "contentAdvisoryRating", "version") if r.get(k) is not None},
+                 **({"icon_url": r["artworkUrl100"]} if r.get("artworkUrl100") else {}),
                  # language-independent genre ids, aligned with `tags` (localised names); used by genre_map
                  **({"genre_ids": [str(g) for g in r["genreIds"]]} if r.get("genreIds") else {})},
         ))

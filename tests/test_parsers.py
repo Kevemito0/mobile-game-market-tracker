@@ -51,6 +51,7 @@ def test_apple_lookup(fixture_text, ts):
         assert 0 < a.rating <= 5 and a.rating_count > 0
         assert a.genre and a.release_date and a.developer
         assert a.review_count is None    # Apple gives rating counts, not written-review counts
+        assert a.raw["icon_url"].startswith("https://is1-ssl.mzstatic.com/")
 
 
 def test_play_details(fixture_text):
@@ -92,6 +93,7 @@ def test_taptap_app_page(fixture_text):
     d = taptap.parse_app_page(fixture_text("taptap_app.html"))
     assert d["developer"] == "乐元素" and d["rating"] == 6.2 and d["rating_max"] == 10
     assert d["rating_count"] == 26212 and "二次元" in d["tags"]
+    assert d["icon_url"].endswith("_tap_appicon.jpg")   # the app icon, not a screenshot
 
 
 def test_xiaomi_list(fixture_text):

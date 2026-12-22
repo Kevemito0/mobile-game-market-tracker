@@ -15,6 +15,7 @@ const Trends = lazy(() => import("./pages/Trends"));
 const Explorer = lazy(() => import("./pages/Explorer"));
 const Watchlist = lazy(() => import("./pages/Watchlist"));
 const DataStatus = lazy(() => import("./pages/DataStatus"));
+const Guide = lazy(() => import("./pages/Guide"));
 
 function Gate() {
   const { session, ready } = useAuth();
@@ -38,6 +39,7 @@ function Gate() {
             <Route path="/explorer" element={<Explorer />} />
             <Route path="/watchlist" element={<Watchlist />} />
             <Route path="/status" element={<DataStatus />} />
+            <Route path="/guide" element={<Guide />} />
             <Route path="*" element={<FullPage text="Page not found." />} />
           </Routes>
         </Suspense>

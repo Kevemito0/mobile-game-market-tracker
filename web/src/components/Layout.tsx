@@ -10,15 +10,17 @@ const ICONS: Record<string, string> = {
   explorer: "M12 21a9 9 0 100-18 9 9 0 000 18zM3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 010 18M12 3a14 14 0 000 18",
   watchlist: "M12 17.3l-6.2 3.7 1.6-7L2 9.2l7.1-.6L12 2l2.9 6.6 7.1.6-5.4 4.8 1.6 7z",
   status: "M12 8v4l3 2M12 21a9 9 0 110-18 9 9 0 010 18z",
+  guide: "M9.1 9a3 3 0 015.8 1c0 2-3 3-3 3M12 17h.01M12 21a9 9 0 110-18 9 9 0 010 18z",
 };
 
 const NAV = [
-  { to: "/", key: "overview", label: "Overview" },
+  { to: "/", key: "overview", label: "Home" },
   { to: "/rankings", key: "rankings", label: "Rankings" },
   { to: "/trends", key: "trends", label: "Trends" },
-  { to: "/explorer", key: "explorer", label: "Markets" },
+  { to: "/explorer", key: "explorer", label: "Countries" },
   { to: "/watchlist", key: "watchlist", label: "Watchlist" },
   { to: "/status", key: "status", label: "Data status" },
+  { to: "/guide", key: "guide", label: "Guide" },
 ];
 
 export function Icon({ name, className = "h-5 w-5" }: { name: string; className?: string }) {
@@ -58,7 +60,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-panel md:flex">
         <Link to="/" className="flex items-center gap-2.5 px-5 py-5">
           <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="h-7 w-7" />
-          <span className="font-semibold leading-tight">Market Tracker<span className="block text-xs font-normal text-muted">Mobile games</span></span>
+          <span className="font-semibold leading-tight">Market Tracker<span className="block text-xs font-normal text-muted">Mobile game market</span></span>
         </Link>
         <nav aria-label="Main" className="flex-1 space-y-0.5 px-3">
           {NAV.map((n) => (
@@ -84,6 +86,7 @@ export function Layout({ children }: { children: ReactNode }) {
           <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="h-6 w-6" />Market Tracker
         </Link>
         <div className="flex items-center gap-1">
+          <NavLink to="/guide" className="icon-btn" aria-label="Guide"><Icon name="guide" /></NavLink>
           <NavLink to="/status" className="icon-btn" aria-label="Data status"><Icon name="status" /></NavLink>
           <ThemeButton />
           <SignOut compact />
@@ -97,8 +100,8 @@ export function Layout({ children }: { children: ReactNode }) {
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
         {NAV.slice(0, 5).map((n) => (
           <NavLink key={n.to} to={n.to} end={n.to === "/"}
-            className={({ isActive }) => `flex flex-col items-center gap-0.5 py-2 text-[11px] ${isActive ? "text-accent" : "text-muted"}`}>
-            <Icon name={n.key} />{n.label}
+            className={({ isActive }) => `flex flex-col items-center gap-0.5 py-2 text-[11px] ${isActive ? "font-semibold text-accent" : "text-muted"}`}>
+            {({ isActive }) => <><span className={`grid h-7 w-12 place-items-center rounded-full ${isActive ? "bg-accent/15" : ""}`}><Icon name={n.key} /></span>{n.label}</>}
           </NavLink>
         ))}
       </nav>

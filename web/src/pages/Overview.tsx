@@ -1,97 +1,134 @@
 import { Link } from "react-router-dom";
-import { api } from "../lib/data";
+import { api, type AppMeta, type GameStat } from "../lib/data";
 import { useAsync, useRef_ } from "../lib/hooks";
-import { ago, chartTitle, countryName, dateTime, num, storeName } from "../lib/format";
-import { Badge, Card, Empty, GameLink, Load, Page, Stat, StatusBadge } from "../components/ui";
+import { CHINA_STORES, ago, chartShort, flag, num, storeName } from "../lib/format";
+import { GameRow } from "../components/GameRow";
+import { Badge, Card, Empty, GameIcon, Help, Load, Move, Note, Page, Progress, Section } from "../components/ui";
+
+const TREND_DAYS = 7;
 
 export function Overview() {
-  const { charts, analytics } = useRef_();
+  const { chartById, analytics } = useRef_();
   const q = useAsync(async () => {
-    const [games, fresh, runs] = await Promise.all([api.trackedGames(), api.freshness(), api.runs(1)]);
-    let emerging = null, coverage = null, names = new Map<number, string>();
+    const [fresh, leaders, games] = await Promise.all([api.freshness(), api.leaders(), api.trackedGames()]);
+    let up: GameStat[] = [], down: GameStat[] = [], fresh_entries: Awaited<ReturnType<typeof api.newEntries>> = [], days = 0;
     if (analytics) {
-      const [trends, cov] = await Promise.all([api.trends(), api.coverage()]);
-      emerging = trends.filter((t) => t.trend_type === "emerging" || t.trend_type === "rising").slice(0, 6);
-      coverage = cov.filter((c) => c.active && c.is_ranking);
-      names = await api.names(emerging.map((t) => t.app_id!).filter(Boolean));
+      const rankingIds = [...chartById.values()].filter((c) => c.is_ranking && c.active).map((c) => c.chart_id);
+      const [u, dn, ne, cov] = await Promise.all([api.movers("up", rankingIds, 6), api.movers("down", rankingIds, 6), api.newEntries(60), api.coverage()]);
+      up = u; down = dn;
+      const latest = ne[0]?.first_observed;
+      fresh_entries = ne.filter((n) => n.first_observed === latest && chartById.get(n.chart_id)?.is_ranking).slice(0, 6);
+      days = Math.max(0, ...cov.filter((c) => c.active && c.is_ranking).map((c) => c.observed_days));
     }
-    return { games, fresh, run: runs[0], emerging, coverage, names };
+    const ids = [...leaders.map((l) => l.app_id), ...up.map((s) => s.app_id), ...down.map((s) => s.app_id), ...fresh_entries.map((n) => n.app_id)];
+    const [names, meta] = await Promise.all([api.names([...up, ...down].map((s) => s.app_id)), api.meta(ids)]);
+    return { fresh, leaders, games, up, down, fresh_entries, days, names, meta };
   }, [analytics]);
 
-  const active = charts.filter((c) => c.active);
-  const stores = new Set(active.map((c) => c.store_id));
-  const countries = new Set(active.map((c) => c.country));
-
   return (
-    <Page title="Overview" subtitle="What the tracker holds right now. All figures come from stored collections.">
-      <Load q={q}>
+    <Page title="What's happening in the market today?" subtitle="A summary of the app store charts we collect. It updates automatically every day.">
+      <Load q={q} rows={6}>
         {(d) => {
           const act = d.fresh.filter((f) => f.active);
-          const complete = act.filter((f) => !f.is_stale).length;
-          const stale = act.length - complete;
-          const lastComplete = act.map((f) => f.last_complete_at).filter(Boolean).sort().pop() ?? null;
-          const maxDays = d.coverage ? Math.max(0, ...d.coverage.map((c) => c.observed_days)) : 0;
+          const stale = act.filter((f) => f.is_stale).length;
+          const last = act.map((f) => f.last_complete_at).filter(Boolean).sort().pop() ?? null;
+          const meta = (id: number): AppMeta | undefined => d.meta.get(id);
+          const leaders = pickLeaders(d.leaders, chartById);
           return (
             <>
-              <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                <Stat label="Tracked games" value={num(d.games)} hint="distinct store apps seen on any chart" />
-                <Stat label="Active charts" value={active.length} hint={`${stores.size} stores · ${countries.size} countries`} />
-                <Stat label="Fresh charts" value={`${complete}/${act.length}`} tone={stale ? "warn" : "ok"}
-                  hint={stale ? `${stale} without a complete list in 36 h` : "all have a complete list from the last 36 h"} />
-                <Stat label="Last complete data" value={ago(lastComplete)} hint={dateTime(lastComplete)} />
-              </div>
+              <Link to="/status" className={`flex items-center gap-3 rounded-2xl border px-4 py-3 ${stale ? "border-warn/40 bg-warn/10" : "border-up/30 bg-up/8"}`}>
+                <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${stale ? "bg-warn" : "bg-up"}`} aria-hidden="true" />
+                <span className="min-w-0 flex-1 text-sm">
+                  <b>{stale ? "Some lists are out of date" : "Data is up to date"}</b>
+                  <span className="text-muted"> · updated {ago(last)} · {act.length - stale} of {act.length} lists fresh · {num(d.games)} games tracked</span>
+                </span>
+                <span className="text-muted" aria-hidden="true">›</span>
+              </Link>
 
-              <div className="grid gap-5 lg:grid-cols-2">
-                <Card title="Latest collection run" footer={<Link to="/status" className="hover:underline">Data status →</Link>}>
-                  {d.run ? (
-                    <dl className="grid grid-cols-2 gap-y-2 text-sm">
-                      <dt className="text-muted">Status</dt><dd><StatusBadge status={d.run.status} /></dd>
-                      <dt className="text-muted">Started</dt><dd>{dateTime(d.run.started_at)}</dd>
-                      <dt className="text-muted">Finished</dt><dd>{dateTime(d.run.finished_at)}</dd>
-                      <dt className="text-muted">Trigger</dt><dd>{d.run.trigger}</dd>
-                    </dl>
-                  ) : <Empty title="No collection run stored yet." />}
-                </Card>
-
-                <Card title="Markets covered">
-                  <ul className="space-y-2 text-sm">
-                    {[...stores].map((s) => {
-                      const cs = active.filter((c) => c.store_id === s);
-                      return (
-                        <li key={s} className="flex flex-wrap items-baseline justify-between gap-x-3">
-                          <span className="font-medium">{storeName(s)}</span>
-                          <span className="text-muted">{[...new Set(cs.map((c) => countryName(c.country)))].join(", ")} · {cs.length} {cs.length === 1 ? "chart" : "charts"}</span>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                  <p className="mt-3 text-xs text-muted">China stores are separate markets. None of them is a national China Android ranking.</p>
-                </Card>
-              </div>
-
-              <Card title="Emerging and rising games" footer={<Link to="/trends" className="hover:underline">All trends →</Link>}>
-                {!analytics ? (
-                  <Empty title="Analytics are not installed yet.">Apply migration 0004 to enable trend detection.</Empty>
-                ) : d.emerging && d.emerging.length ? (
-                  <ul className="divide-y divide-line">
-                    {d.emerging.map((t, i) => (
-                      <li key={i} className="py-2.5">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <GameLink appId={t.app_id!}>{d.names.get(t.app_id!) ?? `App ${t.app_id}`}</GameLink>
-                          <Badge tone="info">{t.trend_type}</Badge>
-                          <span className="text-xs text-muted">{t.chart_id ? chartTitle(charts.find((c) => c.chart_id === t.chart_id)!) : storeName(t.store_id)}</span>
+              <Section title="Number one right now" hint="The game at the top of each list today.">
+                <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+                  {leaders.map((l) => {
+                    const c = chartById.get(l.chart_id)!;
+                    return (
+                      <Link key={l.chart_id} to={`/game/${l.app_id}`} className="group rounded-2xl border border-line bg-panel p-3 hover:border-accent/60">
+                        <div className="truncate text-xs font-semibold text-muted">
+                          <span aria-hidden="true">{CHINA_STORES.has(c.store_id) ? "🇨🇳" : flag(c.country)}</span> {chartShort(c)}
                         </div>
-                        <p className="mt-0.5 text-sm text-muted">{t.explanation}</p>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <Empty title="Not enough history for trends yet.">
-                    Trends need at least 7 days of observed data per chart, with no more than 30% of the days missing.
-                    The longest history so far is {maxDays} observed {maxDays === 1 ? "day" : "days"}.
-                  </Empty>
-                )}
-              </Card>
+                        <div className="mt-2 flex items-center gap-2.5">
+                          <GameIcon src={meta(l.app_id)?.icon} name={l.name ?? "?"} size={40} />
+                          <span className="line-clamp-2 text-sm font-semibold leading-snug group-hover:text-accent">{l.name}</span>
+                        </div>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </Section>
+
+              {!analytics ? null : (
+                <div className="grid gap-6 lg:grid-cols-2">
+                  <Section title="📈 Biggest climbers since yesterday"
+                    hint={<>Games that moved up the most places. <Help>“▲ 14” means the game is 14 places higher than yesterday. A smaller rank number means a more popular game: #1 is the top.</Help></>}>
+                    <Card pad={false}>
+                      {d.up.length ? (
+                        <ul className="p-2">
+                          {d.up.map((s) => (
+                            <GameRow key={`${s.chart_id}-${s.app_id}`} appId={s.app_id} name={d.names.get(s.app_id) ?? "?"} meta={meta(s.app_id)}
+                              sub={`${chartShort(chartById.get(s.chart_id)!)} · #${s.rank_1d_ago} → #${s.current_rank}`}
+                              right={<Move value={s.change_1d} size="md" />} />
+                          ))}
+                        </ul>
+                      ) : <div className="p-4"><Empty icon="⏳" title="Nothing to compare yet">We need at least two days of data to show who moved.</Empty></div>}
+                    </Card>
+                  </Section>
+                  <Section title="📉 Biggest drops" hint="Games that fell the most places since yesterday.">
+                    <Card pad={false}>
+                      {d.down.length ? (
+                        <ul className="p-2">
+                          {d.down.map((s) => (
+                            <GameRow key={`${s.chart_id}-${s.app_id}`} appId={s.app_id} name={d.names.get(s.app_id) ?? "?"} meta={meta(s.app_id)}
+                              sub={`${chartShort(chartById.get(s.chart_id)!)} · #${s.rank_1d_ago} → #${s.current_rank}`}
+                              right={<Move value={s.change_1d} size="md" />} />
+                          ))}
+                        </ul>
+                      ) : <div className="p-4"><Empty icon="⏳" title="Nothing to compare yet" /></div>}
+                    </Card>
+                  </Section>
+                </div>
+              )}
+
+              {analytics && (
+                <Section title="🆕 New on the lists"
+                  hint={<>Games we saw on a list for the first time today. <Help>“New on the list” doesn't always mean “just released”. An older game can enter a list after an update or a promotion. When the store gives a release date, we tell you which one it is.</Help></>}>
+                  <Card pad={false}>
+                    {d.fresh_entries.length ? (
+                      <ul className="p-2">
+                        {d.fresh_entries.map((n) => (
+                          <GameRow key={`${n.chart_id}-${n.app_id}`} appId={n.app_id} rank={n.rank} name={n.name ?? "?"} meta={meta(n.app_id)}
+                            sub={chartShort(chartById.get(n.chart_id)!)}
+                            right={n.release_status === "recent_release" ? <Badge tone="ok">just released</Badge>
+                              : n.release_status === "older_game_newly_observed" ? <Badge>older game</Badge> : undefined} />
+                        ))}
+                      </ul>
+                    ) : <div className="p-4"><Empty icon="⏳" title="No new entries yet">To say a game is new on a list, we first need to have seen that list the day before.</Empty></div>}
+                  </Card>
+                </Section>
+              )}
+
+              {analytics && d.days < TREND_DAYS && (
+                <Card>
+                  <div className="space-y-3">
+                    <div>
+                      <h2 className="font-semibold">🔭 Trends are on their way</h2>
+                      <p className="text-sm text-muted">To spot trends like “rising star” or “consistently popular” reliably, we need to watch each list for at least {TREND_DAYS} days. They will appear here by themselves as data comes in.</p>
+                    </div>
+                    <Progress value={d.days} max={TREND_DAYS} label="Days collected" />
+                  </div>
+                </Card>
+              )}
+
+              <Note>
+                This dashboard shows the stores' <b>rankings</b> — not download counts or revenue. {storeName("taptap_cn")}, {storeName("xiaomi_cn")} and {storeName("9game_cn")} are separate stores in China, and each one only reflects its own users. Every term is explained in the <Link to="/guide" className="font-semibold text-accent">Guide</Link>.
+              </Note>
             </>
           );
         }}
@@ -99,3 +136,14 @@ export function Overview() {
     </Page>
   );
 }
+
+/** App Store free list per country first, then one list per China store. */
+function pickLeaders<T extends { chart_id: string }>(rows: T[], chartById: Map<string, { store_id: string; country: string; chart_type: string; is_ranking: boolean }>): T[] {
+  const order = ["us", "gb", "de", "fr", "es", "it", "cn"];
+  const apple = rows.filter((r) => { const c = chartById.get(r.chart_id); return c?.store_id === "apple_app_store" && c.chart_type === "top_free"; })
+    .sort((a, b) => order.indexOf(chartById.get(a.chart_id)!.country) - order.indexOf(chartById.get(b.chart_id)!.country));
+  const china = ["taptap_cn:cn:hot", "xiaomi_cn:cn:game_top_list", "9game_cn:cn:daily"]
+    .map((id) => rows.find((r) => r.chart_id === id)).filter((r): r is T => !!r);
+  return [...apple, ...china];
+}
+

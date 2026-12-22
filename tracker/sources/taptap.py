@@ -77,6 +77,7 @@ def parse_app_page(html: str) -> dict | None:
             "currency": (d.get("offers") or {}).get("priceCurrency"),
             # datePublished always equals dateModified in tests: it is NOT a release date.
             "date_published": d.get("datePublished"),
+            "icon_url": d.get("image") if isinstance(d.get("image"), str) else None,
         }
     return None
 
@@ -129,7 +130,7 @@ def collect(http: HttpClient, charts: list[ChartDef], max_details: int = 80) -> 
             rating=d["rating"], rating_scale_max=d["rating_max"] or (10 if d["rating"] is not None else None),
             rating_count=d["rating_count"], price=d["price"], currency=d["currency"],
             store_url=f"{BASE}/app/{app_id}",
-            raw={k: d[k] for k in ("publisher", "download_count", "date_published") if d.get(k) is not None},
+            raw={k: d[k] for k in ("publisher", "download_count", "date_published", "icon_url") if d.get(k) is not None},
         ))
     if len(ids) > max_details:
         out.notes.append(f"taptap details capped at {max_details} of {len(ids)} apps")
