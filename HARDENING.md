@@ -91,16 +91,33 @@ Zero-budget strategy, with no ranking history lost:
    Ranking history is never deleted without a verified archive copy. Estimated archive size: about 1–2 MB a month compressed.
 3. **Not planned:** a paid plan, or a second project to split data.
 
-## What was not done
+## Supabase end-to-end verification
 
-- **Supabase end-to-end ingestion is not verified yet.** This session cannot reach the project:
-  - Its network does not allow `ojmwzrodlnxoppvzikix.supabase.co`.
-  - No credential is available to it.
-  - No Supabase connector is attached to this session.
-  
-  The same database functions were exercised end to end against local PostgreSQL, including through the full pipeline. The remaining steps are:
-  1. Apply `0001`, `0002` and `0003` in order.
-  2. Add the GitHub secrets.
-  3. Run the workflow once.
-  4. Check `collection_runs`, `chart_freshness` and `storage_usage`.
-- The archive job (step 2 of the storage strategy) is designed but not built.
+Done on 2026-12-22.
+
+1. **Schema:** migrations 0001–0003 were applied in the Supabase SQL Editor.
+2. **Credentials:** the project's new secret key was stored as the GitHub Actions secret `SUPABASE_SERVICE_ROLE_KEY`, alongside `SUPABASE_URL`.
+3. **Run:** the "Daily collection" workflow was started by hand (run 51126450179, commit `b7321e0`).
+4. **Checks:** the results were read with read-only SQL through the Supabase Management API.
+
+| Check | Result |
+|---|---|
+| Schema | 5 stores, 7 sources, 70 charts (40 active, 63 with a source-specific threshold above 1), 9 tables, all with RLS, 5 write functions, 5 views |
+| Privileges | write functions and views: `postgres` and `service_role` only (no `anon`, no `authenticated`) |
+| `collection_runs` | run 1: `success`, 8 min 05 s, `storage_errors` 0, no notes, no blocked hosts |
+| Requests | itunes.apple.com 49, www.taptap.cn 57, app.xiaomi.com 6, a.9game.cn 4 |
+| `chart_snapshots` | 40 snapshots, all `ok`, 2,534 rows in total |
+| `chart_snapshot_completeness` | 40 of 40 complete |
+| `chart_freshness` | 40 active charts, 40 fresh, 0 stale |
+| `latest_complete_chart_entries` | 2,534 rows |
+| Duplicate apps within a snapshot | 0 |
+| App data | 1,136 apps; 4,247 app snapshots (first day: all new); 2,109 metric rows |
+| Spot check | Apple US Top Grossing: 1 Roblox, 2 MONOPOLY GO!, 3 Royal Match. TapTap Hot: 1 鸣潮, 2 异人之下, 3 白银之城. 9Game daily: 1 我叫MT：崛起 |
+| Database size | 15 MB, including Supabase's own system schemas |
+
+The scheduled runs of 2026-12-21 and 2026-12-22 ran in dry-run mode, because the GitHub secrets were not set yet. Both succeeded from GitHub's runners: all 40 charts were collected and no host blocked them. From the next scheduled run (10:05 UTC daily, often started a few minutes late by GitHub), data is written to Supabase.
+
+## Not done yet
+
+- The archive job (step 2 of the storage strategy) is designed but not built. It will be needed in about 9 months.
+- Measure the real day-to-day change rate of app metadata after two weeks of stored runs. Compare it with the 10–20% assumed above.
