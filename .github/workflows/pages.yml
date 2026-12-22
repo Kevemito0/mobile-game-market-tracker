@@ -42,8 +42,9 @@ jobs:
         env:
           VITE_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
-      - name: No secret key in the bundle
-        run: "! grep -rE 'sb_secret_|service_role' dist"
+      - name: No secret key or JWT in the bundle
+        # actual key shapes only: the words themselves appear in the key guard and in supabase-js
+        run: "! grep -rEo 'sb_secret_[A-Za-z0-9_-]{16,}|eyJ[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}' dist"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web/dist
