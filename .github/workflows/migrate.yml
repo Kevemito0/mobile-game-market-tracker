@@ -1,0 +1,40 @@
+name: Database migrations
+
+# Applies new files in supabase/migrations to the Supabase database, each once, in order
+# (tools/migrate.sh records them in public.schema_migrations). Needs the repository secret
+# SUPABASE_DB_URL: the Session pooler connection string from the Supabase dashboard (Connect).
+
+on:
+  push:
+    branches: [main]
+    paths: ["supabase/migrations/**", "tools/migrate.sh"]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only list what would be applied"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: migrate
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DATABASE_URL: ${{ secrets.SUPABASE_DB_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply migrations
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::warning::SUPABASE_DB_URL secret is not set; nothing applied. See docs/MIGRATIONS.md."
+            exit 0
+          fi
+          sudo apt-get install -y -qq postgresql-client >/dev/null 2>&1 || true
+          tools/migrate.sh ${{ inputs.dry_run && '--dry-run' || '' }}
