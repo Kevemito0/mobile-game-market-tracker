@@ -1,6 +1,6 @@
-import { StrictMode, Suspense, lazy } from "react";
+import { StrictMode, Suspense, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { HashRouter, Route, Routes } from "react-router-dom";
+import { HashRouter, Route, Routes, useLocation } from "react-router-dom";
 import "./index.css";
 import { configError } from "./lib/supabase";
 import { AuthProvider, FullPage, RefProvider, useAsync, useAuth } from "./lib/hooks";
@@ -8,20 +8,30 @@ import { api } from "./lib/data";
 import { Layout } from "./components/Layout";
 import { Login, NotAuthorized } from "./pages/Login";
 import { Overview } from "./pages/Overview";
+import { ErrorBoundary } from "./components/ErrorBoundary";
+import { installPreloadRecovery, lazyPage } from "./lib/lazy";
 
-const Rankings = lazy(() => import("./pages/Rankings"));
-const GameDetails = lazy(() => import("./pages/GameDetails"));
-const Trends = lazy(() => import("./pages/Trends"));
-const Explorer = lazy(() => import("./pages/Explorer"));
-const Watchlist = lazy(() => import("./pages/Watchlist"));
-const DataStatus = lazy(() => import("./pages/DataStatus"));
-const Guide = lazy(() => import("./pages/Guide"));
-const Reports = lazy(() => import("./pages/Reports"));
-const ImportReport = lazy(() => import("./pages/ImportReport"));
-const Opportunities = lazy(() => import("./pages/Opportunities"));
-const More = lazy(() => import("./pages/More"));
-const MarketIntel = lazy(() => import("./pages/MarketIntel"));
-const Turkiye = lazy(() => import("./pages/Turkiye"));
+installPreloadRecovery();
+
+const Rankings = lazyPage(() => import("./pages/Rankings"));
+const GameDetails = lazyPage(() => import("./pages/GameDetails"));
+const Trends = lazyPage(() => import("./pages/Trends"));
+const Explorer = lazyPage(() => import("./pages/Explorer"));
+const Watchlist = lazyPage(() => import("./pages/Watchlist"));
+const DataStatus = lazyPage(() => import("./pages/DataStatus"));
+const Guide = lazyPage(() => import("./pages/Guide"));
+const Reports = lazyPage(() => import("./pages/Reports"));
+const ImportReport = lazyPage(() => import("./pages/ImportReport"));
+const Opportunities = lazyPage(() => import("./pages/Opportunities"));
+const More = lazyPage(() => import("./pages/More"));
+const MarketIntel = lazyPage(() => import("./pages/MarketIntel"));
+const Turkiye = lazyPage(() => import("./pages/Turkiye"));
+
+/** One boundary per route: a failing page shows a message inside the layout, navigation still works. */
+function RouteBoundary({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation();
+  return <ErrorBoundary resetKey={pathname}>{children}</ErrorBoundary>;
+}
 
 function Gate() {
   const { session, ready } = useAuth();
@@ -32,11 +42,12 @@ function Gate() {
   if (!session) return <Login />;
   // never show "no access" from an answer that belongs to an earlier (signed-out) state
   if (authz.stale || (authz.loading && authz.data === undefined)) return <FullPage text="Checking access…" />;
-  if (authz.error) return <FullPage text={`Could not check access: ${authz.error}`} />;
+  if (authz.error) return <FullPage text={`Could not check access: ${authz.error}`} retry={authz.reload} />;
   if (!authz.data) return <NotAuthorized email={session.user.email} />;
   return (
     <RefProvider>
       <Layout>
+        <RouteBoundary>
         <Suspense fallback={<FullPage text="Loading…" />}>
           <Routes>
             <Route path="/" element={<Overview />} />
@@ -56,6 +67,7 @@ function Gate() {
             <Route path="*" element={<FullPage text="Page not found." />} />
           </Routes>
         </Suspense>
+        </RouteBoundary>
       </Layout>
     </RefProvider>
   );
@@ -63,8 +75,10 @@ function Gate() {
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <HashRouter>
-      <AuthProvider><Gate /></AuthProvider>
-    </HashRouter>
+    <ErrorBoundary fullPage>
+      <HashRouter>
+        <AuthProvider><Gate /></AuthProvider>
+      </HashRouter>
+    </ErrorBoundary>
   </StrictMode>,
 );

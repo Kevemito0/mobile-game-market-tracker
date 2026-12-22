@@ -61,7 +61,7 @@ export function RefProvider({ children }: { children: ReactNode }) {
     return { charts, status };
   }, []);
   if (res.loading && !res.data) return <FullPage text="Loading…" />;
-  if (res.error && !res.data) return <FullPage text={`Could not load data: ${res.error}`} />;
+  if (res.error && !res.data) return <FullPage text={`Could not load data: ${res.error}`} retry={res.reload} />;
   const charts = res.data!.charts;
   const value: Ref = {
     charts, chartById: new Map(charts.map((c) => [c.chart_id, c])), status: res.data!.status,
@@ -71,8 +71,15 @@ export function RefProvider({ children }: { children: ReactNode }) {
 }
 export const useRef_ = () => useContext(RefCtx);
 
-export function FullPage({ text }: { text: string }) {
-  return <div className="min-h-dvh grid place-items-center p-6 text-center text-muted" role="status">{text}</div>;
+export function FullPage({ text, retry }: { text: string; retry?: () => void }) {
+  return (
+    <div className="min-h-dvh grid place-items-center p-6 text-center text-muted" role="status">
+      <div className="space-y-3">
+        <p>{text}</p>
+        {retry && <button className="btn" onClick={retry}>Try again</button>}
+      </div>
+    </div>
+  );
 }
 
 // --- theme --------------------------------------------------------------------------

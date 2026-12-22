@@ -45,6 +45,26 @@ jobs:
       - name: No secret key or JWT in the bundle
         # actual key shapes only: the words themselves appear in the key guard and in supabase-js
         run: "! grep -rEo 'sb_secret_[A-Za-z0-9_-]{16,}|eyJ[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}' dist"
+      - name: Keep the previous build's page chunks
+        # A phone may keep an old copy of the app open for days. Its page chunks must still
+        # load after this deploy, or navigation fails until a refresh. List this build's own
+        # files, then add the files the live build listed (one generation only).
+        env:
+          SITE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+        run: |
+          (cd dist && find assets -type f | sort) > dist/build-assets.txt
+          SITE=$(echo "$SITE" | tr '[:upper:]' '[:lower:]')
+          if curl -fsS -m 20 "$SITE/build-assets.txt" -o /tmp/prev.txt; then
+            kept=0
+            while read -r f; do
+              case "$f" in assets/*[!A-Za-z0-9._/-]*|*..*|"") continue;; assets/*) ;; *) continue;; esac
+              [ -e "dist/$f" ] && continue
+              curl -fsS -m 20 "$SITE/$f" -o "dist/$f" && kept=$((kept+1)) || rm -f "dist/$f"
+            done < /tmp/prev.txt
+            echo "kept $kept file(s) from the previous build"
+          else
+            echo "no previous build list (first deploy with this step)"
+          fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web/dist
