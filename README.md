@@ -1,6 +1,6 @@
 # Mobile Game Market Tracker
 
-A zero-budget mobile game market intelligence project: game rankings, trends and long-term popularity across US, CN, GB, DE, FR, ES and IT, from official APIs, public feeds and permitted public pages.
+A zero-budget mobile game market intelligence project: game rankings, trends and long-term popularity across US, CN, GB, DE, FR, ES, IT and Türkiye (plus Japan and South Korea Top Free and Top Grossing for comparison), from official APIs, public feeds and permitted public pages.
 
 **Status: Phase 2 (collection pipeline) in progress.** Daily collectors, the Supabase schema and the GitHub Actions schedule are in place. Trend algorithms and a dashboard come later.
 See **[DATA_SOURCE_REPORT.md](DATA_SOURCE_REPORT.md)** for the Phase 1 findings, **[DECISIONS.md](DECISIONS.md)** for the decisions taken after that review, and **[HARDENING.md](HARDENING.md)** for the Phase 2 hardening pass, test results and storage strategy.

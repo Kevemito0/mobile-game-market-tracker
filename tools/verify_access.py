@@ -20,11 +20,17 @@ RELATIONS = ["stores", "sources", "charts", "collection_runs", "chart_snapshots"
              "analytics_chart_events", "analytics_history_coverage",
              # 0007: external market intelligence
              "external_sources", "external_reports", "external_metrics", "external_metrics_full",
-             "mechanic_vocab", "game_mechanics"]
+             "mechanic_vocab", "game_mechanics",
+             # 0008: media, texts, translations, dataset import, release discovery
+             "app_media", "app_texts", "text_translations", "external_source_hosts", "external_metric_defs",
+             "external_subjects", "game_releases", "game_release_sources", "app_names_en", "app_descriptions_en",
+             "label_translations", "game_releases_full"]
 FUNCTIONS = ["start_collection_run", "finish_collection_run", "ingest_chart_snapshot", "ingest_app_snapshots",
              "storage_report", "refresh_analytics", "dashboard_status", "is_dashboard_user",
              "can_import_external", "import_external_report", "delete_external_report", "record_game_mechanic",
-             "delete_game_mechanic", "opportunity_genre_inputs"]
+             "delete_game_mechanic", "opportunity_genre_inputs",
+             "ingest_app_assets", "apple_lookups_fresh", "translation_queue", "store_translations",
+             "import_external_dataset", "link_external_game"]
 # real argument names, so a refused call is refused for permission, not for a wrong signature
 BODIES = {"dashboard_status": {}, "is_dashboard_user": {}, "can_import_external": {}, "opportunity_genre_inputs": {},
           "delete_external_report": {"p_report_id": 0}, "delete_game_mechanic": {"p_mechanic_id": 0}}

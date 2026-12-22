@@ -16,7 +16,9 @@ from tracker.storage import RpcStore
 DASHBOARD_FUNCTIONS = {"is_dashboard_user", "dashboard_status", "analytics_cfg",
                        # 0007: each checks can_import_external() itself; tables stay read-only
                        "can_import_external", "import_external_report", "delete_external_report",
-                       "record_game_mechanic", "delete_game_mechanic", "opportunity_genre_inputs"}
+                       "record_game_mechanic", "delete_game_mechanic", "opportunity_genre_inputs",
+                       # 0008: each checks can_import_external(); has_cjk is a pure helper
+                       "import_external_dataset", "link_external_game", "has_cjk", "is_chinese"}
 
 
 @contextmanager

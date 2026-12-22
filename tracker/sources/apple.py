@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from ..http import BudgetExceeded, FetchError, HttpClient
-from ..models import AppInfo, ChartDef, ChartResult, Entry, SourceOutput, now_utc, parse_iso_date
+from ..models import AppInfo, ChartDef, ChartResult, Entry, SourceOutput, now_utc, parse_iso_date, text_lang
 
 STORE = "apple_app_store"
 GAMES_GENRE_ID = "6014"
@@ -66,6 +66,32 @@ def parse_rss(data: dict, chart: ChartDef, collected_at) -> tuple[list[Entry], l
     return entries, apps, _g(data, "feed", "updated", "label")
 
 
+MAX_SCREENSHOTS = 8
+DESCRIPTION_STOREFRONTS = {"us": "en", "gb": "en", "cn": "zh"}   # kept only when the text is in that language
+
+
+def parse_assets(data: dict, country: str, collected_at) -> list[dict]:
+    """Official media (icon, iPhone screenshots) and the store description from Lookup results."""
+    out = []
+    for r in data.get("results", []):
+        if r.get("wrapperType") not in (None, "software") or not r.get("trackId"):
+            continue
+        media = []
+        if r.get("artworkUrl512"):
+            media.append({"kind": "icon_large", "url": r["artworkUrl512"], "position": 0})
+        for i, u in enumerate((r.get("screenshotUrls") or [])[:MAX_SCREENSHOTS]):
+            media.append({"kind": "screenshot", "url": u, "position": i})
+        texts = []
+        want = DESCRIPTION_STOREFRONTS.get(country)
+        if want and r.get("description") and text_lang(r["description"]) == want:
+            texts.append({"field": "description", "lang": want, "body": r["description"][:4000]})
+        if media or texts:
+            out.append({"store_id": STORE, "store_app_id": str(r["trackId"]), "country": country,
+                        "source_id": "apple_lookup", "collected_at": collected_at.isoformat(),
+                        "media": [m for m in media if str(m["url"]).startswith("https://")], "texts": texts})
+    return out
+
+
 def parse_lookup(data: dict, country: str, collected_at) -> list[AppInfo]:
     out = []
     for r in data.get("results", []):
@@ -96,7 +122,9 @@ def parse_lookup(data: dict, country: str, collected_at) -> list[AppInfo]:
 HOST = "itunes.apple.com"   # capped at 49 requests per run: config.HOST_REQUEST_LIMITS (D1)
 
 
-def collect(http: HttpClient, charts: list[ChartDef]) -> SourceOutput:
+def collect(http: HttpClient, charts: list[ChartDef], fresh=None) -> SourceOutput:
+    """``fresh(country, ids) -> set`` names ids looked up recently in that storefront (metadata
+    cache): they are skipped so the request cap covers more apps over consecutive days."""
     out = SourceOutput()
     results, apps = out.results, out.apps
     ids_by_country: dict[str, list[str]] = {}
@@ -118,7 +146,18 @@ def collect(http: HttpClient, charts: list[ChartDef]) -> SourceOutput:
     # Lookup enrichment: ratings, rating counts, genres for apps seen today, within the
     # per-run cap of decision D1. The HTTP client enforces the cap on every request,
     # retries included; apps past it keep their feed data only.
+    # Storefronts in catalog order; within one, chart order (top charts first).
     for country, ids in ids_by_country.items():
+        if fresh is not None:
+            try:
+                recent = fresh(country, ids)
+            except Exception as e:       # the cache is an optimisation: without it, look everything up
+                recent = set()
+                out.notes.append(f"apple lookup cache unavailable: {e}"[:200])
+            skipped = len([x for x in ids if x in recent])
+            ids = [x for x in ids if x not in recent]
+            if skipped:
+                out.notes.append(f"apple lookup {country}: {skipped} apps looked up recently, skipped (cache)")
         for i in range(0, len(ids), LOOKUP_BATCH):
             if http.remaining(HOST) <= 0:
                 out.notes.append(f"apple lookup {country}: {len(ids) - i} apps not enriched (D1 request cap)")
@@ -126,7 +165,9 @@ def collect(http: HttpClient, charts: list[ChartDef]) -> SourceOutput:
             try:
                 r = http.get(LOOKUP_URL, params={"id": ",".join(ids[i:i + LOOKUP_BATCH]),
                                                  "country": country, "entity": "software"})
-                apps.extend(parse_lookup(r.json(), country, now_utc()))
+                data, t = r.json(), now_utc()
+                apps.extend(parse_lookup(data, country, t))
+                out.assets.extend(parse_assets(data, country, t))
             except BudgetExceeded:
                 out.notes.append(f"apple lookup {country}: {len(ids) - i} apps not enriched (D1 request cap)")
                 break

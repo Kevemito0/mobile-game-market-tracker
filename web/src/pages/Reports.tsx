@@ -18,7 +18,7 @@ const VERIFY: Record<string, string> = {
   not_verified: "terms not found",
 };
 
-interface ReportGroup { report_id: number; title: string; url: string; source: string; published: string; metrics: ExternalMetric[] }
+interface ReportGroup { report_id: number; title: string; url: string; source: string; published: string | null; via: string | null; provider: string | null; metrics: ExternalMetric[] }
 
 export default function Reports() {
   const q = useAsync(async () => {
@@ -61,7 +61,7 @@ function ReportList({ metrics, type, setType, canDelete, reload }: {
   const groups = useMemo(() => {
     const by = new Map<number, ReportGroup>();
     for (const m of metrics.filter((x) => type === "all" || x.metric_type === type)) {
-      const g = by.get(m.report_id) ?? { report_id: m.report_id, title: m.report_title, url: m.source_url, source: m.source_name, published: m.publication_date, metrics: [] };
+      const g = by.get(m.report_id) ?? { report_id: m.report_id, title: m.report_title, url: m.source_url, source: m.source_name, published: m.publication_date, via: m.published_via ?? null, provider: m.original_provider ?? null, metrics: [] };
       g.metrics.push(m);
       by.set(m.report_id, g);
     }
@@ -107,7 +107,7 @@ function ReportCard({ g, onDelete }: { g: ReportGroup; onDelete?: () => void }) 
       <div className="flex flex-wrap items-start justify-between gap-2 border-b border-line px-4 py-3">
         <div className="min-w-0">
           <a href={g.url} target="_blank" rel="noopener noreferrer" className="font-semibold hover:text-accent">{g.title} ↗</a>
-          <p className="text-xs text-muted">{g.source} · published {date(g.published)} · {plural(g.metrics.length, "figure")}</p>
+          <p className="text-xs text-muted">{g.provider && g.via ? <>{g.provider}, published by {g.via}</> : g.source} · {g.published ? <>published {date(g.published)}</> : "publication date not stated"} · {plural(g.metrics.length, "figure")}</p>
         </div>
         {onDelete && <button onClick={onDelete} className="btn text-xs">Delete</button>}
       </div>

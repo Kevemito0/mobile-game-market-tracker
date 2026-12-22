@@ -5,6 +5,8 @@ AppInfo.estimates, never in the actual-value fields.
 """
 from __future__ import annotations
 
+import re
+
 from dataclasses import dataclass, field, asdict
 from datetime import date, datetime, timezone
 
@@ -83,6 +85,9 @@ class SourceOutput:
     results: list[ChartResult] = field(default_factory=list)
     apps: list[AppInfo] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)   # non-fatal problems, e.g. enrichment skipped
+    # official store media and texts: [{store_id, store_app_id, country, source_id, collected_at,
+    #                                    media: [{kind, url, position}], texts: [{field, lang, body}]}]
+    assets: list[dict] = field(default_factory=list)
 
 
 def parse_iso_date(value: str | None) -> date | None:
@@ -93,3 +98,22 @@ def parse_iso_date(value: str | None) -> date | None:
         return date.fromisoformat(value[:10])
     except ValueError:
         return None
+
+
+_CJK = re.compile(r"[\u3400-\u9fff\uf900-\ufaff]")
+_KANA_HANGUL = re.compile(r"[\u3040-\u30ff\u31f0-\u31ff\uac00-\ud7af\u1100-\u11ff]")
+
+
+def text_lang(text: str | None) -> str | None:
+    """'zh' when a text is mostly Chinese, 'en' when it has no CJK at all, else None (not guessed)."""
+    if not text or not text.strip():
+        return None
+    letters = [c for c in text if c.isalpha()]
+    if not letters or _KANA_HANGUL.search(text):
+        return None
+    cjk = sum(1 for c in letters if _CJK.match(c))
+    if cjk / len(letters) >= 0.3:
+        return "zh"
+    if cjk == 0 and all(ord(c) < 0x250 for c in letters):
+        return "en"
+    return None

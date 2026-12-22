@@ -4,8 +4,8 @@ import { api, type AppMeta, type GameStat } from "../lib/data";
 import { useAsync, useRef_ } from "../lib/hooks";
 import { chartShort, chartTitle, date, dateTime } from "../lib/format";
 import { ChartPicker } from "../components/ChartPicker";
-import { GameRow } from "../components/GameRow";
-import { Card, Empty, Help, Load, MarketNote, Move, Note, Page, Select } from "../components/ui";
+import { GameRow, GameTile } from "../components/GameRow";
+import { Card, Chips, Empty, Help, Load, MarketNote, Move, Note, Page, Select } from "../components/ui";
 
 type SortKey = "rank" | "change_1d" | "change_7d" | "days_on_chart" | "name";
 
@@ -22,6 +22,8 @@ export default function Rankings() {
   const [query, setQuery] = useState("");
   const [allCharts, setAllCharts] = useState(false);
   const [sort, setSort] = useState<SortKey>("rank");
+  const [view, setViewState] = useState<"list" | "grid">(() => (localStorage.getItem("rankings.view") === "grid" ? "grid" : "list"));
+  const setView = (v: "list" | "grid") => { setViewState(v); localStorage.setItem("rankings.view", v); };
 
   const set = (k: string, v: string) => {
     const p = new URLSearchParams(params);
@@ -56,7 +58,10 @@ export default function Rankings() {
   }, [allCharts, query]);
 
   const rows = useMemo(() => {
-    const r = (list.data?.rows ?? []).filter((x) => !query || x.name.toLowerCase().includes(query.toLowerCase()));
+    const ql = query.trim().toLowerCase();
+    // matches the store name, the English name and the original Chinese name
+    const r = (list.data?.rows ?? []).filter((x) => !ql || x.name.toLowerCase().includes(ql)
+      || (list.data?.meta.get(x.app_id)?.en?.en_name ?? "").toLowerCase().includes(ql));
     const v = (x: Row): number | string | null => sort === "rank" ? x.rank : sort === "name" ? x.name.toLowerCase()
       : (x.stat?.[sort] ?? null) as number | null;
     const desc = sort === "change_1d" || sort === "change_7d" || sort === "days_on_chart";
@@ -122,12 +127,18 @@ export default function Rankings() {
       <Card pad={false} title={
         <span className="flex flex-wrap items-center justify-between gap-2">
           <span>{chart ? chartTitle(chart) : "Ranking"}{!isLatest && <span className="font-normal text-muted"> · {date(day)}</span>}</span>
-          {showMoves && <span className="flex items-center gap-1.5 text-xs font-normal text-muted">vs yesterday <Help>The coloured badge shows how many places a game moved since the day before. ▲ means it climbed, ▼ means it dropped, = means no change. “—” means we have no earlier day to compare with.</Help></span>}
+          <Chips label="View" value={view} onChange={setView} options={[{ value: "list", label: "☰ List" }, { value: "grid", label: "▦ Grid" }]} />
+          {showMoves && view === "list" && <span className="flex items-center gap-1.5 text-xs font-normal text-muted">vs yesterday <Help>The coloured badge shows how many places a game moved since the day before. ▲ means it climbed, ▼ means it dropped, = means no change. “—” means we have no earlier day to compare with.</Help></span>}
         </span>}
         footer={isLatest && list.data?.collectedAt ? `List collected ${dateTime(list.data.collectedAt)}.` : undefined}>
         <Load q={list} rows={8} empty={(d) => d.rows.length ? null : (
           <div className="p-4"><Empty icon="📭" title="No complete list yet">The last time we checked, this list could not be read fully. See Data status for details.</Empty></div>)}>
-          {(d) => rows.length === 0 ? <div className="p-4"><Empty icon="🔍" title="No game matches your search." /></div> : (
+          {(d) => rows.length === 0 ? <div className="p-4"><Empty icon="🔍" title="No game matches your search." /></div> : view === "grid" ? (
+            <ul className="grid grid-cols-2 gap-3 p-3 min-[420px]:grid-cols-3 sm:grid-cols-4 lg:grid-cols-6">
+              {rows.map((r) => <GameTile key={r.rank} appId={r.app_id} rank={r.rank} name={r.name} meta={d.meta.get(r.app_id)}
+                right={showMoves ? <Move value={r.stat?.change_1d} /> : undefined} />)}
+            </ul>
+          ) : (
             <ul className="p-2">
               {rows.map((r) => {
                 const s = r.stat;

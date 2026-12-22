@@ -11,7 +11,7 @@ import re
 from bs4 import BeautifulSoup
 
 from ..http import FetchError, HttpClient
-from ..models import AppInfo, ChartDef, ChartResult, Entry, SourceOutput, now_utc
+from ..models import AppInfo, ChartDef, ChartResult, Entry, SourceOutput, now_utc, text_lang
 
 STORE = "taptap_cn"
 BASE = "https://www.taptap.cn"
@@ -78,6 +78,9 @@ def parse_app_page(html: str) -> dict | None:
             # datePublished always equals dateModified in tests: it is NOT a release date.
             "date_published": d.get("datePublished"),
             "icon_url": d.get("image") if isinstance(d.get("image"), str) else None,
+            "screenshots": [x.get("url") for x in (d.get("screenshot") or []) if isinstance(x, dict)
+                            and str(x.get("url", "")).startswith("https://")][:8],
+            "description": d.get("description") if isinstance(d.get("description"), str) else None,
         }
     return None
 
@@ -132,6 +135,14 @@ def collect(http: HttpClient, charts: list[ChartDef], max_details: int = 80) -> 
             store_url=f"{BASE}/app/{app_id}",
             raw={k: d[k] for k in ("publisher", "download_count", "date_published", "icon_url") if d.get(k) is not None},
         ))
+        media = [{"kind": "screenshot", "url": u, "position": i} for i, u in enumerate(d["screenshots"])]
+        if (d.get("icon_url") or "").startswith("https://"):
+            media.append({"kind": "icon", "url": d["icon_url"], "position": 0})
+        texts = ([{"field": "description", "lang": "zh", "body": d["description"][:4000]}]
+                 if text_lang(d["description"]) == "zh" else [])
+        if media or texts:
+            out.assets.append({"store_id": STORE, "store_app_id": app_id, "country": "cn", "source_id": "taptap_html",
+                               "collected_at": now_utc().isoformat(), "media": media, "texts": texts})
     if len(ids) > max_details:
         out.notes.append(f"taptap details capped at {max_details} of {len(ids)} apps")
     return out

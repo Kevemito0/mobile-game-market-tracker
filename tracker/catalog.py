@@ -10,7 +10,9 @@ from dataclasses import replace
 from .config import MAX_RANK, min_complete_rows
 from .models import ChartDef
 
-APPLE_COUNTRIES = ["us", "cn", "gb", "de", "fr", "es", "it"]
+APPLE_COUNTRIES = ["us", "cn", "gb", "de", "fr", "es", "it", "tr", "jp", "kr"]
+# Japan and South Korea: comparison markets, ranking lists only (migration 0008; request cap D1)
+APPLE_CHART_SUBSET = {"jp": ("top_free", "top_grossing"), "kr": ("top_free", "top_grossing")}
 PLAY_COUNTRIES = ["us", "gb", "de", "fr", "es", "it"]   # Google Play does not operate in mainland China
 
 APPLE_CHARTS = {  # chart_type -> (expected_depth, is_ranking)
@@ -28,6 +30,8 @@ def build_catalog(enable_appbrain: bool = False) -> list[ChartDef]:
     charts: list[ChartDef] = []
     for c in APPLE_COUNTRIES:
         for t, (depth, ranking) in APPLE_CHARTS.items():
+            if c in APPLE_CHART_SUBSET and t not in APPLE_CHART_SUBSET[c]:
+                continue
             charts.append(ChartDef(f"apple_app_store:{c}:{t}", "apple_app_store", c, t,
                                    "apple_itunes_rss_legacy", depth, "source", ranking))
     for c in PLAY_COUNTRIES:

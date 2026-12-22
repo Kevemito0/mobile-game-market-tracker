@@ -1,0 +1,93 @@
+{
+ "resultCount": 2,
+ "results": [
+  {
+   "wrapperType": "software",
+   "kind": "software",
+   "trackId": 1621328561,
+   "trackName": "MONOPOLY GO!",
+   "artistName": "Scopely, Inc.",
+   "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/a4/2b/62/a42b62a6-e3a5-4279-a627-2a5bf59b2f48/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/100x100bb.jpg",
+   "artworkUrl512": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/a4/2b/62/a42b62a6-e3a5-4279-a627-2a5bf59b2f48/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+   "screenshotUrls": [
+    "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/45/7b/06/457b06c6-4cbc-fb4e-519a-9572c03a7779/MPY-82155_Pancakes_Key_Art_2_App_Stores__U00231_Screenshot_1320x2868.jpg/320x480bb.jpg",
+    "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/00/56/db/0056db6e-67f9-0edd-e227-f4914fc103b0/d308d14a-efa6-4b6e-b18d-6c6c7c2be160_MPY-36794_Screenshot_UI_Update_1290x2796_C1_v2_2xl04ljkwk.png/320x480bb.jpg",
+    "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/90/ab/22/90ab2241-89b6-858f-f8ee-28bbbc8b6c79/beaf80b6-89b7-49b3-9139-fd04f8dcc039_MPY-20973_Monopoly_Gamefeatures_Screenshots_Update_EN_1290x2796_SS3_C3.png/320x480bb.jpg",
+    "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/3f/3d/1d/3f3d1d33-5680-f232-5766-df49e7eeed62/54e90a2e-da2a-4f1b-9182-73221db77745_MPY-20973_Monopoly_Gamefeatures_Screenshots_Update_EN_1290x2796_SS4_C3.png/320x480bb.jpg",
+    "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/0e/55/ee/0e55ee5b-d2aa-57bf-4b58-07ec4d7a0a07/c6655bae-f6d3-41ab-8be4-dc1d73e1db31_MPY-20973_Monopoly_Gamefeatures_Screenshots_Update_EN_1290x2796_SS5_C3.png/320x480bb.jpg",
+    "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/c6/08/41/c60841f6-e12a-7fbf-4f06-1ac16190e8f5/4037b819-9131-4181-ad24-fa5e8ba1b500_MPY-20973_Monopoly_Gamefeatures_Screenshots_Update_EN_1290x2796_SS6_C3.png/320x480bb.jpg",
+    "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/6d/b8/1f/6db81f9f-277a-610b-7897-0e57acb2a3cc/d0c8788c-d776-4f87-b106-cb75d33fca01_MPY-20973_Monopoly_Gamefeatures_Screenshots_Update_EN_1290x2796_SS7_C3.png/320x480bb.jpg",
+    "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/d2/d6/5d/d2d65da1-eb86-733d-c77c-8444bd95c87e/f46b9c62-b3f9-4043-9d1a-b9c4d0836194_MPY-20973_Monopoly_Gamefeatures_Screenshots_Update_EN_1290x2796_SS8_C3.png/320x480bb.jpg"
+   ],
+   "ipadScreenshotUrls": [
+    "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/f3/ce/a4/f3cea4a6-de8c-faf5-fcc4-ac3576959714/MPY-82155_Pancakes_Key_Art_2_App_Stores__U00231_Screenshot_2064x2752.jpg/360x480bb.jpg",
+    "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/5d/db/21/5ddb21c4-43e7-6b55-e5c5-f46f3408a5e0/1e0dcd13-d982-49f4-a9ee-8adddb733135_MPY-17770_Monopoly_Gamefeature_Screenshots_Resizes_2048x2732_SS2_V2.jpg/360x480bb.jpg",
+    "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/da/88/62/da88624d-0459-92a4-d43d-0e668448389c/dddaeb7f-6cf6-4e22-86ac-f888dfa810ae_MPY-17770_Gamefeature_Monopoly_Screenshots_Resizes_2048x2732_SS3_V1.jpg/360x480bb.jpg",
+    "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/8d/cb/5b/8dcb5b7a-f1ac-773b-bf4f-0be2f08500aa/54e89eb9-7825-48a8-bde9-287e8bea7d3f_MPY-17770_Gamefeature_Monopoly_Screenshots_Resizes_2048x2732_SS4_V1.jpg/360x480bb.jpg",
+    "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/01/96/9f/01969faf-3622-d309-6649-4e29f9b697be/a9ac4b40-3bce-4538-bf71-e6c8443820b9_MPY-17770_Gamefeature_Monopoly_Screenshots_Resizes_2048x2732_SS5_V1.jpg/360x480bb.jpg",
+    "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/52/87/de/5287de7d-1217-3204-de63-28d3f2fe72a5/5ac58bf7-36a8-4a40-b445-788d67baa62c_MPY-17770_Monopoly_Gamefeature_Screenshots_Resizes_2048x2732_SS6_V1.jpg/360x480bb.jpg",
+    "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/20/16/12/2016120b-7d96-41c1-226a-227f117f7755/88a330d3-6a22-4585-b21b-f2ef4495a965_MPY-17770_Gamefeature_Monopoly_Screenshots_Resizes_2048x2732_SS7_V1.jpg/360x480bb.jpg",
+    "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/36/5a/09/365a0909-7da5-a137-f2e8-a38a1d2e6efb/d8fc42ef-1fb0-4ac8-b92e-abc681e3caad_MPY-17770_Gamefeature_Monopoly_Screenshots_Resizes_2048x2732_SS8_V1.jpg/360x480bb.jpg"
+   ],
+   "description": "Marvel Super Heroes and Villains are here! Inspired by Marvel Studios Avengers Doomsday hit GO and roll the dice in MONOPOLY GO! - the free-to-play game reimagining the world’s most iconic multiplayer board game now featuring the most iconic Super Heroes and Villains from the Marvel Universe like Doctor Doom, Wolverine, Thor and Spider-Man. Enjoy a blend of classic tabletop nostalgia and fast-paced social play as you build your empire, explore iconic Marvel locations and connect with friends, and compete in an exciting online board game.\n\n• JOIN ANYTIME, ANYWHERE: Play for minutes or hours - M",
+   "primaryGenreName": "Games",
+   "primaryGenreId": 6014,
+   "genreIds": [
+    "6014",
+    "7009",
+    "7004",
+    "6016"
+   ],
+   "genres": [
+    "Games",
+    "Family",
+    "Board",
+    "Entertainment"
+   ],
+   "releaseDate": "2023-04-11T07:00:00Z",
+   "trackViewUrl": "https://apps.apple.com/us/app/monopoly-go/id1621328561?uo=4",
+   "_storefront": "us"
+  },
+  {
+   "wrapperType": "software",
+   "kind": "software",
+   "trackId": 989673964,
+   "trackName": "王者荣耀",
+   "artistName": "Shenzhen Tencent Tianyou Technology Ltd",
+   "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/a5/d8/d4/a5d8d4ce-fc8d-bb69-4e8c-e5d9567d4591/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/100x100bb.jpg",
+   "artworkUrl512": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/a5/d8/d4/a5d8d4ce-fc8d-bb69-4e8c-e5d9567d4591/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+   "screenshotUrls": [
+    "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/4e/6e/17/4e6e17bf-ff72-4fdb-3633-88c1bb66e762/1-_U738b_U7ef4.jpg/320x480bb.jpg",
+    "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/9a/43/03/9a430323-7d2d-e5e1-4632-c7fa69651192/2-_U4e9a_U745f-_U65c5_U884c_U65e5_U8bb0.jpg/320x480bb.jpg",
+    "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/05/f0/7d/05f07de8-08ed-e407-00e8-cdf3949dcf05/3-_U725b_U9b54.jpg/320x480bb.jpg",
+    "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/71/1e/46/711e463f-fdec-0d84-c180-a2f016b268c4/4-_U6d77_U8bfa-_U661f_U5149_U7ade_U8f89.jpg/320x480bb.jpg",
+    "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/f4/c2/9a/f4c29ad0-9410-d99a-3403-b4d206a6fe4d/5-_U5b89_U742a_U62c9-_U65c5_U884c_U65e5_U8bb0.jpg/320x480bb.jpg"
+   ],
+   "ipadScreenshotUrls": [
+    "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/b5/cc/4d/b5cc4d1e-d625-7045-6904-36cb38f119d2/1-_U738b_U7ef4.jpg/360x480bb.jpg",
+    "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/6d/ae/bf/6daebf42-a473-0869-a4fb-21d0ff8ba7b5/2-_U4e9a_U745f-_U65c5_U884c_U65e5_U8bb0.jpg/360x480bb.jpg",
+    "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/99/89/e4/9989e4c1-ea25-e3a1-f25b-187640834b3b/3-_U725b_U9b54.jpg/360x480bb.jpg",
+    "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/fc/e2/d9/fce2d93b-c13c-412b-1b9c-10b42c1b35d4/4-_U6d77_U8bfa-_U661f_U5149_U7ade_U8f89.jpg/360x480bb.jpg",
+    "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/cd/51/2d/cd512d0e-82b9-65c8-b948-8f3ac730eced/5-_U5b89_U742a_U62c9-_U65c5_U884c_U65e5_U8bb0.jpg/360x480bb.jpg"
+   ],
+   "description": "王者荣耀：5v5团队公平竞技游戏\n【游戏介绍】\n《王者荣耀》是腾讯第一5V5团队公平竞技手游，国民MOBA手游大作！5V5王者峡谷、公平对战，还原MOBA经典体验；契约之战、五军对决、边境突围、王者模拟战等，带来花式作战乐趣！10秒实时跨区匹配，与好友开黑上分，向最强王者进击！多款英雄任凭选择，一血、五杀、超神，实力碾压，收割全场！敌军即将到达战场，王者召唤师快来集结好友，准备团战，就在《王者荣耀》！\n【游戏特色】\n1、5V5越塔强杀！开团\n5V5经典地图，三路推塔，呈现最原汁原味的对战体验。英雄策略搭配，组建最强阵容，默契配合极限666！\n2、随时开团！10分钟爽一把！\n适合手机的MOBA游戏，10分钟享受极致竞技体验。迂回作战，手脑配合，一战到底！人多，速来！\n3、团队公平竞技！好玩不坑拼实力！\n凭实力carry全场，与团队共赴荣耀。不做英雄养成，不设体力，还你最初的游戏乐趣！\n4、指尖五杀！风骚走位秀操作！\n微操改变战局！手速流？意识流？看我风骚走位，力压群雄，打出高端操作！收割，连杀超神！\n\n【特别说明】\n在游戏《王者荣耀》中，用户登录时可以选择“与QQ好友玩/与微信好友玩/游客登录”，三种登录方式在iOS设备上的游戏数据不互通（包括等级、钻石、金币等）。用户在游戏中购买的游戏代币“点券”仅限在本应用中使用。腾讯的虚拟货币，比如Q币、Q点无法在本应用中使用。\n游戏隐私政策详",
+   "primaryGenreName": "Games",
+   "primaryGenreId": 6014,
+   "genreIds": [
+    "6014",
+    "6016",
+    "7001",
+    "7017"
+   ],
+   "genres": [
+    "游戏",
+    "娱乐",
+    "动作",
+    "策略"
+   ],
+   "releaseDate": "2015-10-28T03:44:09Z",
+   "trackViewUrl": "https://apps.apple.com/cn/app/%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80/id989673964?uo=4",
+   "_storefront": "cn"
+  }
+ ]
+}

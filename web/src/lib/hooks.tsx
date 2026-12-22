@@ -3,12 +3,18 @@ import type { Session } from "@supabase/supabase-js";
 import { supabase } from "./supabase";
 import { api, type Chart, type Status } from "./data";
 
-export interface Async<T> { data: T | undefined; error: string | null; loading: boolean; reload: () => void }
+export interface Async<T> {
+  data: T | undefined; error: string | null; loading: boolean; reload: () => void;
+  /** true while `data` belongs to earlier inputs (e.g. the previous store): never render it as current */
+  stale: boolean;
+}
 
-/** Runs `fn` when `deps` change; keeps the last good data while reloading. */
+/** Runs `fn` when `deps` change. Keeps the last good data while *reloading* the same inputs,
+ *  but marks it stale when the inputs changed, and ignores answers to superseded requests. */
 export function useAsync<T>(fn: () => Promise<T>, deps: unknown[]): Async<T> {
-  const [state, setState] = useState<{ data: T | undefined; error: string | null; loading: boolean }>(
-    { data: undefined, error: null, loading: true });
+  const key = JSON.stringify(deps);
+  const [state, setState] = useState<{ data: T | undefined; error: string | null; loading: boolean; key: string | null }>(
+    { data: undefined, error: null, loading: true, key: null });
   const [tick, setTick] = useState(0);
   const fnRef = useRef(fn);
   fnRef.current = fn;
@@ -16,14 +22,15 @@ export function useAsync<T>(fn: () => Promise<T>, deps: unknown[]): Async<T> {
     let live = true;
     setState((s) => ({ ...s, loading: true, error: null }));
     fnRef.current().then(
-      (data) => live && setState({ data, error: null, loading: false }),
-      (e: unknown) => live && setState((s) => ({ data: s.data, error: e instanceof Error ? e.message : String(e), loading: false })),
+      (data) => live && setState({ data, error: null, loading: false, key }),
+      (e: unknown) => live && setState((s) => ({ ...s, error: e instanceof Error ? e.message : String(e), loading: false, key })),
     );
     return () => { live = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [...deps, tick]);
+  }, [key, tick]);
   const reload = useCallback(() => setTick((t) => t + 1), []);
-  return { ...state, reload };
+  const stale = state.key !== key;
+  return { data: state.data, error: stale ? null : state.error, loading: state.loading || stale, stale, reload };
 }
 
 // --- session ------------------------------------------------------------------------

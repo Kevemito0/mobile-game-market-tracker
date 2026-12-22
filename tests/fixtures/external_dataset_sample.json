@@ -1,0 +1,222 @@
+{
+ "schema_version": 1,
+ "retrieved_on": "2026-12-22",
+ "purpose": "Test fixture: a subset of a real handoff file plus deliberately invalid records.",
+ "sources": [
+  {
+   "id": "am_downloads",
+   "provider": "AppMagic via Mobilegamer.biz",
+   "url": "https://mobilegamer.biz/novembers-mobile-game-download-chart-free-fire-block-blast-roblox-pubg-mobile-flash-more/",
+   "published_on": "2026-12-08",
+   "scope": "Estimated monthly worldwide downloads, excluding China third-party Android."
+  },
+  {
+   "id": "st",
+   "provider": "Sensor Tower",
+   "url": "https://develop.sensortower.com/blog/top-10-worldwide-mobile-games-by-revenue-and-downloads-in-november-2026",
+   "scope": "App Store and Google Play, excluding third-party Android; consumer spend, not net IAP."
+  },
+  {
+   "id": "ga",
+   "provider": "GameAnalytics",
+   "url": "https://www.gameanalytics.com/reports/2026-mobile-pc-gaming-benchmarks",
+   "scope": "2025 mobile game benchmark sample, as reported in 2026; approximate ranges, not forecasts."
+  },
+  {
+   "id": "petit",
+   "provider": "HoYoverse",
+   "url": "https://planet.hoyoverse.com/en-us/news?detail=167317",
+   "published_on": "2026-11-12",
+   "scope": "Official scheduled global launch date."
+  },
+  {
+   "id": "mgh",
+   "provider": "MobileGamingHub",
+   "url": "https://mobilegaminghub.com/upcoming-mobile-games-december-2026/",
+   "scope": "Editorial announced release calendar; verify release status by store."
+  },
+  {
+   "id": "pg_week",
+   "provider": "Pocket Gamer",
+   "url": "https://www.pocketgamer.com/new-weekly-mobile-games/december-17th-2026/",
+   "published_on": "2026-12-17",
+   "scope": "Editorial discovery and reported availability; publication date is not release date."
+  },
+  {
+   "id": "garena",
+   "provider": "Garena",
+   "url": "https://www.garena.sg/news/XFR3UH",
+   "published_on": "2026-10-29",
+   "scope": "Official Southeast Asia release announcement; regional date."
+  },
+  {
+   "id": "bad_host",
+   "provider": "Unknown",
+   "url": "https://unevaluated.example.org/report",
+   "published_on": "2026-12-01",
+   "scope": "Test: host never evaluated."
+  }
+ ],
+ "game_metrics": [
+  {
+   "title": "Free Fire: Storm Arena",
+   "rank": 1,
+   "metric": "estimated_downloads",
+   "value": 33300000,
+   "unit": "downloads",
+   "period_start": "2026-11-01",
+   "period_end": "2026-11-30",
+   "source_id": "am_downloads"
+  },
+  {
+   "title": "Block Blast",
+   "rank": 2,
+   "metric": "estimated_downloads",
+   "value": 23200000,
+   "unit": "downloads",
+   "period_start": "2026-11-01",
+   "period_end": "2026-11-30",
+   "source_id": "am_downloads"
+  },
+  {
+   "title": "Orphan",
+   "rank": 1,
+   "metric": "estimated_downloads",
+   "value": 1,
+   "unit": "downloads",
+   "period_start": "2026-11-01",
+   "period_end": "2026-11-30",
+   "source_id": "bad_host"
+  },
+  {
+   "title": "Odd metric",
+   "rank": 2,
+   "metric": "estimated_happiness",
+   "value": 1,
+   "unit": "downloads",
+   "period_start": "2026-11-01",
+   "period_end": "2026-11-30",
+   "source_id": "am_downloads"
+  }
+ ],
+ "market_metrics": [
+  {
+   "source_id": "st",
+   "subject": "Global",
+   "metric": "estimated_downloads",
+   "value": 3470000000,
+   "unit": "downloads",
+   "period_start": "2026-11-01",
+   "period_end": "2026-11-30"
+  },
+  {
+   "source_id": "st",
+   "subject": "Global",
+   "metric": "downloads_change_mom",
+   "value": -4.5,
+   "unit": "percent",
+   "period_start": "2026-11-01",
+   "period_end": "2026-11-30"
+  },
+  {
+   "source_id": "st",
+   "subject": "Global",
+   "metric": "estimated_consumer_spending",
+   "value": 6000000000,
+   "unit": "USD",
+   "period_start": "2026-11-01",
+   "period_end": "2026-11-30"
+  },
+  {
+   "source_id": "st",
+   "subject": "Atlantis",
+   "metric": "estimated_downloads",
+   "value": 5,
+   "unit": "downloads",
+   "period_start": "2026-11-01",
+   "period_end": "2026-11-30"
+  }
+ ],
+ "release_discovery": [
+  {
+   "title": "Petit Planet",
+   "publisher": "HoYoverse",
+   "genre": "Simulation",
+   "subgenre": "Cozy life sim",
+   "announced_release_date": "2026-12-04",
+   "status": "announced_date",
+   "region": "Global",
+   "platforms": [
+    "iOS",
+    "Android"
+   ],
+   "summary_en": "Build and decorate a planet, gather resources, farm, explore and socialize.",
+   "source_ids": [
+    "petit"
+   ]
+  },
+  {
+   "title": "Silver Palace",
+   "publisher": "Elementa Games",
+   "genre": "RPG",
+   "subgenre": "Open-world action RPG",
+   "announced_release_date": "2026-12-14",
+   "status": "reported_available",
+   "observed_available_by": "2026-12-17",
+   "region": "Unverified",
+   "platforms": [
+    "iOS",
+    "Android"
+   ],
+   "summary_en": "Explore a steampunk city, investigate mysteries and fight enemies.",
+   "source_ids": [
+    "mgh",
+    "pg_week"
+   ]
+  },
+  {
+   "title": "Monster Hunter Outlanders",
+   "publisher": "Garena (Southeast Asia)",
+   "genre": "RPG",
+   "subgenre": "Survival action RPG",
+   "release_date": "2026-10-29",
+   "status": "publisher_confirmed_available",
+   "region": "Southeast Asia",
+   "platforms": [
+    "iOS",
+    "Android"
+   ],
+   "summary_en": "Explore an island and hunt monsters solo or in cooperative parties.",
+   "source_ids": [
+    "garena"
+   ]
+  },
+  {
+   "title": "No Source Game",
+   "status": "reported_available",
+   "source_ids": [
+    "nope"
+   ]
+  }
+ ],
+ "benchmarks": [
+  {
+   "source_id": "ga",
+   "period": "2025",
+   "metric": "D7 retention",
+   "percentile": 50,
+   "approximate_description": "just under 4%"
+  },
+  {
+   "source_id": "ga",
+   "period": "2025",
+   "metric": "D7 retention",
+   "percentile": 75,
+   "approximate_range": [
+    6,
+    7
+   ],
+   "unit": "percent"
+  }
+ ]
+}

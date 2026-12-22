@@ -3,6 +3,7 @@
     python -m tracker collect --dry-run                 # write a local JSON file, no database
     python -m tracker collect                           # write to Supabase (needs env vars)
     python -m tracker collect --only apple,taptap --dry-run
+    python -m tracker translate --model-dir models    # Chinese -> English cache (offline model)
 
 Environment: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, optional ENABLE_APPBRAIN (see DECISIONS.md D3).
 """
@@ -37,10 +38,22 @@ def main(argv=None) -> int:
     c.add_argument("--output", default="output", help="folder for --dry-run files")
     c.add_argument("--only", help=f"comma-separated source groups: {','.join(SOURCES)}")
     c.add_argument("--trigger", default="manual", choices=["schedule", "manual", "test"])
+    t = sub.add_parser("translate", help="machine-translate queued Chinese names, labels and descriptions")
+    t.add_argument("--model-dir", required=True, help="folder with an unpacked Argos zh->en model")
+    t.add_argument("--limit", type=int, default=500)
     args = p.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     settings = Settings()
+    if args.cmd == "translate":
+        from . import translate
+        try:
+            store = SupabaseStore(settings.supabase_url, settings.supabase_key)
+        except StorageError as e:
+            p.error(str(e))
+        summary = translate.run(store, translate.ArgosEngine(args.model_dir), limit=args.limit)
+        print(json.dumps(summary, ensure_ascii=False, indent=1))
+        return 0
     only = [x.strip() for x in args.only.split(",")] if args.only else None
     if only and (bad := set(only) - set(SOURCES)):
         p.error(f"unknown source group(s): {', '.join(sorted(bad))}")

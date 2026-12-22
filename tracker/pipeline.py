@@ -20,11 +20,12 @@ log = logging.getLogger("tracker")
 
 # source group name -> (source_id of its charts, collect(http, charts, settings))
 SOURCES = {
-    "apple": ("apple_itunes_rss_legacy", lambda http, charts, s: apple.collect(http, charts)),
-    "taptap": ("taptap_html", lambda http, charts, s: taptap.collect(http, charts, s.taptap_max_details)),
-    "xiaomi": ("xiaomi_html", lambda http, charts, s: xiaomi.collect(http, charts)),
-    "9game": ("9game_html", lambda http, charts, s: ninegame.collect(http, charts)),
-    "appbrain": ("appbrain_web", lambda http, charts, s: appbrain.collect(http, charts)),
+    "apple": ("apple_itunes_rss_legacy",
+              lambda http, charts, s, st: apple.collect(http, charts, getattr(st, "fresh_lookups", None))),
+    "taptap": ("taptap_html", lambda http, charts, s, st: taptap.collect(http, charts, s.taptap_max_details)),
+    "xiaomi": ("xiaomi_html", lambda http, charts, s, st: xiaomi.collect(http, charts)),
+    "9game": ("9game_html", lambda http, charts, s, st: ninegame.collect(http, charts)),
+    "appbrain": ("appbrain_web", lambda http, charts, s, st: appbrain.collect(http, charts)),
 }
 
 
@@ -49,7 +50,7 @@ def run(store, settings: Settings | None = None, only: list[str] | None = None, 
             continue
         log.info("collecting %s (%d charts)", group, len(charts))
         try:
-            out: SourceOutput = fn(http, charts, settings)
+            out: SourceOutput = fn(http, charts, settings, store)
         except Exception as e:  # unexpected bug in a source: record it, keep going
             log.exception("source %s crashed", group)
             out = SourceOutput(results=[ChartResult(chart=c, collected_at=now_utc(), status="failed",
@@ -84,6 +85,12 @@ def run(store, settings: Settings | None = None, only: list[str] | None = None, 
             storage_errors += 1
             notes.append(f"storage error app snapshots ({group}): {e}"[:500])
             log.error("storage error app snapshots (%s): %s", group, e)
+        if out.assets and hasattr(store, "save_assets"):
+            try:
+                app_totals.update({f"assets_{k}": v for k, v in (store.save_assets(out.assets) or {}).items()})
+            except Exception as e:   # media and texts are extras: noted, the run's chart data is unaffected
+                notes.append(f"asset storage failed ({group}): {e}"[:300])
+                log.error(notes[-1])
 
     analytics = None
     if hasattr(store, "refresh_analytics"):

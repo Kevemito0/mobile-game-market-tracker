@@ -4,7 +4,7 @@ from tracker.catalog import build_catalog
 
 def test_catalog_counts():
     charts = build_catalog()
-    assert len(charts) == 70 and sum(c.active for c in charts) == 40
+    assert len(charts) == 78 and sum(c.active for c in charts) == 48     # + tr x4, jp x2, kr x2 (0008)
     assert not any(c.active for c in charts if c.source_id == "appbrain_web")      # D3
     assert all(c.country == "cn" for c in charts if c.store_id in ("taptap_cn", "xiaomi_cn", "9game_cn"))
     assert not any(c.country == "cn" for c in charts if c.store_id == "google_play")

@@ -105,7 +105,7 @@ where source_key = '...';
 
 **One-time setup.**
 
-1. Run `0007_external_intelligence.sql` in the Supabase SQL editor.
+1. Run `0007_external_intelligence.sql`, then `0008_phase3a.sql`, in the Supabase SQL editor.
 2. Allow your account to import:
 
    ```sql
@@ -118,6 +118,53 @@ where source_key = '...';
 - Or upload a Google Trends CSV.
 
 **Recording mechanics.** On a game page, use **Gameplay mechanics**. Each mechanic needs an evidence link (store page, video, the game) and a short note of what shows it.
+
+## Dataset files (Phase 3A, migration 0008)
+
+**Market reports → Add figures → Dataset file** imports a whole file in one go: JSON with
+`schema_version: 1` (sections `sources`, `game_metrics`, `market_metrics`, `benchmarks`,
+`release_discovery`), or CSV with one row per record (columns listed on the page).
+
+- **Idempotent.** Reports are keyed by source, URL and publication date; figures by their natural key
+  (report, metric, unit, period, country, game, subject, platform); release news by title and region.
+  Importing the same file again creates nothing new. The result lists accepted, newly created and
+  rejected records, each rejection with its reason.
+- **Sources must be evaluated.** A source URL's host must be listed in `external_source_hosts`
+  (mapped to a row of `external_sources` whose terms were reviewed). Unknown hosts are rejected.
+- **Metric names and subjects are explicit.** `external_metric_defs` says what each metric name
+  means (type, unit, actual/estimate/derived); `external_subjects` maps a subject such as "China iOS"
+  to a country and platform. New names: add a row, no code change. Unknown ones are rejected.
+- **Nothing is invented.** A missing publication date stays empty ("not stated"); "just under 4%" is
+  stored as `< 4` with the source wording kept; a regional launch date is stored as regional, an
+  announced date as announced, and "reported available by" separately from any release date. A
+  geography the source does not state stays empty.
+- **Matching.** Games are linked to our apps only by a verified store ID (`store_ids` in the file, or
+  `link_external_game` after a person checked the store page). Never by name. Unmatched records are kept.
+- Provider and publisher are both kept: "AppMagic via Mobilegamer.biz" becomes original provider
+  AppMagic, published via Mobilegamer.biz.
+
+The handoff file of 22 December 2026 (10 sources, 20 game figures, 16 market figures, 2 benchmarks,
+8 release news) imports with 0 rejections. Upload it on the page above; it is not stored in this
+public repository.
+
+## Store media and translations (migration 0008)
+
+- **Images**: app icons, App Store iPhone screenshots (Lookup API `screenshotUrls`, at most 8) and
+  TapTap screenshots (the app page's JSON-LD). URLs only, from official store metadata; no images are
+  copied. Each storefront's localised set is kept; the game page shows one set (US, UK, China, any).
+- **Trailers**: neither Apple's Lookup API nor the TapTap page data we read includes video links,
+  so no trailers are shown. Promo artwork is likewise not in these sources.
+- **Descriptions**: English text from the US/UK App Store, Chinese text from the China App Store
+  and TapTap. Other storefronts' texts are not stored.
+- **English names**: an English App Store listing (US, UK) is the official English name. Otherwise
+  a machine translation, labelled "MT" with the engine name. The original name is always shown too.
+  Japanese and Korean names are never sent to the Chinese translator.
+- **Machine translation**: free and offline — the Argos Translate zh→en model (OPUS-MT based) run with
+  CTranslate2 in the `Translate Chinese names` workflow after each collection. Results are cached in
+  `text_translations` and never retranslated. No paid or online translation service is used.
+- **Apple request cap**: the cap of 49 Apple requests per run (decision D1) now covers 36 chart feeds
+  and 13 Lookup calls. Apps looked up in the last 60 hours are skipped, so every storefront's apps are
+  refreshed over two to three days instead of every day.
 
 ## Game Opportunity Explorer (groundwork)
 

@@ -26,7 +26,7 @@ class JsonStore:
 
     def start_run(self, trigger: str, code_version: str | None) -> int:
         self.data = {"trigger": trigger, "code_version": code_version, "started_at": now_utc().isoformat(),
-                     "charts": [], "apps": []}
+                     "charts": [], "apps": [], "assets": []}
         return 0
 
     def save_chart(self, run_id: int, res: ChartResult):
@@ -38,6 +38,10 @@ class JsonStore:
     def save_apps(self, run_id: int, apps: list[AppInfo]) -> dict:
         self.data["apps"].extend(a.to_row() for a in apps)
         return {"records": len(apps)}
+
+    def save_assets(self, rows: list[dict]) -> dict:
+        self.data.setdefault("assets", []).extend(rows)
+        return {"rows": len(rows)}
 
     def finish_run(self, run_id: int, status: str, stats: dict) -> str:
         self.data.update(finished_at=now_utc().isoformat(), status=status, stats=stats)
@@ -77,6 +81,19 @@ class RpcStore:
             for k in totals:
                 totals[k] += int(got.get(k, 0))
         return totals
+
+    def save_assets(self, rows: list[dict]) -> dict:
+        """Official store media and texts (migration 0008)."""
+        totals = {"media": 0, "texts": 0}
+        for i in range(0, len(rows), 200):
+            got = self.rpc("ingest_app_assets", {"rows": rows[i:i + 200]}) or {}
+            for k in totals:
+                totals[k] += int(got.get(k, 0))
+        return totals
+
+    def fresh_lookups(self, country: str, ids: list[str], hours: int = 60) -> set[str]:
+        """Apple ids looked up in this storefront within `hours` (metadata cache, migration 0008)."""
+        return set(self.rpc("apple_lookups_fresh", {"country": country, "ids": ids, "hours": hours}) or [])
 
     def refresh_analytics(self) -> dict:
         """Recompute trend results (migration 0004) from the data stored so far."""

@@ -20,6 +20,8 @@ const Reports = lazy(() => import("./pages/Reports"));
 const ImportReport = lazy(() => import("./pages/ImportReport"));
 const Opportunities = lazy(() => import("./pages/Opportunities"));
 const More = lazy(() => import("./pages/More"));
+const MarketIntel = lazy(() => import("./pages/MarketIntel"));
+const Turkiye = lazy(() => import("./pages/Turkiye"));
 
 function Gate() {
   const { session, ready } = useAuth();
@@ -28,7 +30,8 @@ function Gate() {
   if (configError) return <FullPage text={configError} />;
   if (!ready) return <FullPage text="Loading…" />;
   if (!session) return <Login />;
-  if (authz.loading && authz.data === undefined) return <FullPage text="Checking access…" />;
+  // never show "no access" from an answer that belongs to an earlier (signed-out) state
+  if (authz.stale || (authz.loading && authz.data === undefined)) return <FullPage text="Checking access…" />;
   if (authz.error) return <FullPage text={`Could not check access: ${authz.error}`} />;
   if (!authz.data) return <NotAuthorized email={session.user.email} />;
   return (
@@ -48,6 +51,8 @@ function Gate() {
             <Route path="/reports/import" element={<ImportReport />} />
             <Route path="/opportunities" element={<Opportunities />} />
             <Route path="/more" element={<More />} />
+            <Route path="/market" element={<MarketIntel />} />
+            <Route path="/turkiye" element={<Turkiye />} />
             <Route path="*" element={<FullPage text="Page not found." />} />
           </Routes>
         </Suspense>

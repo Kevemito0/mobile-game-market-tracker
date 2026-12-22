@@ -4,7 +4,7 @@ from datetime import date
 
 import pytest
 
-from tracker.models import ChartDef
+from tracker.models import ChartDef, now_utc
 from tracker.sources import apple, appbrain, google_play, ninegame, taptap, xiaomi
 
 APPLE_GROSSING = ChartDef("apple_app_store:us:top_grossing", "apple_app_store", "us", "top_grossing",
@@ -194,3 +194,39 @@ def test_apple_request_cap_counts_retries():
     http = HttpClient(sleep=lambda s: None, session=session, max_retries=2)
     apple.collect(http, _apple_charts())
     assert len(calls) == 49                          # 28 feeds + 21 lookup attempts, retries included
+
+
+# --- official store media and texts (migration 0008) -------------------------------------
+
+def test_apple_assets_from_lookup(fixture_text):
+    data = json.loads(fixture_text("apple_lookup_media.json"))
+    us = [r for r in data["results"] if r["_storefront"] == "us"]
+    cn = [r for r in data["results"] if r["_storefront"] == "cn"]
+    a = apple.parse_assets({"results": us}, "us", now_utc())[0]
+    kinds = [m["kind"] for m in a["media"]]
+    assert kinds.count("icon_large") == 1 and kinds.count("screenshot") == 8
+    assert all(m["url"].startswith("https://is") for m in a["media"])
+    assert a["texts"] == [{"field": "description", "lang": "en", "body": us[0]["description"]}]
+    zh = apple.parse_assets({"results": cn}, "cn", now_utc())[0]
+    assert zh["texts"][0]["lang"] == "zh" and zh["store_app_id"] == "989673964"
+    # other storefronts: media only, no description (not needed, not stored)
+    de = apple.parse_assets({"results": us}, "de", now_utc())[0]
+    assert de["texts"] == [] and de["media"]
+    # the Chinese description of a cn listing is never filed as English, and vice versa
+    assert apple.parse_assets({"results": cn}, "us", now_utc())[0]["texts"] == []
+    assert apple.parse_assets({"results": us}, "cn", now_utc())[0]["texts"] == []
+
+
+def test_text_lang_is_not_guessed():
+    from tracker.models import text_lang
+    assert text_lang("王者荣耀：5v5团队公平竞技游戏") == "zh"
+    assert text_lang("Build and decorate a planet") == "en"
+    assert text_lang("") is None and text_lang("12345") is None
+    assert text_lang("Pokémon GO") == "en"
+    assert text_lang("ドラゴンクエスト") is None          # Japanese kana: not Chinese, not English
+
+
+def test_taptap_app_page_media(fixture_text):
+    d = taptap.parse_app_page(fixture_text("taptap_app.html"))
+    assert 1 <= len(d["screenshots"]) <= 8 and all(u.startswith("https://") for u in d["screenshots"])
+    assert d["description"] and "白银之城" in d["description"]

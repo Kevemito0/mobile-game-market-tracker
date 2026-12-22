@@ -1,0 +1,57 @@
+name: Translate Chinese names
+
+# Offline machine translation (Argos Translate zh->en model, CTranslate2) of Chinese names,
+# store labels and descriptions that have no official English listing. Results are cached in
+# the database as machine translations. No paid or online translation service is used.
+
+on:
+  workflow_run:
+    workflows: ["Daily collection"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Most texts to translate in this run"
+        required: false
+        default: "500"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: translate
+  cancel-in-progress: false
+
+jobs:
+  translate:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      MODEL_URL: https://argos-net.com/v1/translate-zh_en-1_9.argosmodel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt ctranslate2==4.* sentencepiece==0.2.*
+      - name: Model cache
+        id: model
+        uses: actions/cache@v4
+        with:
+          path: models
+          key: argos-zh-en-1.9
+      - name: Download model
+        if: steps.model.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p models
+          curl -fsSL --retry 4 "$MODEL_URL" -o models/zh_en.zip
+          cd models && unzip -q zh_en.zip && rm zh_en.zip && ls -R | head -20
+      - name: Translate
+        run: python -m tracker translate --model-dir models --limit "${LIMIT:-500}"
+        env:
+          LIMIT: ${{ inputs.limit }}

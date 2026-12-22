@@ -52,7 +52,30 @@ export interface GenreMix {
   chart_id: string; store_id: string; country: string; chart_type: string; obs_date: string; genre: string;
   games: number; share: number; share_change_7d: number | null; share_change_30d: number | null;
 }
-export interface AppMeta { icon: string | null; developer: string | null }
+export interface AppMeta {
+  icon: string | null; developer: string | null;
+  /** English name when the original is Chinese: official store listing or (labelled) machine translation */
+  en: EnName | null;
+}
+export interface EnName { app_id: number; original_name: string; original_is_chinese: boolean; en_name: string | null;
+  en_name_basis: "original" | "official_store_listing" | "machine" | "manual" | "none"; machine_engine: string | null;
+  official_en_storefront: string | null }
+export interface Media { kind: string; url: string; position: number; source_id: string; country: string | null; last_seen_at: string }
+export interface Description { body_en: string | null; basis: string | null; machine_engine: string | null;
+  body_original: string | null; original_source: string | null; machine_truncated: boolean | null }
+export interface Release {
+  release_id: number; title: string; original_title: string | null; publisher: string | null; developer: string | null;
+  genre_label: string | null; subgenre_label: string | null; summary_en: string | null; summary_origin: string | null;
+  status: string; official_release_date: string | null; announced_release_date: string | null; regional_release_date: string | null;
+  release_region: string | null; observed_available_by: string | null; platforms: string[] | null;
+  app_id: number | null; match_status: string; first_observed_in_db: string | null; calendar_date: string | null;
+  calendar_date_basis: string | null;
+  sources: { report_id: number; url: string; source_name: string; original_provider: string | null; published_via: string | null; publication_date: string | null }[] | null;
+}
+export interface DatasetResult {
+  accepted: Record<string, number>; newly_created: Record<string, number>;
+  rejected: { section: string; index: number; id: string | null; reason: string }[]; rejected_count: number;
+}
 export interface Status {
   database_bytes: number; tables: Record<string, number>; checked_at: string; analytics_installed: boolean;
 }
@@ -65,7 +88,9 @@ export interface ExternalSource {
 }
 export interface ExternalMetric {
   metric_id: number; report_id: number; source_key: string; source_name: string; source_kind: string; import_status: string;
-  report_title: string; source_url: string; publication_date: string; retrieved_on: string;
+  report_title: string; source_url: string; publication_date: string | null; retrieved_on: string;
+  original_provider?: string | null; published_via?: string | null; subject?: string | null; subject_kind?: string | null;
+  source_rank?: number | null; match_status?: string;
   metric_type: string; metric_name: string; unit: string; value: number | null; value_qualifier: string;
   value_low: number | null; value_high: number | null; data_class: "actual" | "estimated" | "derived";
   period_start: string; period_end: string; market_scope: string; country: string | null; platform: string | null;
@@ -134,8 +159,16 @@ export const api = {
   async latestEntriesFor(chartIds: string[]): Promise<LatestEntry[]> {
     return must(await db().from("latest_complete_chart_entries").select("*").in("chart_id", chartIds).order("rank").limit(2000));
   },
+  /** Search by store name, English name or original Chinese name. */
   async searchLatest(q: string): Promise<LatestEntry[]> {
-    return must(await db().from("latest_complete_chart_entries").select("*").ilike("name", `%${q}%`).order("rank").limit(60));
+    const [byName, ids] = await Promise.all([
+      db().from("latest_complete_chart_entries").select("*").ilike("name", `%${q}%`).order("rank").limit(60),
+      api.searchNames(q),
+    ]);
+    const rows = must(byName) as LatestEntry[];
+    const extra = ids.filter((id) => !rows.some((r) => r.app_id === id));
+    if (extra.length) rows.push(...must(await db().from("latest_complete_chart_entries").select("*").in("app_id", extra).order("rank").limit(60)) as LatestEntry[]);
+    return rows;
   },
   async observedDates(chartId: string): Promise<string[]> {
     const rows = must(await db().from("analytics_chart_days").select("obs_date").eq("chart_id", chartId)
@@ -213,19 +246,73 @@ export const api = {
     const r = await db().from("watchlist").delete().eq("app_id", appId);
     if (r.error) throw new Error(r.error.message);
   },
-  /** Icon and developer per app, from the newest snapshot that has them. */
+  /** Icon, developer and English name per app. Icons come from store metadata only. */
   async meta(appIds: number[]): Promise<Map<number, AppMeta>> {
     const out = new Map<number, AppMeta>();
     const ids = [...new Set(appIds)].slice(0, 300);
     if (!ids.length) return out;
-    const rows = must(await db().from("app_snapshots").select("app_id, developer, icon:raw->>icon_url")
-      .in("app_id", ids).order("collected_at", { ascending: false }).limit(3000)) as { app_id: number; developer: string | null; icon: string | null }[];
-    for (const r of rows) {
-      const m = out.get(r.app_id) ?? { icon: null, developer: null };
+    const [rows, names, media] = await Promise.all([
+      db().from("app_snapshots").select("app_id, developer, icon:raw->>icon_url")
+        .in("app_id", ids).order("collected_at", { ascending: false }).limit(3000),
+      db().from("app_names_en").select("*").in("app_id", ids),
+      db().from("app_media").select("app_id, kind, url").in("app_id", ids).in("kind", ["icon", "icon_large"]).limit(1000),
+    ]);
+    for (const r of must(rows) as { app_id: number; developer: string | null; icon: string | null }[]) {
+      const m = out.get(r.app_id) ?? { icon: null, developer: null, en: null };
       m.icon ??= r.icon; m.developer ??= r.developer;
       out.set(r.app_id, m);
     }
+    // 0008 not applied yet: icons from snapshots only, no English names
+    if (!missing(media.error)) for (const r of must(media) as { app_id: number; url: string }[]) {
+      const m = out.get(r.app_id) ?? { icon: null, developer: null, en: null };
+      m.icon ??= r.url;
+      out.set(r.app_id, m);
+    }
+    if (!missing(names.error)) for (const n of must(names) as EnName[]) {
+      const m = out.get(n.app_id) ?? { icon: null, developer: null, en: null };
+      m.en = n;
+      out.set(n.app_id, m);
+    }
     return out;
+  },
+  async media(appId: number): Promise<Media[]> {
+    const r = await db().from("app_media").select("kind, url, position, source_id, country, last_seen_at").eq("app_id", appId)
+      .order("position").limit(60);
+    if (missing(r.error)) return [];
+    return must(r);
+  },
+  async description(appId: number): Promise<Description | null> {
+    const r = await db().from("app_descriptions_en").select("*").eq("app_id", appId).maybeSingle();
+    if (missing(r.error)) return null;
+    if (r.error) throw new Error(r.error.message);
+    return r.data as Description | null;
+  },
+  /** Store labels (tags, categories) in English: machine translations, labelled as such. */
+  async labelTranslations(labels: string[]): Promise<Map<string, string>> {
+    const out = new Map<string, string>();
+    if (!labels.length) return out;
+    const r = await db().from("label_translations").select("label, en").in("label", labels.slice(0, 200));
+    if (missing(r.error)) return out;
+    for (const x of must(r) as { label: string; en: string }[]) out.set(x.label, x.en);
+    return out;
+  },
+  /** Apps whose English or original name contains `q` (English and Chinese search). */
+  async searchNames(q: string): Promise<number[]> {
+    const pat = `%${q.replace(/[%_,()]/g, " ").trim()}%`;
+    const r = await db().from("app_names_en").select("app_id").or(`en_name.ilike.${pat},original_name.ilike.${pat}`).limit(80);
+    if (missing(r.error)) return [];
+    return (must(r) as { app_id: number }[]).map((x) => x.app_id);
+  },
+  async releases(): Promise<Release[]> {
+    const r = await db().from("game_releases_full").select("*").order("calendar_date", { ascending: false, nullsFirst: false }).limit(500);
+    if (missing(r.error)) return [];
+    return must(r);
+  },
+  async importDataset(payload: unknown): Promise<DatasetResult> {
+    return must(await db().rpc("import_external_dataset", { payload }));
+  },
+  async linkExternalGame(p: { kind: "metric" | "release"; id: number; store_id: string; store_app_id: string }): Promise<{ linked: number }> {
+    return must(await db().rpc("link_external_game", { payload: p }));
   },
   /** Biggest moves since the previous observed day, on ranking lists. */
   /** Biggest day-over-day moves, restricted to the given (ranking) charts. */
@@ -258,7 +345,7 @@ export const api = {
   },
   async externalMetrics(): Promise<ExternalMetric[]> {
     return must(await db().from("external_metrics_full").select("*")
-      .order("publication_date", { ascending: false }).order("metric_id").limit(5000));
+      .order("publication_date", { ascending: false, nullsFirst: false }).order("metric_id").limit(5000));
   },
   async importReport(r: ReportInput): Promise<{ report_id: number; metrics: number }> {
     return must(await db().rpc("import_external_report", { payload: r }));

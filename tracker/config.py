@@ -65,7 +65,8 @@ def min_complete_rows(source_id: str, chart_type: str) -> int:
 # Paths that robots.txt disallows for crawlers but which the project uses by
 # explicit decision D1 (documented Apple feeds/API, low volume).
 ROBOTS_EXEMPT: dict[str, tuple[str, ...]] = {
-    "itunes.apple.com": ("/us/rss/", "/cn/rss/", "/gb/rss/", "/de/rss/", "/fr/rss/", "/es/rss/", "/it/rss/", "/lookup"),
+    "itunes.apple.com": ("/us/rss/", "/cn/rss/", "/gb/rss/", "/de/rss/", "/fr/rss/", "/es/rss/", "/it/rss/",
+                         "/tr/rss/", "/jp/rss/", "/kr/rss/", "/lookup"),
 }
 
 

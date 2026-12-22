@@ -19,6 +19,7 @@ export default function Explorer() {
   const ids = selected.map((c) => c.chart_id);
 
   const q = useAsync(async () => {
+    if (!ids.length) return { entries: [], fresh: new Map(), mix: [], meta: new Map() } as never;
     const [entries, fresh, mix] = await Promise.all([
       api.latestEntriesFor(ids), api.freshness(), analytics ? api.genreMix(ids) : Promise.resolve([])]);
     const top = entries.filter((e) => e.rank <= 5);
@@ -26,17 +27,18 @@ export default function Explorer() {
   }, [ids.join(","), analytics]);
 
   const overlap = useMemo(() => {
-    if (!q.data || selected.length < 2) return [];
+    if (!q.data || q.stale || selected.length < 2) return [];
     const by = new Map<number, { name: string; ranks: Map<string, number> }>();
     for (const e of q.data.entries) {
-      const c = selected.find((s) => s.chart_id === e.chart_id)!;
+      const c = selected.find((s) => s.chart_id === e.chart_id);
+      if (!c?.country) continue;               // rows of another selection, or no country: never guessed
       const row = by.get(e.app_id) ?? { name: e.name ?? e.store_app_id, ranks: new Map() };
       row.ranks.set(c.country, e.rank);
       by.set(e.app_id, row);
     }
     return [...by.entries()].filter(([, r]) => r.ranks.size >= 3)
       .sort((a, b) => b[1].ranks.size - a[1].ranks.size || avg(a[1].ranks) - avg(b[1].ranks)).slice(0, 15);
-  }, [q.data, selected]);
+  }, [q.data, q.stale, selected]);
 
   const multiCountry = selected.length > 1;
 

@@ -1,11 +1,12 @@
 import { useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { api, type ExternalSource, type MetricInput, type ReportInput } from "../lib/data";
+import { api, type DatasetResult, type ExternalSource, type MetricInput, type ReportInput } from "../lib/data";
 import { useAsync } from "../lib/hooks";
-import { COUNTRY_NAMES } from "../lib/format";
+import { COUNTRY_NAMES, date } from "../lib/format";
 import { parseTrendsCsv, TRENDS_LIMITATIONS, TRENDS_METHODOLOGY, type TrendsParse } from "../lib/trendsCsv";
 import { CLASS_INFO, METRIC_TYPES, metricValue } from "../components/External";
 import { Card, Chips, Empty, Help, Load, Note, Page } from "../components/ui";
+import { CSV_COLUMNS, datasetCounts, parseDatasetCsv, parseDatasetJson, type Dataset } from "../lib/dataset";
 
 const today = () => new Date().toISOString().slice(0, 10);
 const CURRENCIES = ["USD", "EUR", "GBP", "CNY", "JPY", "KRW"];
@@ -41,7 +42,7 @@ export default function ImportReport() {
     const [sources, genres] = await Promise.all([api.externalSources(), api.normalizedGenres()]);
     return { access, sources: sources.filter((s) => s.import_status === "allowed" || s.import_status === "restricted"), genres };
   }, []);
-  const [mode, setMode] = useState<"manual" | "trends">("manual");
+  const [mode, setMode] = useState<"manual" | "trends" | "dataset">("manual");
 
   return (
     <Page title="Add outside figures" subtitle="Enter numbers from a public report, or upload a Google Trends CSV you downloaded yourself.">
@@ -51,8 +52,10 @@ export default function ImportReport() {
         ) : (
           <>
             <Chips label="What are you adding?" value={mode} onChange={setMode}
-              options={[{ value: "manual", label: "📄 Figures from a report or article" }, { value: "trends", label: "📈 Google Trends CSV" }]} />
-            {mode === "manual" ? <ManualForm sources={d.sources} genres={d.genres} /> : <TrendsForm genres={d.genres} />}
+              options={[{ value: "manual", label: "📄 Figures from a report or article" }, { value: "trends", label: "📈 Google Trends CSV" },
+                { value: "dataset", label: "🗂️ Dataset file (JSON or CSV)" }]} />
+            {mode === "manual" ? <ManualForm sources={d.sources} genres={d.genres} />
+              : mode === "trends" ? <TrendsForm genres={d.genres} /> : <DatasetForm />}
           </>
         )}
       </Load>
@@ -279,5 +282,82 @@ function TrendsForm({ genres }: { genres: string[] }) {
       {parsed && <Note>Paste the address of your Google Trends page as the link. Values are a 0–100 index relative to the highest point in this export, saved as <b>Derived</b>.</Note>}
       <SubmitBar busy={busy} error={error} label={parsed ? `Save ${parsed.metrics.length} values` : "Choose a file first"} disabled={!parsed} />
     </form>
+  );
+}
+
+const SECTION_LABEL: Record<string, string> = {
+  sources: "Sources", game_metrics: "Game figures", market_metrics: "Market figures", benchmarks: "Benchmarks",
+  releases: "Release news", release_discovery: "Release news", metrics: "Figures",
+};
+
+function DatasetForm() {
+  const [data, setData] = useState<Dataset | null>(null);
+  const [fileName, setFileName] = useState("");
+  const [parseError, setParseError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<DatasetResult | null>(null);
+
+  const onFile = async (f: File | undefined) => {
+    setData(null); setParseError(null); setResult(null); setError(null);
+    if (!f) return;
+    setFileName(f.name);
+    try {
+      const text = await f.text();
+      setData(/\.csv$/i.test(f.name) ? parseDatasetCsv(text, today()) : parseDatasetJson(text));
+    } catch (e) { setParseError(e instanceof Error ? e.message : String(e)); }
+  };
+  const run = async () => {
+    if (!data) return;
+    setBusy(true); setError(null);
+    try { setResult(await api.importDataset(data)); } catch (e) { setError(e instanceof Error ? e.message : String(e)); }
+    setBusy(false);
+  };
+  const counts = data ? datasetCounts(data) : null;
+
+  return (
+    <div className="space-y-4">
+      <Card title="1 · Your file">
+        <div className="space-y-3 text-sm">
+          <p>A dataset file lists its sources (link, provider, scope, publication date if stated) and the figures or release news taken from them. JSON files use the <code>schema_version: 1</code> layout; CSV files have one row per record with these columns: <code className="break-words">{CSV_COLUMNS.join(", ")}</code>.</p>
+          <input type="file" accept=".json,.csv,application/json,text/csv" onChange={(e) => onFile(e.target.files?.[0])} className="block w-full text-sm" aria-label="Dataset file" />
+          {parseError && <p role="alert" className="rounded-xl bg-down/10 px-3 py-2 text-down">{parseError}</p>}
+          {counts && (
+            <div className="rounded-xl bg-sunken p-3">
+              <p className="font-medium">{fileName}{data?.retrieved_on && <> · retrieved {date(data.retrieved_on)}</>}</p>
+              <ul className="mt-1 grid grid-cols-2 gap-x-4 sm:grid-cols-3">
+                {Object.entries(counts).map(([k, v]) => <li key={k}>{SECTION_LABEL[k] ?? k}: <b>{v}</b></li>)}
+              </ul>
+            </div>
+          )}
+        </div>
+      </Card>
+      <Note>Importing again is safe: records already saved are updated, never doubled. Games are linked to our data only by a verified store ID, never by name; everything else is kept as “not matched yet”. Sources whose website we have not evaluated are rejected.</Note>
+      {error && <p role="alert" className="rounded-xl bg-down/10 px-3 py-2 text-sm text-down">Not imported: {error}</p>}
+      <div className="flex gap-2">
+        <button className="btn-primary" disabled={!data || busy} onClick={run}>{busy ? "Importing…" : data ? "Import" : "Choose a file first"}</button>
+        <Link to="/market" className="btn">Go to Market intelligence</Link>
+      </div>
+      {result && (
+        <Card title="Import result">
+          <div className="space-y-3 text-sm" role="status">
+            <ul className="grid grid-cols-2 gap-x-4 sm:grid-cols-3">
+              {Object.entries(result.accepted).map(([k, v]) => <li key={k}>{SECTION_LABEL[k] ?? k}: <b>{v}</b> accepted</li>)}
+            </ul>
+            <p className="text-muted">New this time: {Object.entries(result.newly_created).map(([k, v]) => `${v} ${(SECTION_LABEL[k] ?? k).toLowerCase()}`).join(", ")} (the rest already existed and were refreshed).</p>
+            {result.rejected_count === 0 ? <p className="font-medium text-up">Nothing was rejected.</p> : (
+              <>
+                <p className="font-medium text-down">{result.rejected_count} rejected:</p>
+                <ul className="space-y-1">
+                  {result.rejected.map((r, i) => (
+                    <li key={i} className="rounded-lg bg-sunken px-3 py-2"><b>{SECTION_LABEL[r.section] ?? r.section} #{r.index}</b>{r.id && <> ({r.id})</>}: {r.reason}</li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </div>
+        </Card>
+      )}
+    </div>
   );
 }

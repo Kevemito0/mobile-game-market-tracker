@@ -84,11 +84,12 @@ export function ErrorBox({ error, retry }: { error: string; retry?: () => void }
 
 /** Wraps a load: loading → error → empty → content. */
 export function Load<T>({ q, empty, children, rows }: {
-  q: { data: T | undefined; error: string | null; loading: boolean; reload: () => void };
+  q: { data: T | undefined; error: string | null; loading: boolean; reload: () => void; stale?: boolean };
   empty?: (d: T) => ReactNode | null; children: (d: T) => ReactNode; rows?: number;
 }) {
   if (q.error && q.data === undefined) return <ErrorBox error={q.error} retry={q.reload} />;
-  if (q.data === undefined) return <Loading rows={rows} />;
+  // data for earlier inputs (another store, chart or game) is never shown as current
+  if (q.data === undefined || q.stale) return <Loading rows={rows} />;
   const e = empty?.(q.data);
   return <>{q.error && <ErrorBox error={q.error} retry={q.reload} />}{e ?? children(q.data)}</>;
 }

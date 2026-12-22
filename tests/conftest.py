@@ -68,11 +68,15 @@ def db(scratch_db_url):
                   "restart identity cascade")
         if c.execute("select to_regclass('public.external_reports')").fetchone()[0]:
             c.execute("truncate external_reports, game_mechanics restart identity cascade")
+        if c.execute("select to_regclass('public.text_translations')").fetchone()[0]:
+            c.execute("truncate text_translations, game_releases restart identity cascade")
         yield c
 
 
 RPC_FUNCTIONS = {"start_collection_run", "finish_collection_run", "ingest_chart_snapshot", "ingest_app_snapshots", "storage_report",
-                 "refresh_analytics"}
+                 "refresh_analytics",
+                 # 0008: collector-only (service role)
+                 "ingest_app_assets", "apple_lookups_fresh", "translation_queue", "store_translations"}
 
 
 @pytest.fixture

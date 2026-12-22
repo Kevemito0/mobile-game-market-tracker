@@ -15,6 +15,7 @@ export const CHINA_STORES = new Set(["taptap_cn", "xiaomi_cn", "9game_cn"]);
 
 export const COUNTRY_NAMES: Record<string, string> = {
   us: "United States", cn: "China", gb: "United Kingdom", de: "Germany", fr: "France", es: "Spain", it: "Italy",
+  tr: "Türkiye", jp: "Japan", kr: "South Korea", ww: "Worldwide",
 };
 
 export const CHART_TYPE_NAMES: Record<string, string> = {
