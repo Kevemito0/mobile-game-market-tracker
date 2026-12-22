@@ -105,7 +105,7 @@ where source_key = '...';
 
 **One-time setup.**
 
-1. Run `0007_external_intelligence.sql`, then `0008_phase3a.sql`, in the Supabase SQL editor.
+1. Run `0007_external_intelligence.sql`, `0008_phase3a.sql` and `0009_translation_fix.sql`, in order, in the Supabase SQL editor.
 2. Allow your account to import:
 
    ```sql

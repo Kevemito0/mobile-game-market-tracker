@@ -70,13 +70,21 @@ class ArgosEngine:
         results = self.translator.translate_batch(tokens, max_batch_size=32, beam_size=2)
         out = [[] for _ in texts]
         for i, r in zip(owner, results):
-            out[i].append(self.sp.decode(r.hypotheses[0]))
+            out[i].append(detokenize(r.hypotheses[0]))
         return [" ".join(x).strip() for x in out]
 
 
-def clean(src: str, tgt: str) -> str | None:
-    """Rejects empty output and output that is still mostly Chinese (an untranslated echo)."""
-    tgt = (tgt or "").strip()
+def detokenize(pieces: list[str]) -> str:
+    """SentencePiece pieces -> text: '▁' marks a word start."""
+    return "".join(pieces).replace("\u2581", " ").strip()
+
+
+def clean(src: str, tgt: str, kind: str = "description") -> str | None:
+    """Rejects empty output and output that is still mostly Chinese (an untranslated echo).
+    Names and labels lose sentence punctuation and decoration the model adds."""
+    tgt = re.sub(r"\s+", " ", (tgt or "").replace("\u2581", " ")).strip()
+    if kind in ("name", "label"):
+        tgt = tgt.strip("♪ \"'").rstrip(".。").strip()
     if not tgt:
         return None
     cjk = len(re.findall(r"[\u3400-\u9fff]", tgt))
@@ -94,7 +102,7 @@ def run(store, engine, limit: int = 500, batch: int = 40) -> dict:
         outs = engine.translate([q["text"] for q in chunk])
         rows = []
         for q, t in zip(chunk, outs):
-            t = clean(q["text"], t)
+            t = clean(q["text"], t, q.get("kind", "description"))
             if t is None:
                 skipped += 1
                 continue
