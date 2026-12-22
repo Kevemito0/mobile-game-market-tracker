@@ -25,6 +25,7 @@ class ChartDef:
     is_ranking: bool = True
     active: bool = True
     min_complete_rows: int = 1          # fewer rows than this -> 'partial' (config.MIN_COMPLETE_ROWS)
+    max_rank: int | None = None         # ranks above this are impossible -> rejected (config.MAX_RANK)
 
 
 @dataclass

@@ -10,7 +10,7 @@ from .models import AppInfo, ChartResult
 def validate_chart(res: ChartResult) -> ChartResult:
     """Drop rows that cannot be stored truthfully; never renumber the rest.
 
-    * empty app id, rank < 1 or a rank seen before: row dropped
+    * empty app id, rank < 1, rank above the chart's max_rank or a rank seen before: row dropped
     * an app id seen before in the same chart: later row dropped (first rank kept)
     * any dropped row, a collector error, or fewer rows than the chart's
       source-specific minimum (ChartDef.min_complete_rows): 'partial'
@@ -27,6 +27,8 @@ def validate_chart(res: ChartResult) -> ChartResult:
             res.warnings.append(f"rank {e.rank}: empty app id, dropped")
         elif not isinstance(e.rank, int) or e.rank <= 0:
             res.warnings.append(f"rank {e.rank!r}: invalid rank, dropped")
+        elif res.chart.max_rank is not None and e.rank > res.chart.max_rank:
+            res.warnings.append(f"rank {e.rank}: outside the valid range 1-{res.chart.max_rank}, dropped")
         elif e.rank in seen_ranks:
             res.warnings.append(f"rank {e.rank}: duplicate rank, dropped")
         elif app_id in seen_ids:

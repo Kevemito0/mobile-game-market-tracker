@@ -85,6 +85,14 @@ def run(store, settings: Settings | None = None, only: list[str] | None = None, 
             notes.append(f"storage error app snapshots ({group}): {e}"[:500])
             log.error("storage error app snapshots (%s): %s", group, e)
 
+    analytics = None
+    if hasattr(store, "refresh_analytics"):
+        try:
+            analytics = store.refresh_analytics()
+        except Exception as e:   # derived data only: noted, the collected data is already stored
+            notes.append(f"analytics refresh failed: {e}"[:300])
+            log.error(notes[-1])
+
     storage = None
     if hasattr(store, "storage_report"):
         try:
@@ -99,7 +107,7 @@ def run(store, settings: Settings | None = None, only: list[str] | None = None, 
 
     status = run_status(statuses, storage_errors)
     stats = {"charts": dict(statuses), "chart_entries": entries_total, "app_records": dict(app_totals),
-             "storage_errors": storage_errors, "storage": storage,
+             "storage_errors": storage_errors, "storage": storage, "analytics": analytics,
              "requests_per_host": dict(http.requests_per_host), "blocked_hosts": http.blocked,
              "notes": notes[:100], "duration_s": int((now_utc() - started).total_seconds())}
     where = store.finish_run(run_id, status, stats)   # a failure here propagates: the CLI exits 1

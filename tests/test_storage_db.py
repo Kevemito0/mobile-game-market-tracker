@@ -192,3 +192,4 @@ def test_storage_report_and_warning(db, pg_rpc, fixture_text, monkeypatch):
     summary = run(RpcStore(pg_rpc), Settings(supabase_url=None, supabase_key=None), only=["9game"],
                   trigger="test", http=_fake_http(fixture_text))
     assert summary["status"] == "success" and any("archive old months" in n for n in summary["notes"])
+    assert summary["analytics"]["trends"] == {}           # one day of data: no trends yet

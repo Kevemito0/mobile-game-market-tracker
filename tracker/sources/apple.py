@@ -84,8 +84,10 @@ def parse_lookup(data: dict, country: str, collected_at) -> list[AppInfo]:
             rating_scale_max=5 if rating is not None else None,
             rating_count=r.get("userRatingCount"),   # Apple exposes rating count, not written reviews
             price=r.get("price"), currency=r.get("currency"), store_url=r.get("trackViewUrl"),
-            raw={k: r.get(k) for k in ("bundleId", "sellerName", "currentVersionReleaseDate",
-                                        "contentAdvisoryRating", "version") if r.get(k) is not None},
+            raw={**{k: r.get(k) for k in ("bundleId", "sellerName", "currentVersionReleaseDate",
+                                           "contentAdvisoryRating", "version") if r.get(k) is not None},
+                 # language-independent genre ids, aligned with `tags` (localised names); used by genre_map
+                 **({"genre_ids": [str(g) for g in r["genreIds"]]} if r.get("genreIds") else {})},
         ))
     return out
 

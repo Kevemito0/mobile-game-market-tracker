@@ -67,7 +67,8 @@ def db(scratch_db_url):
         yield c
 
 
-RPC_FUNCTIONS = {"start_collection_run", "finish_collection_run", "ingest_chart_snapshot", "ingest_app_snapshots", "storage_report"}
+RPC_FUNCTIONS = {"start_collection_run", "finish_collection_run", "ingest_chart_snapshot", "ingest_app_snapshots", "storage_report",
+                 "refresh_analytics"}
 
 
 @pytest.fixture

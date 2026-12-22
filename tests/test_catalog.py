@@ -22,7 +22,7 @@ def test_thresholds_are_source_specific():
 
 def test_catalog_matches_database(db):
     rows = db.execute("select chart_id, source_id, coalesce(expected_depth, 0), rank_basis, is_ranking, active, "
-                      "min_complete_rows from charts").fetchall()
+                      "min_complete_rows, max_rank from charts").fetchall()
     py = {(c.chart_id, c.source_id, c.expected_depth or 0, c.rank_basis, c.is_ranking, c.active,
-           c.min_complete_rows) for c in build_catalog()}
+           c.min_complete_rows, c.max_rank) for c in build_catalog()}
     assert set(rows) == py

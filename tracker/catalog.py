@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from .config import min_complete_rows
+from .config import MAX_RANK, min_complete_rows
 from .models import ChartDef
 
 APPLE_COUNTRIES = ["us", "cn", "gb", "de", "fr", "es", "it"]
@@ -41,4 +41,5 @@ def build_catalog(enable_appbrain: bool = False) -> list[ChartDef]:
     for t in NINEGAME_CHARTS:
         charts.append(ChartDef(f"9game_cn:cn:{t}", "9game_cn", "cn", t, "9game_html", 20, "display_order"))
     # completeness thresholds are source-specific (config.MIN_COMPLETE_ROWS)
-    return [replace(c, min_complete_rows=min_complete_rows(c.source_id, c.chart_type)) for c in charts]
+    return [replace(c, min_complete_rows=min_complete_rows(c.source_id, c.chart_type),
+                    max_rank=MAX_RANK[c.source_id]) for c in charts]

@@ -34,6 +34,18 @@ Each run records, per chart, a status: `ok`, `partial` (fewer rows than that sou
 A chart snapshot and its rows are written in one database transaction. A failed write makes the run `partial` (or `failed`) and is listed in the run's notes.
 Rows are stored exactly as the source ranks them; gaps are not renumbered, and an app appearing twice in one chart keeps only its first rank. App fields a source does not give stay `null`. Third-party figures such as AppBrain install counts go to `estimates`, never to the main columns.
 
+## Analytics (Phase 3)
+
+- Migration `supabase/migrations/0004_analytics.sql` adds:
+  - game and chart statistics (rank changes, best and average rank, streaks, volatility);
+  - chart events (new, returning, left);
+  - rating changes;
+  - genre mix with an explicit genre mapping;
+  - explainable trend detection.
+- After each run the collector calls `refresh_analytics()`.
+- Rules, formulas and configurable thresholds are in [docs/ANALYTICS.md](docs/ANALYTICS.md). What the dashboard reads is in [docs/DATA_CONTRACT.md](docs/DATA_CONTRACT.md).
+- To apply the migration, run the file once in the Supabase SQL Editor. It is additive and keeps all history.
+
 ## Tests
 
 ```

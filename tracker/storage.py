@@ -78,6 +78,10 @@ class RpcStore:
                 totals[k] += int(got.get(k, 0))
         return totals
 
+    def refresh_analytics(self) -> dict:
+        """Recompute trend results (migration 0004) from the data stored so far."""
+        return self.rpc("refresh_analytics", {}) or {}
+
     def storage_report(self) -> dict:
         return self.rpc("storage_report", {}) or {}
 

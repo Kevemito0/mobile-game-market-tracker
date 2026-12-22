@@ -44,6 +44,19 @@ MIN_COMPLETE_ROWS: dict[str, dict[str, int]] = {   # source_id -> chart_type ("*
 }
 
 
+# Highest rank a chart can have. A rank above it is impossible for that source
+# and the row is rejected. None = the depth varies (Xiaomi list length).
+#   Apple RSS: limit=100, so feed positions 1-100 (new releases included).
+#   TapTap /top/: 10 cards. 9Game: 20 rows. AppBrain: 100 rows.
+MAX_RANK: dict[str, int | None] = {
+    "apple_itunes_rss_legacy": 100,
+    "taptap_html": 10,
+    "xiaomi_html": None,
+    "9game_html": 20,
+    "appbrain_web": 100,
+}
+
+
 def min_complete_rows(source_id: str, chart_type: str) -> int:
     rule = MIN_COMPLETE_ROWS[source_id]
     return rule.get(chart_type, rule["*"])

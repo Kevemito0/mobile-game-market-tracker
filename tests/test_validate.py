@@ -52,6 +52,19 @@ def test_duplicate_app_id_rejected_first_rank_kept():
     assert res.status == "partial" and any("duplicate app id3" in w for w in res.warnings)
 
 
+def test_rank_outside_fixed_depth_rejected():
+    capped = ChartDef("taptap_cn:cn:hot", "taptap_cn", "cn", "hot", "taptap_html", 10, min_complete_rows=10, max_rank=10)
+    res = validate_chart(_res(_n(10) + [Entry(11, "id11"), Entry(250, "id250")], capped))
+    assert [e.rank for e in res.entries] == list(range(1, 11))
+    assert sum("outside the valid range 1-10" in w for w in res.warnings) == 2 and res.status == "partial"
+
+
+def test_variable_depth_chart_has_no_rank_cap():
+    xiaomi = ChartDef("xiaomi_cn:cn:game_top_list", "xiaomi_cn", "cn", "game_top_list", "xiaomi_html", 105,
+                      "display_order", min_complete_rows=100, max_rank=None)
+    assert validate_chart(_res(_n(140), xiaomi)).status == "ok"
+
+
 def test_bad_rows_dropped():
     res = validate_chart(_res([Entry(1, "a"), Entry(1, "b"), Entry(2, ""), Entry(0, "c"), Entry(3, "a")]))
     assert [(e.rank, e.store_app_id) for e in res.entries] == [(1, "a")]
