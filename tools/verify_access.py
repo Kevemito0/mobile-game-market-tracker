@@ -32,7 +32,9 @@ RELATIONS = ["stores", "sources", "charts", "collection_runs", "chart_snapshots"
              "app_localized_names", "app_description_any", "description_coverage", "description_attempts",
              "app_genre_main", "app_tags", "genre_subgenres", "loop_templates", "app_store_release",
              "release_calendar", "release_verification", "genre_release_stats", "external_match_suggestions",
-             "external_match_open", "game_catalog"]
+             "external_match_open", "game_catalog",
+             # 0012
+             "app_rating_history"]
 FUNCTIONS = ["start_collection_run", "finish_collection_run", "ingest_chart_snapshot", "ingest_app_snapshots",
              "storage_report", "refresh_analytics", "dashboard_status", "is_dashboard_user",
              "can_import_external", "import_external_report", "delete_external_report", "record_game_mechanic",
@@ -41,7 +43,9 @@ FUNCTIONS = ["start_collection_run", "finish_collection_run", "ingest_chart_snap
              "import_external_dataset", "link_external_game",
              "ingest_featured", "store_play_probes", "play_probe_queue", "play_details_due", "set_cross_store_link",
              "apple_description_queue", "record_description_attempts", "refresh_external_matches",
-             "decide_external_match", "refresh_external_matches_now", "similar_games"]
+             "decide_external_match", "refresh_external_matches_now", "similar_games",
+             "analytics_genre_history", "analytics_genre_by_country", "analytics_release_counts",
+             "analytics_entries_after_release", "analytics_rank_movement", "analytics_country_games", "analytics_coverage"]
 # real argument names, so a refused call is refused for permission, not for a wrong signature
 BODIES = {"dashboard_status": {}, "is_dashboard_user": {}, "can_import_external": {}, "opportunity_genre_inputs": {},
           "delete_external_report": {"p_report_id": 0}, "delete_game_mechanic": {"p_mechanic_id": 0}}

@@ -1,11 +1,11 @@
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { api, type CalendarRow } from "../lib/data";
-import { useAsync } from "../lib/hooks";
+import { useQuery } from "../lib/query";
+import { resolveRange } from "../lib/dates";
 import { date, genreName, storeName } from "../lib/format";
-import { isoDay } from "../lib/profile";
 import { DATE_BASIS, RELEASE_STATUS } from "./MarketIntel";
-import { Badge, Card, Chips, Empty, Help, Load, Note, Page, Section, Select } from "../components/ui";
+import { Badge, Card, Chips, Empty, ErrorBox, Help, Load, Loading, Note, Page, Section, Select } from "../components/ui";
 
 const RANGES = [
   { value: "7", label: "Last 7 days" }, { value: "30", label: "Last 30 days" }, { value: "90", label: "Last 90 days" },
@@ -14,28 +14,20 @@ const RANGES = [
 
 const KIND_LABEL: Record<string, string> = { store_listing: "Store listing", external_report: "Release report", pre_registration: "Pre-registration" };
 
-function range(r: string, from: string, to: string): [string, string] {
-  if (r === "next90") return [isoDay(1), isoDay(90)];
-  if (r === "custom" && from && to) return from <= to ? [from, to] : [to, from];
-  const n = Number(r) || 30;
-  return [isoDay(-(n - 1)), isoDay(0)];
-}
-
 /** Release calendar: store release dates, release reports and pre-registrations, each with its date basis. */
 export default function Calendar() {
   const [sp, setSp] = useSearchParams();
-  const r = sp.get("range") ?? "30";
-  const [from, to] = range(r, sp.get("from") ?? "", sp.get("to") ?? "");
+  const r = RANGES.some((x) => x.value === sp.get("range")) ? sp.get("range")! : "30";
+  const { from, to, note } = resolveRange(r, sp.get("from"), sp.get("to"));
   const set = (k: string, v: string) => { const n = new URLSearchParams(sp); if (v) n.set(k, v); else n.delete(k); setSp(n, { replace: true }); };
   const view = sp.get("view") === "month" ? "month" : "list";
   const kind = sp.get("kind") ?? "all";
   const charted = sp.get("charted") === "1";
   const genre = sp.get("genre") ?? "";
 
-  const q = useAsync(async () => {
-    const [rows, undated] = await Promise.all([api.calendar(from, to), api.undated()]);
-    return rows === null ? null : { rows, undated };
-  }, [from, to]);
+  // dated and undated releases load independently: one failing never blocks the other
+  const dated = useQuery(`calendar:${from}:${to}`, () => api.calendar(from, to), { ttlMs: 5 * 60_000 });
+  const undated = useQuery("calendar:undated", () => api.undated(), { ttlMs: 10 * 60_000 });
 
   return (
     <Page title="Release calendar" subtitle="When games came out or are due, with what each date is based on.">
@@ -53,16 +45,18 @@ export default function Calendar() {
           <label className="flex flex-col gap-1 text-xs font-semibold text-muted">To<input type="date" className="field" value={sp.get("to") ?? ""} onChange={(e) => set("to", e.target.value)} /></label>
         </>}
       </div>
-      <Load q={q} empty={(d) => d === null ? <Empty icon="🧩" title="This page needs the database update 0011." /> : null}>
-        {(d) => <Body rows={d!.rows} undated={d!.undated} from={from} to={to} view={view} kind={kind} charted={charted} genre={genre} set={set} />}
+      {note && <p role="status" className="text-sm text-warn">{note}</p>}
+      <Load q={dated} rows={6} empty={(d) => d === null ? <Empty icon="🧩" title="This page needs the database update 0011." /> : null}>
+        {(d) => <Body rows={d!.rows} truncated={d!.truncated} from={from} to={to} view={view} kind={kind} charted={charted} genre={genre} set={set} refreshing={dated.refreshing} />}
       </Load>
+      <Undated q={undated} />
     </Page>
   );
 }
 
-function Body({ rows, undated, from, to, view, kind, charted, genre, set }: {
-  rows: CalendarRow[]; undated: CalendarRow[]; from: string; to: string; view: string; kind: string; charted: boolean; genre: string;
-  set: (k: string, v: string) => void;
+function Body({ rows, truncated, from, to, view, kind, charted, genre, set, refreshing }: {
+  rows: CalendarRow[]; truncated: boolean; from: string; to: string; view: string; kind: string; charted: boolean; genre: string;
+  set: (k: string, v: string) => void; refreshing: boolean;
 }) {
   const genres = useMemo(() => [...new Set(rows.map((r) => r.normalized_genre ?? "Unknown"))].sort(), [rows]);
   const list = rows.filter((r) => (kind === "all" || r.kind === kind) && (!charted || r.best_rank != null)
@@ -71,8 +65,6 @@ function Body({ rows, undated, from, to, view, kind, charted, genre, set }: {
   for (const r of list) byDay.set(r.calendar_date!, [...(byDay.get(r.calendar_date!) ?? []), r]);
   const [days, setDays] = useState(20);
   const dayList = [...byDay.entries()].sort((a, b) => b[0].localeCompare(a[0]));
-  const preReg = undated.filter((u) => u.kind === "pre_registration");
-  const announced = undated.filter((u) => u.kind === "external_report");
 
   return (
     <>
@@ -88,7 +80,8 @@ function Body({ rows, undated, from, to, view, kind, charted, genre, set }: {
         <b>Store listing</b> dates come from the App Store or Google Play page (Apple: first release; Google Play: “Released on”). <b>Release reports</b> come from imported publisher or editorial sources, labelled as announced, regional or reported. We only list games that appeared in something we track, so this is not every release in the stores.
       </Note>
       {view === "month" && <MonthGrid byDay={byDay} from={from} to={to} onJump={() => setDays(dayList.length)} />}
-      <Section title={`${list.length} ${list.length === 1 ? "release" : "releases"} · ${date(from)} – ${date(to)}`}>
+      {truncated && <Note tone="warn">This range has more releases than we show at once ({rows.length}). Pick a shorter range to see all of them.</Note>}
+      <Section title={`${list.length} ${list.length === 1 ? "release" : "releases"} · ${date(from)} – ${date(to)}`} hint={refreshing ? "Updating…" : undefined}>
         {list.length ? (
           <div className="space-y-3">
             {dayList.slice(0, days).map(([day, items]) => (
@@ -101,6 +94,18 @@ function Body({ rows, undated, from, to, view, kind, charted, genre, set }: {
           </div>
         ) : <Card><Empty icon="📅" title="No releases in these dates">Try a longer period, or remove a filter.</Empty></Card>}
       </Section>
+    </>
+  );
+}
+
+/** Releases without a date. Loads on its own: a failure here shows a retry and leaves the calendar alone. */
+function Undated({ q }: { q: ReturnType<typeof useQuery<CalendarRow[]>> }) {
+  if (q.error && !q.data) return <Section title="Releases without a date"><ErrorBox error={q.error} retry={q.reload} /></Section>;
+  if (!q.data) return <Section title="Releases without a date"><Loading rows={2} /></Section>;
+  const preReg = q.data.filter((u) => u.kind === "pre_registration");
+  const announced = q.data.filter((u) => u.kind === "external_report");
+  return (
+    <>
       {preReg.length > 0 && (
         <Section title="Pre-registration on Google Play" hint={<>No release date yet. <Help>Games in Google's own “pre-register” lists. Google does not give a date, so none is shown.</Help></>}>
           <Card pad={false}><ul className="divide-y divide-line">{preReg.map((r, i) => <Item key={`p${r.app_id}-${i}`} r={r} />)}</ul></Card>

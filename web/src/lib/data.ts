@@ -160,6 +160,7 @@ export interface CatalogGame {
   best_rank: number | null; on_chart_now: boolean | null; has_description: boolean; icon: string | null;
   play_twin: number | null; ios_twin: number | null;
 }
+export const CALENDAR_MAX_ROWS = 4000;
 export interface CalendarRow {
   kind: "store_listing" | "external_report" | "pre_registration"; app_id: number | null; store_id: string | null;
   title: string; calendar_date: string | null; date_basis: string | null; status: string; normalized_genre: string | null;
@@ -506,21 +507,24 @@ export const api = {
     if (missing(r.error)) return [];
     return must(r);
   },
-  async calendar(from: string, to: string): Promise<CalendarRow[] | null> {
+  /** Dated releases between two days. Ordered on a unique key so pages never overlap or skip rows;
+   *  at most CALENDAR_MAX_ROWS rows (`truncated` says when there were more). */
+  async calendar(from: string, to: string): Promise<{ rows: CalendarRow[]; truncated: boolean } | null> {
     const out: CalendarRow[] = [];
-    for (let i = 0; i < 10000; i += 1000) {
+    for (let i = 0; i < CALENDAR_MAX_ROWS; i += 1000) {
       const r = await db().from("release_calendar").select("*").gte("calendar_date", from).lte("calendar_date", to)
-        .order("calendar_date", { ascending: false }).order("title").range(i, i + 999);
+        .order("calendar_date", { ascending: false }).order("kind").order("app_id", { nullsFirst: false }).order("release_id", { nullsFirst: false })
+        .order("title").range(i, i + 999);
       if (missing(r.error)) return null;
       const rows = must(r) as CalendarRow[];
       out.push(...rows);
-      if (rows.length < 1000) break;
+      if (rows.length < 1000) return { rows: out, truncated: false };
     }
-    return out;
+    return { rows: out, truncated: true };
   },
   /** Releases without a date: announced games and Google Play pre-registrations. */
   async undated(): Promise<CalendarRow[]> {
-    const r = await db().from("release_calendar").select("*").is("calendar_date", null).limit(300);
+    const r = await db().from("release_calendar").select("*").is("calendar_date", null).order("kind").order("title").limit(300);
     if (missing(r.error)) return [];
     return must(r);
   },

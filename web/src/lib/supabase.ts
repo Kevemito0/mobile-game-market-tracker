@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { timeoutFetch } from "./query";
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
@@ -25,7 +26,11 @@ export const configError: string | null = !url || !key
 
 export const supabase: SupabaseClient | null = configError
   ? null
-  : createClient(url!, key!, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
+  : createClient(url!, key!, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },
+    // every request ends: a hung connection (common after a phone wakes up) times out instead of loading forever
+    global: { fetch: timeoutFetch },
+  });
 
 export function db(): SupabaseClient {
   if (!supabase) throw new Error(configError ?? "Supabase is not configured");

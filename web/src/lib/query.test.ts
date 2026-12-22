@@ -1,0 +1,30 @@
+import { describe, expect, it, vi } from "vitest";
+import { clearQueryCache, fetchQuery, isTransient } from "./query";
+
+describe("fetchQuery", () => {
+  it("deduplicates concurrent requests and caches the answer", async () => {
+    clearQueryCache();
+    const fn = vi.fn(async () => 42);
+    const [a, b] = await Promise.all([fetchQuery("k1", fn), fetchQuery("k1", fn)]);
+    expect([a, b]).toEqual([42, 42]);
+    expect(await fetchQuery("k1", fn)).toBe(42);
+    expect(fn).toHaveBeenCalledTimes(1);
+  });
+  it("retries transient failures a bounded number of times", async () => {
+    clearQueryCache();
+    let n = 0;
+    const fn = async () => { n++; if (n < 3) throw new Error("Failed to fetch"); return "ok"; };
+    expect(await fetchQuery("k2", fn)).toBe("ok");
+    expect(n).toBe(3);
+    let m = 0;
+    await expect(fetchQuery("k3", async () => { m++; throw new Error("AbortError: The request timed out"); })).rejects.toThrow(/timed out/);
+    expect(m).toBe(3);                 // first try + 2 retries, then a visible error
+  }, 10_000);
+  it("does not retry data errors", async () => {
+    clearQueryCache();
+    let n = 0;
+    await expect(fetchQuery("k4", async () => { n++; throw new Error('date/time field value out of range: "2026-13-45"'); })).rejects.toThrow();
+    expect(n).toBe(1);
+    expect(isTransient("permission denied for table x")).toBe(false);
+  });
+});

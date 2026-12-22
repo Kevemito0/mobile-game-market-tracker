@@ -1,0 +1,133 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+
+/** Shared query layer: every dashboard request goes through it.
+ *  - cache with a time-to-live (stale data is shown at once and refreshed in the background)
+ *  - one request per key at a time (deduplication), whoever asks
+ *  - bounded automatic retries for transient failures (network, timeout, 5xx, expired session)
+ *  - a hard per-request timeout in the Supabase client (supabase.ts), so nothing waits forever
+ *  - errors are reported with a retry; data for other inputs is never shown as current */
+
+export const REQUEST_TIMEOUT_MS = 15_000;
+export const AUTO_RETRIES = 2;
+const BACKOFF_MS = [800, 2500];
+
+interface Entry<T> { data?: T; at: number; error?: string; promise?: Promise<T> }
+const cache = new Map<string, Entry<unknown>>();
+
+export function isTransient(message: string): boolean {
+  return /timed? ?out|Failed to fetch|NetworkError|Load failed|network|fetch|JWT expired|upstream|50[234]|520|aborted|connection/i.test(message);
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Runs `fn` with retries; concurrent callers of the same key share one promise. */
+export function fetchQuery<T>(key: string, fn: () => Promise<T>, opts: { retries?: number; ttlMs?: number; force?: boolean } = {}): Promise<T> {
+  const e = cache.get(key) as Entry<T> | undefined;
+  const ttl = opts.ttlMs ?? 60_000;
+  if (!opts.force && e?.data !== undefined && Date.now() - e.at < ttl) return Promise.resolve(e.data);
+  if (e?.promise) return e.promise;
+  const retries = opts.retries ?? AUTO_RETRIES;
+  const run = async (): Promise<T> => {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await fn();
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        if (attempt >= retries || !isTransient(msg)) throw err instanceof Error ? err : new Error(msg);
+        await sleep(BACKOFF_MS[Math.min(attempt, BACKOFF_MS.length - 1)]);
+      }
+    }
+  };
+  const promise = run().then(
+    (data) => { cache.set(key, { data, at: Date.now() }); return data; },
+    (err) => { const cur = cache.get(key); cache.set(key, { data: cur?.data, at: cur?.at ?? 0, error: String(err) }); throw err; },
+  );
+  cache.set(key, { ...(e ?? { at: 0 }), promise });
+  return promise;
+}
+
+export function cachedData<T>(key: string): T | undefined {
+  return cache.get(key)?.data as T | undefined;
+}
+
+export function clearQueryCache(prefix = ""): void {
+  for (const k of [...cache.keys()]) if (k.startsWith(prefix)) cache.delete(k);
+}
+
+export interface Query<T> {
+  data: T | undefined; error: string | null; loading: boolean; reload: () => void;
+  /** true while data from earlier inputs is the only thing we have: never render it as current */
+  stale: boolean;
+  /** true while a background refresh of data already shown is running */
+  refreshing: boolean;
+}
+
+/** React hook over fetchQuery. `key` must name every input of `fn`. */
+export function useQuery<T>(key: string, fn: () => Promise<T>, opts: { ttlMs?: number; enabled?: boolean } = {}): Query<T> {
+  const enabled = opts.enabled ?? true;
+  const initial = cachedData<T>(key);
+  const [state, setState] = useState<{ key: string; data: T | undefined; error: string | null; loading: boolean }>(
+    { key, data: initial, error: null, loading: initial === undefined && enabled });
+  const fnRef = useRef(fn);
+  fnRef.current = fn;
+  const [tick, setTick] = useState(0);
+  const forceRef = useRef(false);
+
+  useEffect(() => {
+    if (!enabled) return;
+    let live = true;
+    const have = cachedData<T>(key);
+    setState({ key, data: have, error: null, loading: true });
+    const force = forceRef.current;
+    forceRef.current = false;
+    fetchQuery(key, () => fnRef.current(), { ttlMs: opts.ttlMs, force }).then(
+      (data) => { if (live) setState({ key, data, error: null, loading: false }); },
+      (e: unknown) => { if (live) setState({ key, data: have, error: e instanceof Error ? e.message : String(e), loading: false }); },
+    );
+    return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, tick, enabled]);
+
+  const reload = useCallback(() => { forceRef.current = true; setTick((t) => t + 1); }, []);
+
+  // recover by itself when the phone comes back online or the tab becomes visible again
+  const errored = state.key === key && !!state.error;
+  useEffect(() => {
+    if (!errored) return;
+    const again = () => { if (document.visibilityState === "visible") reload(); };
+    window.addEventListener("online", again);
+    document.addEventListener("visibilitychange", again);
+    return () => { window.removeEventListener("online", again); document.removeEventListener("visibilitychange", again); };
+  }, [errored, reload]);
+
+  const stale = state.key !== key;
+  return {
+    data: stale ? cachedData<T>(key) : state.data,
+    error: stale ? null : state.error,
+    loading: stale ? cachedData<T>(key) === undefined : state.loading && state.data === undefined,
+    refreshing: !stale && state.loading && state.data !== undefined,
+    stale: stale && cachedData<T>(key) === undefined,
+    reload,
+  };
+}
+
+/** fetch with a hard timeout, for the Supabase client. A timeout surfaces as an AbortError
+ *  (postgrest-js does not retry those itself; the query layer above decides). */
+export function timeoutFetch(input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> {
+  const ctrl = new AbortController();
+  const outer = init.signal;
+  if (outer) {
+    if (outer.aborted) ctrl.abort(outer.reason);
+    else outer.addEventListener("abort", () => ctrl.abort(outer.reason), { once: true });
+  }
+  let timedOut = false;
+  const t = setTimeout(() => { timedOut = true; ctrl.abort(); }, REQUEST_TIMEOUT_MS);
+  return fetch(input, { ...init, signal: ctrl.signal }).catch((e: unknown) => {
+    if (timedOut) {
+      const err = new Error(`The request timed out after ${REQUEST_TIMEOUT_MS / 1000} s`);
+      err.name = "AbortError";
+      throw err;
+    }
+    throw e;
+  }).finally(() => clearTimeout(t));
+}

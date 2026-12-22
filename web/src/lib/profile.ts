@@ -1,3 +1,4 @@
+import { fetchQuery } from "./query";
 import { api, type AppTag, type CatalogGame, type LoopTemplate } from "./data";
 
 /** The first sentences of a store description, word for word (no rewriting), up to `max` characters.
@@ -45,14 +46,9 @@ export const LANG_NAMES: Record<string, string> = { en: "English", zh: "Chinese"
 
 // --- shared catalog for the discovery pages (read once per few minutes) ------------------
 
-let catalogCache: { at: number; p: Promise<CatalogGame[] | null> } | null = null;
+/** Catalog of every game, shared by the discovery pages: one request, cached 5 minutes, retried. */
 export function loadCatalog(): Promise<CatalogGame[] | null> {
-  if (!catalogCache || Date.now() - catalogCache.at > 5 * 60_000) {
-    const p = api.catalog();
-    catalogCache = { at: Date.now(), p };
-    p.catch(() => { catalogCache = null; });
-  }
-  return catalogCache.p;
+  return fetchQuery("catalog", () => api.catalog(), { ttlMs: 5 * 60_000 });
 }
 
 /** Days between an ISO date and today (UTC); positive = in the past. */

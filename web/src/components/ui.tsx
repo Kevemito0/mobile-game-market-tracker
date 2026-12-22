@@ -72,11 +72,21 @@ export function Empty({ title, children, icon = "🗂️" }: { title: string; ch
   );
 }
 
+/** Plain-language reason for a failed request; the technical message stays available. */
+export function friendlyError(error: string): string {
+  if (/timed out|AbortError/i.test(error)) return "The server took too long to answer (we tried again automatically). Check your connection, then try again.";
+  if (/Failed to fetch|NetworkError|Load failed|network/i.test(error)) return "No connection to the server. Check your internet connection, then try again.";
+  if (/JWT|session/i.test(error)) return "Your sign-in needs refreshing. Try again; if it keeps failing, sign out and in.";
+  return error;
+}
+
 export function ErrorBox({ error, retry }: { error: string; retry?: () => void }) {
+  const friendly = friendlyError(error);
   return (
     <div role="alert" className="rounded-2xl border border-down/40 bg-down/10 px-4 py-3 text-sm">
       <p className="font-semibold text-down">This section could not be loaded.</p>
-      <p className="mt-1 break-words text-muted">{error}</p>
+      <p className="mt-1 break-words text-muted">{friendly}</p>
+      {friendly !== error && <details className="mt-1 text-xs text-muted"><summary className="cursor-pointer">Details</summary><span className="break-words">{error}</span></details>}
       {retry && <button onClick={retry} className="btn mt-2">Try again</button>}
     </div>
   );

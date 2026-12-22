@@ -29,6 +29,15 @@ export function useAsync<T>(fn: () => Promise<T>, deps: unknown[]): Async<T> {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, tick]);
   const reload = useCallback(() => setTick((t) => t + 1), []);
+  // a failed load recovers by itself when the phone is back online or the tab is shown again
+  const failed = state.key === key && !!state.error && !state.loading;
+  useEffect(() => {
+    if (!failed) return;
+    const again = () => { if (document.visibilityState === "visible") reload(); };
+    window.addEventListener("online", again);
+    document.addEventListener("visibilitychange", again);
+    return () => { window.removeEventListener("online", again); document.removeEventListener("visibilitychange", again); };
+  }, [failed, reload]);
   const stale = state.key !== key;
   return { data: state.data, error: stale ? null : state.error, loading: state.loading || stale, stale, reload };
 }
