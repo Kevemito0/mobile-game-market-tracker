@@ -125,7 +125,7 @@ function Body({ metrics, releases, canImport }: { metrics: ExternalMetric[]; rel
                         <span className="w-7 shrink-0 text-right font-bold tabular-nums text-muted">{m.source_rank}</span>
                         <span className="min-w-0 flex-1">
                           {m.app_id ? <GameLink appId={m.app_id} className="font-medium hover:text-accent">{m.game_name}</GameLink> : <span className="font-medium">{m.game_name}</span>}
-                          {!m.app_id && <span className="block text-xs text-muted">not matched to our data yet</span>}
+                          {!m.app_id && <span className="block text-xs text-muted">not matched to our data yet · <Link to="/reports/matches" className="text-accent">review matches</Link></span>}
                         </span>
                         <span className="shrink-0 font-semibold tabular-nums">{metricValue(m)}</span>
                       </li>

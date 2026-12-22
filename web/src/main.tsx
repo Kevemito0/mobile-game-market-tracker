@@ -15,6 +15,11 @@ installPreloadRecovery();
 
 const Rankings = lazyPage(() => import("./pages/Rankings"));
 const GameDetails = lazyPage(() => import("./pages/GameDetails"));
+const NewGames = lazyPage(() => import("./pages/NewGames"));
+const Calendar = lazyPage(() => import("./pages/Calendar"));
+const GameExplorer = lazyPage(() => import("./pages/GameExplorer"));
+const Genres = lazyPage(() => import("./pages/Genres"));
+const MatchReview = lazyPage(() => import("./pages/MatchReview"));
 const Trends = lazyPage(() => import("./pages/Trends"));
 const Explorer = lazyPage(() => import("./pages/Explorer"));
 const Watchlist = lazyPage(() => import("./pages/Watchlist"));
@@ -66,6 +71,12 @@ function Gate() {
             <Route path="/market" element={<MarketIntel />} />
             <Route path="/turkiye" element={<Turkiye />} />
             <Route path="/play" element={<GooglePlay />} />
+            <Route path="/new" element={<NewGames />} />
+            <Route path="/calendar" element={<Calendar />} />
+            <Route path="/games" element={<GameExplorer />} />
+            <Route path="/genres" element={<Genres />} />
+            <Route path="/genres/:genre" element={<Genres />} />
+            <Route path="/reports/matches" element={<MatchReview />} />
             <Route path="*" element={<FullPage text="Page not found." />} />
           </Routes>
         </Suspense>

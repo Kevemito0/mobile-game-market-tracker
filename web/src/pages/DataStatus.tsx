@@ -1,14 +1,15 @@
 import { api } from "../lib/data";
 import { useAsync, useRef_ } from "../lib/hooks";
-import { ago, bytes, chartShort, dateTime, num } from "../lib/format";
+import { ago, bytes, chartShort, dateTime, num, storeName } from "../lib/format";
 import { Badge, Card, Load, Page, Progress, Section, StatusBadge } from "../components/ui";
 
 
 export default function DataStatus() {
   const { chartById } = useRef_();
   const q = useAsync(async () => {
-    const [fresh, runs, status, sources] = await Promise.all([api.freshness(), api.runs(10), api.status(), api.sources()]);
-    return { fresh, runs, status, sources };
+    const [fresh, runs, status, sources, desc] = await Promise.all([api.freshness(), api.runs(10), api.status(), api.sources(),
+      api.descriptionCoverage().catch(() => [])]);
+    return { fresh, runs, status, sources, desc };
   }, []);
 
   return (
@@ -31,6 +32,20 @@ export default function DataStatus() {
                   {" "}A new collection runs automatically once a day.
                 </p>
               </div>
+
+              {d.desc.length > 0 && (
+                <Section title="Game descriptions" hint="How many games have a store description. Missing ones are filled a few hundred a day (App Store: US store first, then where the game charts).">
+                  <Card>
+                    <ul className="space-y-3">
+                      {d.desc.sort((a, b) => b.apps - a.apps).map((x) => (
+                        <li key={x.store_id}>
+                          <Progress value={x.any_language} max={x.apps} label={`${storeName(x.store_id)}: ${num(x.any_language)} of ${num(x.apps)} (${num(x.english)} in English)`} />
+                        </li>
+                      ))}
+                    </ul>
+                  </Card>
+                </Section>
+              )}
 
               {(stale.length > 0 || problems.length > 0) && (
                 <Section title="Lists with a problem" hint="When a list can't be read fully, we keep the previous complete one and never fill in gaps.">

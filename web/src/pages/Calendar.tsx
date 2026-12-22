@@ -1,0 +1,172 @@
+import { useMemo, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { api, type CalendarRow } from "../lib/data";
+import { useAsync } from "../lib/hooks";
+import { date, genreName, storeName } from "../lib/format";
+import { isoDay } from "../lib/profile";
+import { DATE_BASIS, RELEASE_STATUS } from "./MarketIntel";
+import { Badge, Card, Chips, Empty, Help, Load, Note, Page, Section, Select } from "../components/ui";
+
+const RANGES = [
+  { value: "7", label: "Last 7 days" }, { value: "30", label: "Last 30 days" }, { value: "90", label: "Last 90 days" },
+  { value: "next90", label: "Next 90 days" }, { value: "custom", label: "Custom" },
+];
+
+const KIND_LABEL: Record<string, string> = { store_listing: "Store listing", external_report: "Release report", pre_registration: "Pre-registration" };
+
+function range(r: string, from: string, to: string): [string, string] {
+  if (r === "next90") return [isoDay(1), isoDay(90)];
+  if (r === "custom" && from && to) return from <= to ? [from, to] : [to, from];
+  const n = Number(r) || 30;
+  return [isoDay(-(n - 1)), isoDay(0)];
+}
+
+/** Release calendar: store release dates, release reports and pre-registrations, each with its date basis. */
+export default function Calendar() {
+  const [sp, setSp] = useSearchParams();
+  const r = sp.get("range") ?? "30";
+  const [from, to] = range(r, sp.get("from") ?? "", sp.get("to") ?? "");
+  const set = (k: string, v: string) => { const n = new URLSearchParams(sp); if (v) n.set(k, v); else n.delete(k); setSp(n, { replace: true }); };
+  const view = sp.get("view") === "month" ? "month" : "list";
+  const kind = sp.get("kind") ?? "all";
+  const charted = sp.get("charted") === "1";
+  const genre = sp.get("genre") ?? "";
+
+  const q = useAsync(async () => {
+    const [rows, undated] = await Promise.all([api.calendar(from, to), api.undated()]);
+    return rows === null ? null : { rows, undated };
+  }, [from, to]);
+
+  return (
+    <Page title="Release calendar" subtitle="When games came out or are due, with what each date is based on.">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <Select label="Dates" value={r} onChange={(v) => set("range", v === "30" ? "" : v)}>
+          {RANGES.map((x) => <option key={x.value} value={x.value}>{x.label}</option>)}
+        </Select>
+        <Select label="Source" value={kind} onChange={(v) => set("kind", v === "all" ? "" : v)}>
+          <option value="all">All sources</option>
+          <option value="store_listing">Store listings</option>
+          <option value="external_report">Release reports</option>
+        </Select>
+        {r === "custom" && <>
+          <label className="flex flex-col gap-1 text-xs font-semibold text-muted">From<input type="date" className="field" value={sp.get("from") ?? ""} onChange={(e) => set("from", e.target.value)} /></label>
+          <label className="flex flex-col gap-1 text-xs font-semibold text-muted">To<input type="date" className="field" value={sp.get("to") ?? ""} onChange={(e) => set("to", e.target.value)} /></label>
+        </>}
+      </div>
+      <Load q={q} empty={(d) => d === null ? <Empty icon="🧩" title="This page needs the database update 0011." /> : null}>
+        {(d) => <Body rows={d!.rows} undated={d!.undated} from={from} to={to} view={view} kind={kind} charted={charted} genre={genre} set={set} />}
+      </Load>
+    </Page>
+  );
+}
+
+function Body({ rows, undated, from, to, view, kind, charted, genre, set }: {
+  rows: CalendarRow[]; undated: CalendarRow[]; from: string; to: string; view: string; kind: string; charted: boolean; genre: string;
+  set: (k: string, v: string) => void;
+}) {
+  const genres = useMemo(() => [...new Set(rows.map((r) => r.normalized_genre ?? "Unknown"))].sort(), [rows]);
+  const list = rows.filter((r) => (kind === "all" || r.kind === kind) && (!charted || r.best_rank != null)
+    && (!genre || (r.normalized_genre ?? "Unknown") === genre));
+  const byDay = new Map<string, CalendarRow[]>();
+  for (const r of list) byDay.set(r.calendar_date!, [...(byDay.get(r.calendar_date!) ?? []), r]);
+  const [days, setDays] = useState(20);
+  const dayList = [...byDay.entries()].sort((a, b) => b[0].localeCompare(a[0]));
+  const preReg = undated.filter((u) => u.kind === "pre_registration");
+  const announced = undated.filter((u) => u.kind === "external_report");
+
+  return (
+    <>
+      <div className="flex flex-wrap items-end gap-3">
+        <Chips label="View" value={view} onChange={(v) => set("view", v === "list" ? "" : v)} options={[{ value: "list", label: "List" }, { value: "month", label: "Month grid" }]} />
+        <Select label="Genre" value={genre} onChange={(v) => set("genre", v)} className="min-w-40">
+          <option value="">All genres</option>
+          {genres.map((g) => <option key={g} value={g}>{genreName(g)}</option>)}
+        </Select>
+        <label className="flex items-center gap-2 pb-2 text-sm"><input type="checkbox" checked={charted} onChange={(e) => set("charted", e.target.checked ? "1" : "")} /> Only games that reached a ranking chart</label>
+      </div>
+      <Note>
+        <b>Store listing</b> dates come from the App Store or Google Play page (Apple: first release; Google Play: “Released on”). <b>Release reports</b> come from imported publisher or editorial sources, labelled as announced, regional or reported. We only list games that appeared in something we track, so this is not every release in the stores.
+      </Note>
+      {view === "month" && <MonthGrid byDay={byDay} from={from} to={to} onJump={() => setDays(dayList.length)} />}
+      <Section title={`${list.length} ${list.length === 1 ? "release" : "releases"} · ${date(from)} – ${date(to)}`}>
+        {list.length ? (
+          <div className="space-y-3">
+            {dayList.slice(0, days).map(([day, items]) => (
+              <Card key={day} pad={false}>
+                <h3 id={`d-${day}`} className="border-b border-line px-4 py-2 text-sm font-semibold">{date(day)} <span className="font-normal text-muted">· {items.length}</span></h3>
+                <ul className="divide-y divide-line">{items.map((r, i) => <Item key={`${r.kind}-${r.app_id ?? r.release_id}-${i}`} r={r} />)}</ul>
+              </Card>
+            ))}
+            {dayList.length > days && <div className="text-center"><button type="button" className="btn" onClick={() => setDays(days + 20)}>Show more days ({dayList.length - days} left)</button></div>}
+          </div>
+        ) : <Card><Empty icon="📅" title="No releases in these dates">Try a longer period, or remove a filter.</Empty></Card>}
+      </Section>
+      {preReg.length > 0 && (
+        <Section title="Pre-registration on Google Play" hint={<>No release date yet. <Help>Games in Google's own “pre-register” lists. Google does not give a date, so none is shown.</Help></>}>
+          <Card pad={false}><ul className="divide-y divide-line">{preReg.map((r, i) => <Item key={`p${r.app_id}-${i}`} r={r} />)}</ul></Card>
+        </Section>
+      )}
+      {announced.length > 0 && (
+        <Section title="Announced, no date">
+          <Card pad={false}><ul className="divide-y divide-line">{announced.map((r) => <Item key={`a${r.release_id}`} r={r} />)}</ul></Card>
+        </Section>
+      )}
+    </>
+  );
+}
+
+function Item({ r }: { r: CalendarRow }) {
+  const st = r.kind === "external_report" ? RELEASE_STATUS[r.status] : null;
+  const name = r.app_id ? <Link to={`/game/${r.app_id}`} className="font-semibold hover:text-accent">{r.title}</Link> : <span className="font-semibold">{r.title}</span>;
+  return (
+    <li className="px-4 py-2.5">
+      <div className="flex flex-wrap items-center gap-1.5">
+        {name}
+        {r.status === "scheduled" && <Badge tone="info">Scheduled</Badge>}
+        {st && <Badge tone={st.tone}>{st.label}</Badge>}
+        {r.best_rank != null && <Badge tone="ok">Charted · best #{r.best_rank}</Badge>}
+      </div>
+      <p className="text-xs text-muted">
+        {[KIND_LABEL[r.kind], r.store_id ? storeName(r.store_id) : null, r.normalized_genre ? genreName(r.normalized_genre) : null,
+          r.kind === "external_report" && r.date_basis ? DATE_BASIS[r.date_basis] : null,
+          r.region && r.kind === "external_report" ? r.region : null].filter(Boolean).join(" · ")}
+        {r.kind === "store_listing" && r.first_observed && r.calendar_date && r.first_observed > r.calendar_date ? ` · first seen by us ${date(r.first_observed)}` : ""}
+      </p>
+    </li>
+  );
+}
+
+/** Seven-column month grid with the number of releases per day; tap a day to jump to it. */
+function MonthGrid({ byDay, from, to, onJump }: { byDay: Map<string, CalendarRow[]>; from: string; to: string; onJump: () => void }) {
+  const months: string[] = [];
+  for (let d = new Date(`${to.slice(0, 7)}-01T00:00:00Z`); d.toISOString().slice(0, 7) >= from.slice(0, 7); d.setUTCMonth(d.getUTCMonth() - 1)) {
+    months.push(d.toISOString().slice(0, 7));
+    if (months.length >= 4) break;
+  }
+  const [open, setOpen] = useState(months[0]);
+  const m = open ?? months[0];
+  const first = new Date(`${m}-01T00:00:00Z`);
+  const lead = (first.getUTCDay() + 6) % 7;      // Monday first
+  const daysIn = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
+  const cells = [...Array(lead).fill(null), ...Array.from({ length: daysIn }, (_, i) => `${m}-${String(i + 1).padStart(2, "0")}`)];
+  return (
+    <Card>
+      {months.length > 1 && <Chips label="Month" value={m} onChange={setOpen} options={months.map((x) => ({ value: x, label: new Date(`${x}-01T00:00:00Z`).toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" }) }))} />}
+      <div className="mt-2 grid grid-cols-7 gap-1 text-center text-xs">
+        {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => <div key={d} className="font-semibold text-muted">{d}</div>)}
+        {cells.map((c, i) => {
+          if (!c) return <div key={`e${i}`} />;
+          const n = byDay.get(c)?.length ?? 0;
+          const inRange = c >= from && c <= to;
+          return (
+            <button type="button" key={c} disabled={!n} onClick={() => { onJump(); setTimeout(() => document.getElementById(`d-${c}`)?.scrollIntoView({ behavior: "smooth" }), 50); }}
+              className={`rounded-lg py-1.5 ${!inRange ? "opacity-30" : n ? "bg-accent/15 font-semibold text-accent" : "bg-sunken/60"}`}
+              aria-label={`${date(c)}: ${n} releases`}>
+              {Number(c.slice(8))}<span className="block text-[10px] tabular-nums">{n || "\u00a0"}</span>
+            </button>
+          );
+        })}
+      </div>
+    </Card>
+  );
+}

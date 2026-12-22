@@ -14,6 +14,23 @@ iOS and Android listings are matched.
 | Apify and similar "Google Play scraper" services | They scrape the endpoints robots.txt disallows. Not used. |
 | AppMagic, Sensor Tower, data.ai | Paid, or free tiers whose terms forbid automated use. Not used. |
 
+## Ranking data providers re-checked (Phase 3B, December 2026)
+
+Google publishes no chart API, and the Play website no longer shows charts: its chart data comes
+from internal endpoints that robots.txt disallows (`/_/`, `/store/xhr`). Every provider below either
+reads those same endpoints for us or sells estimates. None is enabled; Google Play popularity
+rankings therefore stay **unavailable**, and the editorial lists we collect are never shown as rankings.
+
+| Provider | What it offers | Free part | Decision |
+|---|---|---|---|
+| Google Play Console / Reporting API | Data for the developer's **own** apps only | free | not applicable (no market charts) |
+| SerpApi `google_play` engine | Top charts via its own scraper | 250 searches/month after sign-up | not used: re-serves scraped Play data, which Google's terms and robots.txt do not permit us to collect; free plan would also cover a fraction of 11 countries × 3 charts daily |
+| AppBrain API | App lookups and lists; no documented chart endpoint | 500 credits/month | not used for rankings; HTML site keeps automated scraping off-limits |
+| Anysite / Apify actors (AppBrain or Play chart scrapers) | Scraped charts | trial credits | not used: unofficial scrapers of restricted pages |
+| AppTweak, 42matters, AppMagic, Sensor Tower, data.ai | Licensed chart history and estimates | none usable without a paid plan | not used: paid (needs your approval) |
+
+What would change this: a free official Google endpoint, or a licensed provider you approve.
+
 ## What is collected (allowed paths, about 260 requests a day, 2 s apart)
 
 1. **Editorial game lists**, one page per country: `/store/apps/category/GAME?gl=<country>`.

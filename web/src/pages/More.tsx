@@ -3,6 +3,10 @@ import { Icon } from "../components/Layout";
 import { Page } from "../components/ui";
 
 const ITEMS = [
+  { to: "/new", icon: "newgames", title: "New games", text: "Recently released games, and older games we only just spotted." },
+  { to: "/calendar", icon: "calendar", title: "Release calendar", text: "Release dates by day or month, with what each date is based on." },
+  { to: "/games", icon: "games", title: "Game explorer", text: "Every game we track, by store, genre, tag and release year." },
+  { to: "/genres", icon: "genres", title: "Genres", text: "Genres, their subgenres, new releases and App Store vs Google Play." },
   { to: "/turkiye", icon: "turkiye", title: "Türkiye", text: "Turkish App Store lists and how they compare with other countries." },
   { to: "/play", icon: "play", title: "Google Play", text: "Google's game lists in 11 countries, store details, and Android vs iOS." },
   { to: "/market", icon: "market", title: "Market intelligence", text: "Downloads, spending and genre growth as other sources estimate them, plus release news." },

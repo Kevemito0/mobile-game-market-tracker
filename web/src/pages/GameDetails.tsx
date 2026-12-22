@@ -6,6 +6,7 @@ import { RankChart } from "../components/LineChart";
 import { Card, Empty, GameIcon, Help, Load, Move, Note, Page, Section } from "../components/ui";
 import { Mechanics } from "../components/Mechanics";
 import { CrossStore } from "../components/CrossStore";
+import { GameProfile, LocalizedTitles, ReleaseCheck, SimilarGames } from "../components/GameProfile";
 import { displayName, MachineTag } from "../components/GameRow";
 import type { Description, Media } from "../lib/data";
 import { useState } from "react";
@@ -13,6 +14,11 @@ import { useState } from "react";
 const SOURCE_NAMES: Record<string, string> = {
   apple_lookup: "App Store", apple_itunes_rss_legacy: "App Store charts feed", taptap_html: "TapTap website",
   xiaomi_html: "Xiaomi website", "9game_html": "9Game website", google_play_details: "Google Play",
+};
+
+const CANONICAL_BASIS: Record<string, string> = {
+  uk_app_store: "UK App Store listing", google_play_english: "Google Play listing", latin_script_listing: "store listing",
+  china_listing: "China store listing", other_listing: "store listing",
 };
 
 /** Without analytics: show the latest raw snapshot in the same shape. */
@@ -33,9 +39,10 @@ export default function GameDetails() {
   const q = useAsync(async () => {
     const [app, watch, meta] = await Promise.all([api.app(appId), api.watchlist(), api.meta([appId])]);
     if (!app) return null;
-    const [media, description] = await Promise.all([api.media(appId), api.description(appId)]);
+    const [media, description, verification] = await Promise.all([api.media(appId), api.description(appId),
+      api.verification(appId).catch(() => null)]);
     const base = { app, watched: watch.some((w) => w.app_id === appId), icon: meta.get(appId)?.icon ?? null,
-      en: meta.get(appId)?.en ?? null, media, description };
+      en: meta.get(appId)?.en ?? null, media, description, verification };
     if (!analytics) {
       return { ...base, snaps: await api.snapshots(appId), profiles: [] as Profile[], stats: [], history: [], genres: [], ratings: [] };
     }
@@ -81,6 +88,8 @@ export default function GameDetails() {
               <span className="min-w-0">
                 <span className="block">{name}{dn.machine && <MachineTag engine={g.en?.machine_engine} />}</span>
                 {dn.original && <span className="mt-0.5 block text-base font-normal" lang="zh">{dn.original} <span className="text-xs text-muted">· original name{dn.machine ? "; English is a machine translation" : g.en?.official_en_storefront ? `; English from the ${countryName(g.en.official_en_storefront)} App Store` : ""}</span></span>}
+                {g.en?.canonical_basis && g.en.canonical_basis !== "us_app_store" && !dn.original && (
+                  <span className="mt-0.5 block text-xs font-normal text-muted">Name from the {CANONICAL_BASIS[g.en.canonical_basis] ?? "store listing"}{g.en.canonical_country && g.en.canonical_basis !== "google_play_english" ? ` (${countryName(g.en.canonical_country)})` : ""}</span>)}
                 <span className="mt-1 block text-[15px] font-normal text-muted">{developer ?? DASH} · {storeName(store)}{genre?.normalized_genre && <> · {genreName(genre.normalized_genre)}</>}</span>
               </span>
             </span>}>
@@ -92,6 +101,8 @@ export default function GameDetails() {
               {url && <a href={url} target="_blank" rel="noopener noreferrer" className="btn">Open in {storeName(store)} ↗</a>}
             </div>
 
+            <LocalizedTitles appId={appId} shown={name} />
+
             <Gallery media={g.media} name={name} />
 
             <Card>
@@ -101,7 +112,7 @@ export default function GameDetails() {
                   ? <li>📋 Right now it is on <b>{onNow.length} {onNow.length === 1 ? "list" : "lists"}</b>, highest at <b>#{onNow[0].current_rank}</b> ({chartShort(chartById.get(onNow[0].chart_id)!)}).</li>
                   : <li>📋 It is not on any list we track today.</li>)}
                 {best && <li>🏆 Its best position so far is <b>#{best.best_rank}</b> ({chartShort(chartById.get(best.chart_id)!)}, {date(best.best_rank_date)}).</li>}
-                <li>📅 {p?.release_date ? <>Released on <b>{date(p.release_date)}</b>.</> : snap?.release_date ? <>Released on <b>{date(String(snap.release_date))}</b>.</> : "The store does not give a release date."}</li>
+                <li>📅 {g.verification?.store_date ? <>Released on <b>{date(g.verification.store_date)}</b> (store listing).</> : p?.release_date ? <>Released on <b>{date(p.release_date)}</b>.</> : snap?.release_date ? <>Released on <b>{date(String(snap.release_date))}</b>.</> : "The store does not give a release date."}</li>
                 <li>👀 We first saw it on {dateTime(g.app.first_seen_at)}.</li>
               </ul>
             </Card>
@@ -167,6 +178,12 @@ export default function GameDetails() {
             <CrossStore appId={appId} store={store} />
 
             <About d={g.description} store={store} />
+
+            <GameProfile appId={appId} englishText={g.description?.body_en ?? null} englishBasis={g.description?.basis ?? null} />
+
+            <ReleaseCheck v={g.verification} />
+
+            <SimilarGames appId={appId} />
 
             <Mechanics appId={appId} />
 
@@ -236,7 +253,7 @@ function About({ d, store }: { d: Description | null; store: string }) {
         </p>
         {showOriginal && d.body_original && <p lang="zh" className="mt-2 whitespace-pre-line rounded-xl bg-sunken p-3 text-sm">{d.body_original}</p>}
       </Card>
-      <p className="text-xs text-muted">Trailers: {storeName(store)} data we collect has no video links, so none are shown.</p>
+      {store !== "google_play" && <p className="text-xs text-muted">Trailers: {storeName(store)} data we collect has no video links, so none are shown.</p>}
     </Section>
   );
 }

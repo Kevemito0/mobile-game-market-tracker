@@ -151,6 +151,40 @@ function must<T>(res: { data: T | null; error: { message: string } | null }): T 
   return (res.data ?? []) as T;
 }
 
+
+// --- Phase 3B (migration 0011) -------------------------------------------------------
+export interface CatalogGame {
+  app_id: number; store_id: string; store_app_id: string; first_seen_at: string;
+  canonical_name: string | null; en_name: string | null; en_name_basis: string | null; original_is_chinese: boolean | null;
+  normalized_genre: string | null; original_genre: string | null; release_date: string | null; tags: string[] | null;
+  best_rank: number | null; on_chart_now: boolean | null; has_description: boolean; icon: string | null;
+  play_twin: number | null; ios_twin: number | null;
+}
+export interface CalendarRow {
+  kind: "store_listing" | "external_report" | "pre_registration"; app_id: number | null; store_id: string | null;
+  title: string; calendar_date: string | null; date_basis: string | null; status: string; normalized_genre: string | null;
+  first_observed: string | null; release_id: number | null; region: string | null; best_rank: number | null;
+}
+export interface Verification {
+  app_id: number; store_id: string; store_date: string; other_store_date: string | null; other_store: string | null;
+  first_in_new_list: string | null; external_dates: string[] | null; external_bases: string[] | null;
+  first_observed: string; verification: string;
+}
+export interface GenreReleaseStat {
+  genre: string; store_id: string; released_30d: number; released_prev_30d: number; released_90d: number;
+  charted_90d: number; median_best_rank_90d: number | null; scheduled: number;
+}
+export interface Subgenre { normalized_genre: string; tag: string; source: string; games: number }
+export interface Similar { app_id: number; shared_tags: string[]; shared_count: number; score: number; same_genre: boolean }
+export interface LoopTemplate { tag_key: string; label: string; steps: string[]; note: string | null }
+export interface AppTag { tag: string; tag_key: string; source: string }
+export interface AnyDescription { lang: string; body: string; country: string | null; source_id: string }
+export interface MatchSuggestion {
+  suggestion_id: number; kind: "metric" | "release"; target_name: string; app_id: number; method: string;
+  evidence: { store_title?: string; developers?: string | null; publisher?: string | null };
+  store_id: string; store_app_id: string; figures: number;
+}
+
 export const api = {
   async isAuthorized(): Promise<boolean> {
     const r = await db().rpc("is_dashboard_user");
@@ -325,9 +359,13 @@ export const api = {
   /** Apps whose English or original name contains `q` (English and Chinese search). */
   async searchNames(q: string): Promise<number[]> {
     const pat = `%${q.replace(/[%_,()]/g, " ").trim()}%`;
-    const r = await db().from("app_names_en").select("app_id").or(`en_name.ilike.${pat},original_name.ilike.${pat}`).limit(80);
+    const [r, l] = await Promise.all([
+      db().from("app_names_en").select("app_id").or(`en_name.ilike.${pat},original_name.ilike.${pat}`).limit(80),
+      db().from("app_localized_names").select("app_id").ilike("name", pat).limit(80)]);
     if (missing(r.error)) return [];
-    return (must(r) as { app_id: number }[]).map((x) => x.app_id);
+    const ids = (must(r) as { app_id: number }[]).map((x) => x.app_id);
+    if (!missing(l.error)) ids.push(...(must(l) as { app_id: number }[]).map((x) => x.app_id));
+    return [...new Set(ids)];
   },
   async releases(): Promise<Release[]> {
     const r = await db().from("game_releases_full").select("*").order("calendar_date", { ascending: false, nullsFirst: false }).limit(500);
@@ -448,5 +486,103 @@ export const api = {
   },
   async deleteMechanic(id: number): Promise<boolean> {
     return must(await db().rpc("delete_game_mechanic", { p_mechanic_id: id }));
+  },
+  // --- Phase 3B (migration 0011) ---------------------------------------------------
+  /** Every game we track, one row each; read in pages (the API returns at most 1000 rows at a time). */
+  async catalog(): Promise<CatalogGame[] | null> {
+    const out: CatalogGame[] = [];
+    for (let from = 0; from < 20000; from += 1000) {
+      const r = await db().from("game_catalog").select("*").order("app_id").range(from, from + 999);
+      if (missing(r.error)) return null;
+      const rows = must(r) as CatalogGame[];
+      out.push(...rows);
+      if (rows.length < 1000) break;
+    }
+    return out;
+  },
+  async catalogFor(appIds: number[]): Promise<CatalogGame[]> {
+    if (!appIds.length) return [];
+    const r = await db().from("game_catalog").select("*").in("app_id", appIds.slice(0, 200));
+    if (missing(r.error)) return [];
+    return must(r);
+  },
+  async calendar(from: string, to: string): Promise<CalendarRow[] | null> {
+    const out: CalendarRow[] = [];
+    for (let i = 0; i < 10000; i += 1000) {
+      const r = await db().from("release_calendar").select("*").gte("calendar_date", from).lte("calendar_date", to)
+        .order("calendar_date", { ascending: false }).order("title").range(i, i + 999);
+      if (missing(r.error)) return null;
+      const rows = must(r) as CalendarRow[];
+      out.push(...rows);
+      if (rows.length < 1000) break;
+    }
+    return out;
+  },
+  /** Releases without a date: announced games and Google Play pre-registrations. */
+  async undated(): Promise<CalendarRow[]> {
+    const r = await db().from("release_calendar").select("*").is("calendar_date", null).limit(300);
+    if (missing(r.error)) return [];
+    return must(r);
+  },
+  async verification(appId: number): Promise<Verification | null> {
+    const r = await db().from("release_verification").select("*").eq("app_id", appId).maybeSingle();
+    if (missing(r.error)) return null;
+    if (r.error) throw new Error(r.error.message);
+    return r.data as Verification | null;
+  },
+  async genreReleaseStats(): Promise<GenreReleaseStat[] | null> {
+    const r = await db().from("genre_release_stats").select("*");
+    if (missing(r.error)) return null;
+    return must(r);
+  },
+  async subgenres(genre?: string): Promise<Subgenre[]> {
+    let q = db().from("genre_subgenres").select("*").order("games", { ascending: false }).limit(1000);
+    if (genre) q = q.eq("normalized_genre", genre);
+    const r = await q;
+    if (missing(r.error)) return [];
+    return must(r);
+  },
+  async similar(appId: number, limit = 12): Promise<Similar[]> {
+    const r = await db().rpc("similar_games", { payload: { app_id: appId, limit } });
+    if (missing(r.error)) return [];
+    return must(r);
+  },
+  async loopTemplates(): Promise<LoopTemplate[]> {
+    const r = await db().from("loop_templates").select("*");
+    if (missing(r.error)) return [];
+    return must(r);
+  },
+  async tags(appIds: number[]): Promise<AppTag[]> {
+    if (!appIds.length) return [];
+    const r = await db().from("app_tags").select("tag, tag_key, source").in("app_id", appIds);
+    if (missing(r.error)) return [];
+    return must(r);
+  },
+  async localizedNames(appId: number): Promise<{ country: string; name: string; store_id: string }[]> {
+    const r = await db().from("app_localized_names").select("country, name, store_id").eq("app_id", appId);
+    if (missing(r.error)) return [];
+    return must(r);
+  },
+  async descriptionAny(appId: number): Promise<AnyDescription | null> {
+    const r = await db().from("app_description_any").select("lang, body, country, source_id").eq("app_id", appId).maybeSingle();
+    if (missing(r.error)) return null;
+    if (r.error) throw new Error(r.error.message);
+    return r.data as AnyDescription | null;
+  },
+  async descriptionCoverage(): Promise<{ store_id: string; apps: number; english: number; any_language: number }[]> {
+    const r = await db().from("description_coverage").select("*");
+    if (missing(r.error)) return [];
+    return must(r);
+  },
+  async matchSuggestions(): Promise<MatchSuggestion[]> {
+    const r = await db().from("external_match_open").select("*").order("target_name").limit(500);
+    if (missing(r.error)) return [];
+    return must(r);
+  },
+  async decideMatch(suggestion_id: number, decision: "confirm" | "reject"): Promise<{ linked: number }> {
+    return must(await db().rpc("decide_external_match", { payload: { suggestion_id, decision } }));
+  },
+  async refreshMatches(): Promise<{ new_suggestions: number }> {
+    return must(await db().rpc("refresh_external_matches_now", { payload: {} }));
   },
 };

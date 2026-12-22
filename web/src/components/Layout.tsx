@@ -17,6 +17,10 @@ const ICONS: Record<string, string> = {
   market: "M3 3v18h18M7 15l3-4 3 2 5-7",
   turkiye: "M12 21a9 9 0 100-18 9 9 0 000 18zM14.5 9.5a3.5 3.5 0 100 5M16 12l3-1-1.9 2.4V11.6L19 13z",
   play: "M6 3.5v17l14-8.5z",
+  newgames: "M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6",
+  calendar: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",
+  games: "M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-4.3-4.3",
+  genres: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
 };
 
 const NAV = [
@@ -25,6 +29,10 @@ const NAV = [
   { to: "/trends", key: "trends", label: "Trends" },
   { to: "/explorer", key: "explorer", label: "Countries" },
   { to: "/watchlist", key: "watchlist", label: "Watchlist" },
+  { to: "/new", key: "newgames", label: "New games" },
+  { to: "/calendar", key: "calendar", label: "Release calendar" },
+  { to: "/games", key: "games", label: "Game explorer" },
+  { to: "/genres", key: "genres", label: "Genres" },
   { to: "/turkiye", key: "turkiye", label: "Türkiye" },
   { to: "/play", key: "play", label: "Google Play" },
   { to: "/market", key: "market", label: "Market intelligence" },
