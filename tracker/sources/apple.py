@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from ..http import BudgetExceeded, FetchError, HttpClient
-from ..models import AppInfo, ChartDef, ChartResult, Entry, SourceOutput, now_utc, parse_iso_date, text_lang
+from ..models import AppInfo, ChartDef, ChartResult, Entry, SourceOutput, now_utc, parse_iso_date, text_lang, description_lang
 
 STORE = "apple_app_store"
 GAMES_GENRE_ID = "6014"
@@ -85,6 +85,12 @@ def parse_assets(data: dict, country: str, collected_at) -> list[dict]:
         want = DESCRIPTION_STOREFRONTS.get(country)
         if want and r.get("description") and text_lang(r["description"]) == want:
             texts.append({"field": "description", "lang": want, "body": r["description"][:4000]})
+        elif r.get("description"):
+            # other storefronts: kept with the language it is in (or 'und'); the database stores it
+            # only when the game has no description at all (migration 0011)
+            lang = description_lang(r["description"])
+            if lang:
+                texts.append({"field": "description", "lang": lang, "body": r["description"][:4000]})
         if media or texts:
             out.append({"store_id": STORE, "store_app_id": str(r["trackId"]), "country": country,
                         "source_id": "apple_lookup", "collected_at": collected_at.isoformat(),
@@ -122,9 +128,15 @@ def parse_lookup(data: dict, country: str, collected_at) -> list[AppInfo]:
 HOST = "itunes.apple.com"   # capped at 49 requests per run: config.HOST_REQUEST_LIMITS (D1)
 
 
-def collect(http: HttpClient, charts: list[ChartDef], fresh=None) -> SourceOutput:
+DESCRIPTION_REQUESTS = 5     # Lookup calls per run kept for games without any description (of the D1 cap)
+
+
+def collect(http: HttpClient, charts: list[ChartDef], fresh=None, store=None,
+            description_requests: int = DESCRIPTION_REQUESTS) -> SourceOutput:
     """``fresh(country, ids) -> set`` names ids looked up recently in that storefront (metadata
-    cache): they are skipped so the request cap covers more apps over consecutive days."""
+    cache): they are skipped so the request cap covers more apps over consecutive days.
+    ``store`` (optional) gives the description queue: games seen in our charts with no description
+    yet, looked up in the US storefront first, then where they chart (migration 0011)."""
     out = SourceOutput()
     results, apps = out.results, out.apps
     ids_by_country: dict[str, list[str]] = {}
@@ -143,6 +155,9 @@ def collect(http: HttpClient, charts: list[ChartDef], fresh=None) -> SourceOutpu
             res.status, res.error = "failed", str(e)
             res.http_status = getattr(e, "status", None)
         results.append(res)
+    done: set[tuple[str, str]] = set()
+    if store is not None and description_requests > 0 and hasattr(store, "apple_description_queue"):
+        done = _description_pass(http, store, out, description_requests)
     # Lookup enrichment: ratings, rating counts, genres for apps seen today, within the
     # per-run cap of decision D1. The HTTP client enforces the cap on every request,
     # retries included; apps past it keep their feed data only.
@@ -158,6 +173,7 @@ def collect(http: HttpClient, charts: list[ChartDef], fresh=None) -> SourceOutpu
             ids = [x for x in ids if x not in recent]
             if skipped:
                 out.notes.append(f"apple lookup {country}: {skipped} apps looked up recently, skipped (cache)")
+        ids = [x for x in ids if (country, x) not in done]
         for i in range(0, len(ids), LOOKUP_BATCH):
             if http.remaining(HOST) <= 0:
                 out.notes.append(f"apple lookup {country}: {len(ids) - i} apps not enriched (D1 request cap)")
@@ -176,3 +192,44 @@ def collect(http: HttpClient, charts: list[ChartDef], fresh=None) -> SourceOutpu
                 out.notes.append(f"apple lookup {country} stopped at id {i}: {e}")
                 break
     return out
+
+
+def _description_pass(http: HttpClient, store, out: SourceOutput, max_requests: int) -> set[tuple[str, str]]:
+    """Look up games that have no store description yet, 100 per request, at most `max_requests`
+    requests. Each attempt is recorded so a game missing from a storefront is retried weekly, not daily."""
+    try:
+        queue = store.apple_description_queue(max_requests * LOOKUP_BATCH)
+    except Exception as e:      # optional: without the queue the normal lookups still run
+        out.notes.append(f"apple description queue unavailable: {e}"[:200])
+        return set()
+    done: set[tuple[str, str]] = set()
+    by_country: dict[str, list[str]] = {}
+    for q in queue:
+        by_country.setdefault(q["country"], []).append(str(q["store_app_id"]))
+    used = found = 0
+    for country, ids in by_country.items():
+        for i in range(0, len(ids), LOOKUP_BATCH):
+            if used >= max_requests or http.remaining(HOST) <= 0:
+                out.notes.append(f"apple descriptions: request share used, {len(queue)} queued")
+                return done
+            batch = ids[i:i + LOOKUP_BATCH]
+            try:
+                used += 1
+                r = http.get(LOOKUP_URL, params={"id": ",".join(batch), "country": country, "entity": "software"})
+                data, t = r.json(), now_utc()
+            except BudgetExceeded:
+                return done
+            except (FetchError, ValueError) as e:
+                out.notes.append(f"apple descriptions {country}: {e}"[:200])
+                return done
+            done.update((country, x) for x in batch)
+            out.apps.extend(parse_lookup(data, country, t))
+            assets = parse_assets(data, country, t)
+            found += sum(1 for a in assets if a["texts"])
+            out.assets.extend(assets)
+            try:
+                store.record_description_attempts(country, batch)
+            except Exception as e:
+                out.notes.append(f"apple description attempts not recorded: {e}"[:200])
+    out.notes.append(f"apple descriptions: {used} requests, {found} descriptions found")
+    return done

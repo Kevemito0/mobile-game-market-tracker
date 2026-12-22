@@ -59,7 +59,9 @@ export interface AppMeta {
 }
 export interface EnName { app_id: number; original_name: string; original_is_chinese: boolean; en_name: string | null;
   en_name_basis: "original" | "official_store_listing" | "machine" | "manual" | "none"; machine_engine: string | null;
-  official_en_storefront: string | null }
+  official_en_storefront: string | null;
+  /** 0011: one stable name per game and what it is based on */
+  canonical_name?: string | null; canonical_basis?: string | null; canonical_country?: string | null }
 export interface Media { kind: string; url: string; position: number; source_id: string; country: string | null; last_seen_at: string }
 export interface Description { body_en: string | null; basis: string | null; machine_engine: string | null;
   body_original: string | null; original_source: string | null; machine_truncated: boolean | null }

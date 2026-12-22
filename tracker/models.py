@@ -128,3 +128,23 @@ def text_lang(text: str | None) -> str | None:
         accented = sum(1 for c in letters if ord(c) > 0x7f)
         return None if len(letters) >= 200 and accented / len(letters) >= 0.01 else "en"
     return None
+
+
+_HANGUL = re.compile(r"[\uac00-\ud7af]")
+_KANA = re.compile(r"[\u3040-\u30ff]")
+
+
+def description_lang(text: str | None) -> str | None:
+    """Language tag for a store description: 'en' / 'zh' as text_lang, 'ko' / 'ja' from their own
+    scripts, 'und' (not identified) for anything else. Never guessed from the storefront."""
+    if not text or not text.strip():
+        return None
+    lang = text_lang(text)
+    if lang:
+        return lang
+    letters = [c for c in text if c.isalpha()]
+    if letters and sum(1 for c in letters if _HANGUL.match(c)) / len(letters) >= 0.3:
+        return "ko"
+    if letters and sum(1 for c in letters if _KANA.match(c) or _CJK.match(c)) / len(letters) >= 0.3 and _KANA.search(text):
+        return "ja"
+    return "und"

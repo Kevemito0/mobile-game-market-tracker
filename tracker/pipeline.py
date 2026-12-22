@@ -21,7 +21,7 @@ log = logging.getLogger("tracker")
 # source group name -> (source_id of its charts, collect(http, charts, settings))
 SOURCES = {
     "apple": ("apple_itunes_rss_legacy",
-              lambda http, charts, s, st: apple.collect(http, charts, getattr(st, "fresh_lookups", None))),
+              lambda http, charts, s, st: apple.collect(http, charts, getattr(st, "fresh_lookups", None), st)),
     "taptap": ("taptap_html", lambda http, charts, s, st: taptap.collect(http, charts, s.taptap_max_details)),
     "xiaomi": ("xiaomi_html", lambda http, charts, s, st: xiaomi.collect(http, charts)),
     "9game": ("9game_html", lambda http, charts, s, st: ninegame.collect(http, charts)),

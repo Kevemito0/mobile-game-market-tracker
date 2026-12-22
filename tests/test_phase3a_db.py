@@ -176,9 +176,10 @@ def test_official_english_name_wins_over_machine_translation(db, pg_rpc):
     store.rpc("store_translations", {"engine": "test-engine", "rows": [
         {"src_text": "白银之城", "tgt_text": "City of Silver"}, {"src_text": "二次元", "tgt_text": ""}]})
     names = {r[0]: r[1:] for r in db.execute(
-        "select original_name, en_name, en_name_basis, machine_engine from app_names_en").fetchall()}
-    assert names["白银之城"] == ("City of Silver", "machine", "test-engine")
-    assert names["王者荣耀"][:2] == ("Honor of Kings", "official_store_listing")
+        "select a.store_app_id, en_name, en_name_basis, machine_engine from app_names_en join apps a using (app_id)").fetchall()}
+    assert names["77"] == ("City of Silver", "machine", "test-engine")
+    # 0011: a game with a US listing is named by it (canonical name), never by a machine translation
+    assert names["9"][:2] == ("Honor of Kings", "original")
     assert "白银之城" not in {q["text"] for q in store.rpc("translation_queue", {"limit": 50})}
     assert "二次元" in {q["text"] for q in store.rpc("translation_queue", {"limit": 50})}   # empty output not cached
 

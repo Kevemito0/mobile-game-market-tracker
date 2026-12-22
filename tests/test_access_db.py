@@ -20,7 +20,9 @@ DASHBOARD_FUNCTIONS = {"is_dashboard_user", "dashboard_status", "analytics_cfg",
                        # 0008: each checks can_import_external(); has_cjk is a pure helper
                        "import_external_dataset", "link_external_game", "has_cjk", "is_chinese",
                        # 0010: checks can_import_external itself
-                       "set_cross_store_link"}
+                       "set_cross_store_link",
+                       # 0011
+                       "decide_external_match", "refresh_external_matches_now", "similar_games", "name_script_rank"}
 
 
 @contextmanager

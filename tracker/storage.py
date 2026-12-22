@@ -103,6 +103,13 @@ class RpcStore:
         """Apple ids looked up in this storefront within `hours` (metadata cache, migration 0008)."""
         return set(self.rpc("apple_lookups_fresh", {"country": country, "ids": ids, "hours": hours}) or [])
 
+    def apple_description_queue(self, limit: int) -> list[dict]:
+        """App Store games with no description yet (migration 0011), best-charting first."""
+        return self.rpc("apple_description_queue", {"limit": limit}) or []
+
+    def record_description_attempts(self, country: str, ids: list[str]) -> None:
+        self.rpc("record_description_attempts", {"store_id": "apple_app_store", "country": country, "ids": ids})
+
     def save_featured(self, run_id: int, pages: list[dict]) -> dict:
         """Google Play editorial collections (migration 0010)."""
         totals = {"collections": 0, "entries": 0}

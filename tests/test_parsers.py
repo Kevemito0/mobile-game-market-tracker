@@ -209,12 +209,13 @@ def test_apple_assets_from_lookup(fixture_text):
     assert a["texts"] == [{"field": "description", "lang": "en", "body": us[0]["description"]}]
     zh = apple.parse_assets({"results": cn}, "cn", now_utc())[0]
     assert zh["texts"][0]["lang"] == "zh" and zh["store_app_id"] == "989673964"
-    # other storefronts: media only, no description (not needed, not stored)
+    # other storefronts: the text is kept with the language it is written in (the database keeps a
+    # non-English one only when the game has no description at all)
     de = apple.parse_assets({"results": us}, "de", now_utc())[0]
-    assert de["texts"] == [] and de["media"]
+    assert [t["lang"] for t in de["texts"]] == ["en"] and de["media"]
     # the Chinese description of a cn listing is never filed as English, and vice versa
-    assert apple.parse_assets({"results": cn}, "us", now_utc())[0]["texts"] == []
-    assert apple.parse_assets({"results": us}, "cn", now_utc())[0]["texts"] == []
+    assert [t["lang"] for t in apple.parse_assets({"results": cn}, "us", now_utc())[0]["texts"]] == ["zh"]
+    assert [t["lang"] for t in apple.parse_assets({"results": us}, "cn", now_utc())[0]["texts"]] == ["en"]
 
 
 def test_text_lang_is_not_guessed():

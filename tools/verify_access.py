@@ -27,14 +27,21 @@ RELATIONS = ["stores", "sources", "charts", "collection_runs", "chart_snapshots"
              "label_translations", "game_releases_full",
              # 0010: Google Play
              "featured_pages", "featured_collections", "featured_entries", "store_probes", "cross_store_links",
-             "featured_latest", "play_latest", "cross_store_games", "ios_chart_play_coverage"]
+             "featured_latest", "play_latest", "cross_store_games", "ios_chart_play_coverage",
+             # 0011: Phase 3B
+             "app_localized_names", "app_description_any", "description_coverage", "description_attempts",
+             "app_genre_main", "app_tags", "genre_subgenres", "loop_templates", "app_store_release",
+             "release_calendar", "release_verification", "genre_release_stats", "external_match_suggestions",
+             "external_match_open", "game_catalog"]
 FUNCTIONS = ["start_collection_run", "finish_collection_run", "ingest_chart_snapshot", "ingest_app_snapshots",
              "storage_report", "refresh_analytics", "dashboard_status", "is_dashboard_user",
              "can_import_external", "import_external_report", "delete_external_report", "record_game_mechanic",
              "delete_game_mechanic", "opportunity_genre_inputs",
              "ingest_app_assets", "apple_lookups_fresh", "translation_queue", "store_translations",
              "import_external_dataset", "link_external_game",
-             "ingest_featured", "store_play_probes", "play_probe_queue", "play_details_due", "set_cross_store_link"]
+             "ingest_featured", "store_play_probes", "play_probe_queue", "play_details_due", "set_cross_store_link",
+             "apple_description_queue", "record_description_attempts", "refresh_external_matches",
+             "decide_external_match", "refresh_external_matches_now", "similar_games"]
 # real argument names, so a refused call is refused for permission, not for a wrong signature
 BODIES = {"dashboard_status": {}, "is_dashboard_user": {}, "can_import_external": {}, "opportunity_genre_inputs": {},
           "delete_external_report": {"p_report_id": 0}, "delete_game_mechanic": {"p_mechanic_id": 0}}

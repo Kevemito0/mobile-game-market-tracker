@@ -3,12 +3,17 @@ import { Link } from "react-router-dom";
 import type { AppMeta, EnName } from "../lib/data";
 import { GameIcon } from "./ui";
 
-/** English display name for a Chinese original: official store listing first, else a machine translation. */
-export function displayName(name: string, en?: EnName | null): { main: string; original: string | null; machine: boolean } {
+/** One stable name per game (migration 0011: US listing, then UK, Google Play, another Latin-script
+ *  listing, then the China listing). A Chinese canonical name is shown in English (official listing,
+ *  else a labelled machine translation) with the Chinese original under it. `local` is the title this
+ *  list or storefront uses, when it differs from the canonical name. */
+export function displayName(name: string, en?: EnName | null): { main: string; original: string | null; machine: boolean; local: string | null } {
+  const canonical = en?.canonical_name ?? en?.original_name ?? name;
+  const local = name && name !== canonical ? name : null;
   if (en && en.original_is_chinese && en.en_name && en.en_name_basis !== "original" && en.en_name_basis !== "none") {
-    return { main: en.en_name, original: name, machine: en.en_name_basis === "machine" };
+    return { main: en.en_name, original: canonical, machine: en.en_name_basis === "machine", local: local && local !== en.en_name ? local : null };
   }
-  return { main: name, original: null, machine: false };
+  return { main: canonical, original: null, machine: false, local };
 }
 
 export function MachineTag({ engine }: { engine?: string | null }) {
@@ -33,6 +38,7 @@ export function GameRow({ appId, rank, name, meta, sub, right }: {
         <span className="min-w-0 flex-1">
           <span className="block truncate font-semibold">{dn.main}{dn.machine && <MachineTag engine={meta?.en?.machine_engine} />}</span>
           {dn.original && <span className="block truncate text-xs text-muted" lang="zh">{dn.original}</span>}
+          {dn.local && !dn.original && <span className="block truncate text-xs text-muted" title="Title in this store">{dn.local}</span>}
           {(sub || meta?.developer) && <span className="block truncate text-xs text-muted">{sub ?? meta?.developer}</span>}
         </span>
         {right && <span className="shrink-0">{right}</span>}
