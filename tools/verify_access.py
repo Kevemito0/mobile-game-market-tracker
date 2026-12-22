@@ -22,6 +22,13 @@ FUNCTIONS = ["start_collection_run", "finish_collection_run", "ingest_chart_snap
              "storage_report", "refresh_analytics", "dashboard_status", "is_dashboard_user"]
 
 
+def _msg(r) -> str:
+    try:
+        return str(r.json().get("message", ""))[:80]
+    except Exception:
+        return r.text[:80]
+
+
 def main() -> int:
     url = os.environ["SUPABASE_URL"].rstrip("/")
     key = os.environ["SUPABASE_PUBLISHABLE_KEY"]
@@ -29,22 +36,28 @@ def main() -> int:
         print("refusing: this check must run with the publishable key only")
         return 2
     h = {"apikey": key}
+    # The key itself must work, or every refusal below would prove nothing.
+    probe = requests.get(f"{url}/auth/v1/settings", headers=h, timeout=20)
+    if not probe.ok:
+        print(f"INCONCLUSIVE: the publishable key was rejected ({probe.status_code} {_msg(probe)})")
+        return 1
     bad = []
     for rel in RELATIONS:
         r = requests.get(f"{url}/rest/v1/{rel}", params={"select": "*", "limit": "1"}, headers=h, timeout=20)
-        ok = r.status_code in (401, 403, 404) or (r.status_code == 200 and r.json() == [])
-        print(f"GET  {rel:<32} {r.status_code} {'ok' if ok else 'EXPOSED'}")
+        denied = r.status_code in (401, 403) and "Invalid API key" not in r.text
+        ok = denied or r.status_code == 404 or (r.status_code == 200 and r.json() == [])
+        print(f"GET  {rel:<32} {r.status_code} {'ok' if ok else 'EXPOSED'}  {_msg(r)}")
         if not ok:
             bad.append(rel)
     for fn in FUNCTIONS:
-        # an empty payload: refused calls never run; a function that did run would fail validation
-        r = requests.post(f"{url}/rest/v1/rpc/{fn}", json={}, headers=h, timeout=20)
-        ok = r.status_code in (401, 403, 404)
-        print(f"RPC  {fn:<32} {r.status_code} {'ok' if ok else 'CALLABLE'}")
+        # the real signature: refused calls never run (a call that ran would fail on the empty payload)
+        body = {} if fn in ("dashboard_status", "is_dashboard_user") else {"payload": {}}
+        r = requests.post(f"{url}/rest/v1/rpc/{fn}", json=body, headers=h, timeout=20)
+        ok = r.status_code in (401, 403) and "Invalid API key" not in r.text
+        print(f"RPC  {fn:<32} {r.status_code} {'ok' if ok else 'CALLABLE'}  {_msg(r)}")
         if not ok:
             bad.append(fn)
-    s = requests.get(f"{url}/auth/v1/settings", headers=h, timeout=20)
-    signup_off = s.ok and s.json().get("disable_signup") is True
+    signup_off = probe.json().get("disable_signup") is True
     print(f"AUTH sign-up disabled: {signup_off}")
     if not signup_off:
         bad.append("open sign-up")
