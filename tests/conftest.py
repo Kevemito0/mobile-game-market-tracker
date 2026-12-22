@@ -70,13 +70,17 @@ def db(scratch_db_url):
             c.execute("truncate external_reports, game_mechanics restart identity cascade")
         if c.execute("select to_regclass('public.text_translations')").fetchone()[0]:
             c.execute("truncate text_translations, game_releases restart identity cascade")
+        if c.execute("select to_regclass('public.featured_pages')").fetchone()[0]:
+            c.execute("truncate featured_pages, store_probes, cross_store_links restart identity cascade")
         yield c
 
 
 RPC_FUNCTIONS = {"start_collection_run", "finish_collection_run", "ingest_chart_snapshot", "ingest_app_snapshots", "storage_report",
                  "refresh_analytics",
                  # 0008: collector-only (service role)
-                 "ingest_app_assets", "apple_lookups_fresh", "translation_queue", "store_translations"}
+                 "ingest_app_assets", "apple_lookups_fresh", "translation_queue", "store_translations",
+                 # 0010: Google Play (service role)
+                 "ingest_featured", "store_play_probes", "play_probe_queue", "play_details_due"}
 
 
 @pytest.fixture

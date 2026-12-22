@@ -43,6 +43,14 @@ class JsonStore:
         self.data.setdefault("assets", []).extend(rows)
         return {"rows": len(rows)}
 
+    def save_featured(self, run_id: int, pages: list[dict]) -> dict:
+        self.data.setdefault("featured", []).extend(pages)
+        return {"pages": len(pages)}
+
+    def save_links(self, rows: list[dict]) -> dict:
+        self.data.setdefault("links", []).extend(rows)
+        return {"probes": len(rows)}
+
     def finish_run(self, run_id: int, status: str, stats: dict) -> str:
         self.data.update(finished_at=now_utc().isoformat(), status=status, stats=stats)
         os.makedirs(self.out_dir, exist_ok=True)
@@ -94,6 +102,32 @@ class RpcStore:
     def fresh_lookups(self, country: str, ids: list[str], hours: int = 60) -> set[str]:
         """Apple ids looked up in this storefront within `hours` (metadata cache, migration 0008)."""
         return set(self.rpc("apple_lookups_fresh", {"country": country, "ids": ids, "hours": hours}) or [])
+
+    def save_featured(self, run_id: int, pages: list[dict]) -> dict:
+        """Google Play editorial collections (migration 0010)."""
+        totals = {"collections": 0, "entries": 0}
+        for page in pages:
+            got = self.rpc("ingest_featured", {"run_id": run_id, **page}) or {}
+            for k in totals:
+                totals[k] += int(got.get(k, 0))
+        return totals
+
+    def save_links(self, rows: list[dict]) -> dict:
+        """iOS bundle id -> Play package probe results and verified links (migration 0010)."""
+        totals = {"probes": 0, "verified": 0, "candidates": 0}
+        for i in range(0, len(rows), 200):
+            got = self.rpc("store_play_probes", {"rows": rows[i:i + 200]}) or {}
+            for k in totals:
+                totals[k] += int(got.get(k, 0))
+        return totals
+
+    def play_details_due(self, featured: list[str], limit: int, days: int) -> list[dict]:
+        """Play apps whose detail page is missing or older than `days`; featured ones first."""
+        return self.rpc("play_details_due", {"featured": featured, "limit": limit, "days": days}) or []
+
+    def play_probe_queue(self, limit: int) -> list[dict]:
+        """iOS games to look up on Google Play by bundle id, best-charting first."""
+        return self.rpc("play_probe_queue", {"limit": limit}) or []
 
     def refresh_analytics(self) -> dict:
         """Recompute trend results (migration 0004) from the data stored so far."""

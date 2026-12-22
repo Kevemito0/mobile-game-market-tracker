@@ -76,6 +76,9 @@ class Settings:
     supabase_key: str | None = field(default_factory=lambda: os.environ.get("SUPABASE_SERVICE_ROLE_KEY") or None)
     # AppBrain stays off until its terms of use are confirmed (DECISIONS.md D3).
     enable_appbrain: bool = field(default_factory=lambda: os.environ.get("ENABLE_APPBRAIN", "").lower() in ("1", "true", "yes"))
+    # Google Play (detail pages + editorial lists; charts are not collectable, see google_play.py)
+    play_max_details: int = field(default_factory=lambda: int(os.environ.get("PLAY_MAX_DETAILS", "120")))
+    play_max_probes: int = field(default_factory=lambda: int(os.environ.get("PLAY_MAX_PROBES", "130")))
     timeout_s: int = 30
     max_retries: int = 2
     taptap_max_details: int = 80

@@ -10,7 +10,7 @@ See **[DATA_SOURCE_REPORT.md](DATA_SOURCE_REPORT.md)** for the Phase 1 findings,
 | Path | What |
 |---|---|
 | `tracker/` | Production collector package (`python -m tracker collect`) |
-| `tracker/sources/` | One module per source: `apple`, `taptap`, `xiaomi`, `ninegame`, `appbrain` (disabled, D3), `google_play` (detail pages only) |
+| `tracker/sources/` | One module per source: `apple`, `taptap`, `xiaomi`, `ninegame`, `appbrain` (disabled, D3), `google_play` (detail pages, editorial lists, iOS links; no charts, see docs/GOOGLE_PLAY.md) |
 | `supabase/migrations/` | `0001_init.sql` (tables, RLS), `0002_seed_reference.sql` (stores, sources, 70 chart definitions), `0003_hardening.sql` (atomic write functions, completeness thresholds, views, change-only app metadata). Apply in order. |
 | `.github/workflows/` | `collect.yml` (daily 03:17 UTC + manual), `tests.yml` |
 | `tests/` | pytest suite with saved real pages in `tests/fixtures/` |

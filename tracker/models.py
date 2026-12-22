@@ -88,6 +88,12 @@ class SourceOutput:
     # official store media and texts: [{store_id, store_app_id, country, source_id, collected_at,
     #                                    media: [{kind, url, position}], texts: [{field, lang, body}]}]
     assets: list[dict] = field(default_factory=list)
+    # Google Play editorial collections per country: [{store_id, country, collected_at, status, error,
+    #   collections: [{key, kind, title, subtitle, items: [{store_app_id, name, genre, developer, icon}]}]}]
+    featured: list[dict] = field(default_factory=list)
+    # iOS bundle id -> Play package probe results: [{apple_app_id, bundle_id, outcome, play_app_id?,
+    #   status?, evidence?}]
+    links: list[dict] = field(default_factory=list)
 
 
 def parse_iso_date(value: str | None) -> date | None:
@@ -115,5 +121,10 @@ def text_lang(text: str | None) -> str | None:
     if cjk / len(letters) >= 0.3:
         return "zh"
     if cjk == 0 and all(ord(c) < 0x250 for c in letters):
-        return "en"
+        # Turkish letters, or many accented letters in a long text, mean another language: not guessed.
+        # (A name such as 'Pokémon GO' stays English.)
+        if any(c in "ğĞşŞıİ" for c in letters):
+            return None
+        accented = sum(1 for c in letters if ord(c) > 0x7f)
+        return None if len(letters) >= 200 and accented / len(letters) >= 0.01 else "en"
     return None

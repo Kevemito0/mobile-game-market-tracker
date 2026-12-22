@@ -13,7 +13,7 @@ from .catalog import build_catalog
 from .config import STORAGE_WARN_BYTES, Settings
 from .http import HttpClient
 from .models import ChartResult, SourceOutput, now_utc
-from .sources import apple, appbrain, ninegame, taptap, xiaomi
+from .sources import apple, appbrain, google_play, ninegame, taptap, xiaomi
 from .validate import merge_app_infos, validate_app, validate_chart
 
 log = logging.getLogger("tracker")
@@ -26,6 +26,9 @@ SOURCES = {
     "xiaomi": ("xiaomi_html", lambda http, charts, s, st: xiaomi.collect(http, charts)),
     "9game": ("9game_html", lambda http, charts, s, st: ninegame.collect(http, charts)),
     "appbrain": ("appbrain_web", lambda http, charts, s, st: appbrain.collect(http, charts)),
+    # no charts: detail pages, editorial lists and iOS links (google_play.py explains why)
+    "google_play": (None, lambda http, charts, s, st: google_play.collect(
+        http, st, max_details=s.play_max_details, max_probes=s.play_max_probes)),
 }
 
 
@@ -46,7 +49,7 @@ def run(store, settings: Settings | None = None, only: list[str] | None = None, 
         if only and group not in only:
             continue
         charts = [c for c in catalog if c.source_id == source_id]
-        if not charts:
+        if not charts and source_id is not None:
             continue
         log.info("collecting %s (%d charts)", group, len(charts))
         try:
@@ -85,6 +88,16 @@ def run(store, settings: Settings | None = None, only: list[str] | None = None, 
             storage_errors += 1
             notes.append(f"storage error app snapshots ({group}): {e}"[:500])
             log.error("storage error app snapshots (%s): %s", group, e)
+        for what, rows, method in (("featured lists", out.featured, "save_featured"),
+                                   ("store links", out.links, "save_links")):
+            if rows and hasattr(store, method):
+                try:
+                    res = getattr(store, method)(run_id, rows) if method == "save_featured" else store.save_links(rows)
+                    app_totals.update({f"{method[5:]}_{k}": v for k, v in (res or {}).items()})
+                except Exception as e:
+                    storage_errors += 1
+                    notes.append(f"storage error {what} ({group}): {e}"[:500])
+                    log.error(notes[-1])
         if out.assets and hasattr(store, "save_assets"):
             try:
                 app_totals.update({f"assets_{k}": v for k, v in (store.save_assets(out.assets) or {}).items()})
