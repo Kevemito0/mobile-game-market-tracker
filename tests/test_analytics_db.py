@@ -291,3 +291,13 @@ def test_emerging_genre(seed):
         seed.app(f"p{i}", tags=["Games", "Puzzle"], raw={"genre_ids": ["6014", "7012"]})
     eg = trends(seed, d(6), "emerging_genre")
     assert len(eg) == 1 and eg[0][8]["games_now"] == 12 and eg[0][8]["games_before"] == 3
+
+
+def test_functions_pass_pg_safeupdate(db):
+    """Supabase's API runs with pg_safeupdate: no DELETE/UPDATE without WHERE in any function."""
+    import re
+    bodies = db.execute("select p.proname, p.prosrc from pg_proc p join pg_namespace n on n.oid = p.pronamespace "
+                        "where n.nspname = 'public'").fetchall()
+    bad = [name for name, src in bodies
+           if re.search(r"\b(delete\s+from|update)\s+\w+\s*;", src, re.I)]
+    assert bad == []
