@@ -84,6 +84,13 @@ def test_rank_above_fixed_depth_rejected_by_database(seed):
     assert seed.one("select count(*) from chart_snapshots")[0] == 0
 
 
+def test_release_list_positions_above_limit_accepted(seed):
+    nr = CHARTS["apple_app_store:gb:new_releases"]
+    seed.store.save_chart(seed.run, ChartResult(chart=nr, collected_at=datetime(2026, 1, 1, 6, tzinfo=timezone.utc),
+                                                status="ok", entries=[Entry(1, "a"), Entry(110, "b")]))
+    assert seed.one("select max(rank) from chart_entries")[0] == 110
+
+
 # --- missing days, partial snapshots, duplicates -------------------------------------
 
 def test_failed_collection_day_is_not_a_chart_exit(seed):

@@ -42,4 +42,4 @@ def build_catalog(enable_appbrain: bool = False) -> list[ChartDef]:
         charts.append(ChartDef(f"9game_cn:cn:{t}", "9game_cn", "cn", t, "9game_html", 20, "display_order"))
     # completeness thresholds are source-specific (config.MIN_COMPLETE_ROWS)
     return [replace(c, min_complete_rows=min_complete_rows(c.source_id, c.chart_type),
-                    max_rank=MAX_RANK[c.source_id]) for c in charts]
+                    max_rank=MAX_RANK[c.source_id] if c.is_ranking else None) for c in charts]

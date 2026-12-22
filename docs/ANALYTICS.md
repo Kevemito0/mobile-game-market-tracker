@@ -23,7 +23,9 @@ All analytics are SQL views and functions in `supabase/migrations/0004_analytics
      - `older_game_newly_observed`: released earlier than that.
      - `unknown_release_date`: the source gives no release date. TapTap, Xiaomi and 9Game give none.
    - The chart's first observed day is the baseline and produces no events.
-6. **Rank range.** A rank above a fixed-depth chart's maximum (Apple 100, TapTap 10, 9Game 20, AppBrain 100) is rejected twice: by the collector and again by the database. The Xiaomi list length varies, so it has no cap.
+6. **Rank range.** A rank above a fixed-depth ranking's maximum (Apple 100, TapTap 10, 9Game 20, AppBrain 100) is rejected twice: by the collector and again by the database.
+   - The Xiaomi list length varies, so it has no cap.
+   - Release lists have no cap either. Apple new releases keeps raw feed positions, and the live feed returned position 110 with `limit=100`.
 7. **Separate markets.**
    - Every result belongs to one chart: one store, one storefront and one chart type.
    - TapTap, Xiaomi and 9Game are separate China markets and are never combined.

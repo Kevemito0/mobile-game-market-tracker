@@ -25,13 +25,15 @@ begin;
 
 alter table charts add column max_rank integer check (max_rank > 0);
 
-update charts set max_rank = case source_id
+-- Only fixed-depth rankings. Release lists (Apple new releases) keep feed positions,
+-- which can exceed the requested limit (seen: 110 with limit=100).
+update charts set max_rank = case when not is_ranking then null else case source_id
     when 'apple_itunes_rss_legacy' then 100
     when 'taptap_html' then 10
     when '9game_html' then 20
     when 'appbrain_web' then 100
     else null                       -- xiaomi_html: list length varies
-end;
+end end;
 
 create or replace function ingest_chart_snapshot(payload jsonb) returns bigint
 language plpgsql as $$

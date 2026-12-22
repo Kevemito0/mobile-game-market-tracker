@@ -48,6 +48,7 @@ MIN_COMPLETE_ROWS: dict[str, dict[str, int]] = {   # source_id -> chart_type ("*
 # and the row is rejected. None = the depth varies (Xiaomi list length).
 #   Apple RSS: limit=100, so feed positions 1-100 (new releases included).
 #   TapTap /top/: 10 cards. 9Game: 20 rows. AppBrain: 100 rows.
+# Applies to ranking charts only (catalog.py); release lists keep raw feed positions.
 MAX_RANK: dict[str, int | None] = {
     "apple_itunes_rss_legacy": 100,
     "taptap_html": 10,

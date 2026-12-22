@@ -59,6 +59,14 @@ def test_rank_outside_fixed_depth_rejected():
     assert sum("outside the valid range 1-10" in w for w in res.warnings) == 2 and res.status == "partial"
 
 
+def test_release_list_keeps_feed_positions_above_limit():
+    from tracker.catalog import build_catalog
+    nr = next(c for c in build_catalog() if c.chart_id == "apple_app_store:gb:new_releases")
+    assert nr.max_rank is None                         # live feed returned position 110 with limit=100
+    res = validate_chart(_res([Entry(1, "a"), Entry(48, "b"), Entry(110, "c")], nr))
+    assert [e.rank for e in res.entries] == [1, 48, 110] and res.status == "ok"
+
+
 def test_variable_depth_chart_has_no_rank_cap():
     xiaomi = ChartDef("xiaomi_cn:cn:game_top_list", "xiaomi_cn", "cn", "game_top_list", "xiaomi_html", 105,
                       "display_order", min_complete_rows=100, max_rank=None)
