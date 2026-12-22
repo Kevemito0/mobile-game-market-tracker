@@ -115,7 +115,7 @@ Done on 2026-12-22.
 | Spot check | Apple US Top Grossing: 1 Roblox, 2 MONOPOLY GO!, 3 Royal Match. TapTap Hot: 1 鸣潮, 2 异人之下, 3 白银之城. 9Game daily: 1 我叫MT：崛起 |
 | Database size | 15 MB, including Supabase's own system schemas |
 
-The scheduled runs of 2026-12-21 and 2026-12-22 ran in dry-run mode, because the GitHub secrets were not set yet. Both succeeded from GitHub's runners: all 40 charts were collected and no host blocked them. From the next scheduled run (10:05 UTC daily, often started a few minutes late by GitHub), data is written to Supabase.
+The scheduled runs of 2026-12-21 and 2026-12-22 ran in dry-run mode, because the GitHub secrets were not set yet. Both succeeded from GitHub's runners: all 40 charts were collected and no host blocked them. From the next scheduled run on, data is written to Supabase. The workflow is scheduled for 03:17 UTC. On both days GitHub started it about 7 hours late (10:05 and 10:27 UTC); GitHub only promises a best-effort start time for scheduled workflows. A daily snapshot is still taken each day, but the time of day varies.
 
 ## Not done yet
 
