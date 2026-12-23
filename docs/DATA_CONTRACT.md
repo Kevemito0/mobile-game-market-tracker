@@ -66,3 +66,19 @@ translation failed) and has a 17:41 UTC safety run that stops when the day's ana
 * App Store ratings: the D1 request cap covers a few storefronts a day. The first storefront rotates
   daily, so each one is refreshed about weekly. A day without a new rating is not a rating of zero.
 * Xiaomi descriptions: up to `XIAOMI_MAX_DETAILS` (40) detail pages per run, once per game.
+* App Store descriptions: every chart feed carries the store description (`summary`), so games on a
+  chart get it without a Lookup request.
+
+## App Store genre lists (0024, pilot until 2026-12-30)
+
+`genre_lists`, `genre_list_snapshots`, `genre_list_entries`: US Top Free by game genre, at most 5 a day,
+longest unread first (all 16 in about four days). Decision D1a.
+
+* `position` is a position within one genre list. It is not a chart rank, and no ranking, trend, demand
+  or chart-exit calculation reads these tables.
+* The games are ordinary `apps` rows, so they count as observed supply. They are still popular games,
+  only within their genre: this does not show the whole store, and US genres read first are represented
+  more until all 16 were read.
+* `new_games` counts games no source had shown before that list was stored. The pilot is judged on it:
+  fewer than 10 per list on average means no expansion.
+* After two days with a refusal (403 / 429) `genre_list_queue()` returns nothing.

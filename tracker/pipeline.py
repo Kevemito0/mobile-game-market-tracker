@@ -80,6 +80,16 @@ def run(store, settings: Settings | None = None, only: list[str] | None = None, 
                     notes.append(f"storage error recording failure of {res.chart.chart_id}: {e2}"[:500])
             statuses[res.status] += 1
             log.info("  %-40s %-7s %3d rows %s", res.chart.chart_id, res.status, len(res.entries), res.error or "")
+        for res in out.genre_lists:      # before save_apps, so that new games can be counted
+            validate_chart(res)
+            try:
+                got = store.save_genre_list(run_id, res) or {}
+                app_totals.update({f"genre_list_{k}": v for k, v in got.items()})
+            except Exception as e:
+                storage_errors += 1
+                notes.append(f"storage error {res.chart.chart_id}: {e}"[:500])
+                log.error(notes[-1])
+            log.info("  %-40s %-7s %3d rows %s", res.chart.chart_id, res.status, len(res.entries), res.error or "")
         apps = [a for a in (validate_app(x) for x in out.apps) if a]
         apps = merge_app_infos(apps)
         try:

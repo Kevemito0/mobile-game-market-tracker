@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass, field
+from datetime import date
 
 USER_AGENT = "MobileGameMarketTracker/0.2 (low-volume daily chart collector)"
 
@@ -26,6 +27,11 @@ STORAGE_WARN_BYTES = 350 * 1024 * 1024
 HOST_REQUEST_LIMITS: dict[str, int] = {
     "itunes.apple.com": 49,
 }
+
+# Pilot approved 2026-12-23 (D1): App Store Top Free by game genre, US only, inside the cap above.
+# It ends by itself; going on needs a new decision.
+GENRE_LISTS_PER_DAY = 5
+GENRE_PILOT_LAST_DAY = date(2026, 12, 30)
 
 # Rows a chart must have to count as complete ('ok'); fewer rows -> 'partial'.
 # Set per source from what each source actually serves (Phase 1 + live runs):

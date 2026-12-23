@@ -54,7 +54,9 @@ RELATIONS = ["stores", "sources", "charts", "collection_runs", "chart_snapshots"
              "intel_derivation_rules", "gap_feasibility", "gap_profile", "gap_runs", "gap_segments", "gap_findings",
              "gap_segments_latest", "gap_findings_latest", "app_reviews", "review_aspects", "review_aspect_stats",
              # 0022 data integrity
-             "gap_runs_valid", "intel_verification_queue"]
+             "gap_runs_valid", "intel_verification_queue",
+             # 0024 genre lists
+             "genre_lists", "genre_list_snapshots", "genre_list_entries"]
 FUNCTIONS = ["start_collection_run", "finish_collection_run", "ingest_chart_snapshot", "ingest_app_snapshots",
              "storage_report", "refresh_analytics", "dashboard_status", "is_dashboard_user",
              "can_import_external", "import_external_report", "delete_external_report", "record_game_mechanic",
@@ -72,7 +74,8 @@ FUNCTIONS = ["start_collection_run", "finish_collection_run", "ingest_chart_snap
              "intel_embeddings_page", "intel_labels", "intel_store_attr_stats", "intel_store_clusters", "intel_store_eval",
              "intel_snapshot_quality", "mech_refresh", "mech_transactions", "mech_store_results", "mech_combo",
              "intel_derive_rules", "gap_concepts", "gap_slots", "gap_context", "gap_store_results", "gap_apply_feasibility",
-             "gap_edit", "ingest_reviews", "gap_integrity", "gap_store_queue", "pipeline_health", "store_description_queue"]
+             "gap_edit", "ingest_reviews", "gap_integrity", "gap_store_queue", "pipeline_health", "store_description_queue",
+             "ingest_genre_list", "genre_list_queue"]
 # real argument names, so a refused call is refused for permission, not for a wrong signature
 BODIES = {"dashboard_status": {}, "is_dashboard_user": {}, "can_import_external": {}, "opportunity_genre_inputs": {},
           "delete_external_report": {"p_report_id": 0}, "delete_game_mechanic": {"p_mechanic_id": 0}}

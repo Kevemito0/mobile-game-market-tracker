@@ -88,6 +88,8 @@ class SourceOutput:
     # official store media and texts: [{store_id, store_app_id, country, source_id, collected_at,
     #                                    media: [{kind, url, position}], texts: [{field, lang, body}]}]
     assets: list[dict] = field(default_factory=list)
+    # genre lists (0024): positions within one genre, stored apart from the charts
+    genre_lists: list[ChartResult] = field(default_factory=list)
     # Google Play editorial collections per country: [{store_id, country, collected_at, status, error,
     #   collections: [{key, kind, title, subtitle, items: [{store_app_id, name, genre, developer, icon}]}]}]
     featured: list[dict] = field(default_factory=list)

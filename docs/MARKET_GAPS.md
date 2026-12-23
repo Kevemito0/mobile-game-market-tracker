@@ -182,7 +182,7 @@ most. priority = influence × uncertainty, an ordering and not a probability.
 influence = 0.6 × chart weight percentile (within one store) + 0.4 × min(1, finding groups / 3);
 uncertainty = mean over traits of 0 (store-stated or checked), 0.5 (two methods agree), 1 (one method).
 
-## 9. Games outside the top charts (options, nothing enabled)
+## 9. Games outside the top charts (options; only the first is enabled, as a pilot until 2026-12-30, D1a)
 
 | source | what it adds | limits |
 |---|---|---|

@@ -1,6 +1,9 @@
 """Apple App Store: legacy iTunes RSS (charts) + iTunes Lookup API (enrichment). Decision D1."""
 from __future__ import annotations
 
+from datetime import date
+
+from ..config import GENRE_LISTS_PER_DAY, GENRE_PILOT_LAST_DAY
 from ..http import BudgetExceeded, FetchError, HttpClient
 from ..models import AppInfo, ChartDef, ChartResult, Entry, SourceOutput, now_utc, parse_iso_date, text_lang, description_lang
 
@@ -31,8 +34,8 @@ def _float(v):
         return None
 
 
-def feed_url(country: str, chart_type: str, limit: int = 100) -> str:
-    return f"https://itunes.apple.com/{country}/rss/{FEEDS[chart_type]}/limit={limit}/genre={GAMES_GENRE_ID}/json"
+def feed_url(country: str, chart_type: str, limit: int = 100, genre: str = GAMES_GENRE_ID) -> str:
+    return f"https://itunes.apple.com/{country}/rss/{FEEDS[chart_type]}/limit={limit}/genre={genre}/json"
 
 
 def parse_rss(data: dict, chart: ChartDef, collected_at) -> tuple[list[Entry], list[AppInfo], str | None]:
@@ -98,6 +101,23 @@ def parse_assets(data: dict, country: str, collected_at) -> list[dict]:
     return out
 
 
+def feed_assets(data: dict, country: str, collected_at) -> list[dict]:
+    """Store descriptions carried by the chart feeds themselves (`summary`: the same text Lookup
+    returns), so games on a chart need no Lookup request for it. Same language rules as Lookup."""
+    entries = _g(data, "feed", "entry") or []
+    out = []
+    for e in [entries] if isinstance(entries, dict) else entries:
+        app_id, body = _g(e, "id", "attributes", "im:id"), _g(e, "summary", "label")
+        if not app_id or not body or _g(e, "category", "attributes", "im:id") != GAMES_GENRE_ID:
+            continue
+        lang = description_lang(body)
+        if lang:
+            out.append({"store_id": STORE, "store_app_id": str(app_id), "country": country,
+                        "source_id": "apple_itunes_rss_legacy", "collected_at": collected_at.isoformat(),
+                        "media": [], "texts": [{"field": "description", "lang": lang, "body": body[:4000]}]})
+    return out
+
+
 def parse_lookup(data: dict, country: str, collected_at) -> list[AppInfo]:
     out = []
     for r in data.get("results", []):
@@ -138,7 +158,9 @@ def rotated(countries: list[str], day: int, step: int = 3) -> list[str]:
 HOST = "itunes.apple.com"   # capped at 49 requests per run: config.HOST_REQUEST_LIMITS (D1)
 
 
-DESCRIPTION_REQUESTS = 5     # Lookup calls per run kept for games without any description (of the D1 cap)
+# Lookup calls per run kept for games without any description. 0 since the chart feeds turned out
+# to carry the description (feed_assets); the freed requests go to the genre lists.
+DESCRIPTION_REQUESTS = 0
 
 
 def collect(http: HttpClient, charts: list[ChartDef], fresh=None, store=None,
@@ -150,15 +172,18 @@ def collect(http: HttpClient, charts: list[ChartDef], fresh=None, store=None,
     out = SourceOutput()
     results, apps = out.results, out.apps
     ids_by_country: dict[str, list[str]] = {}
+    described: set[tuple[str, str]] = set()
     for chart in charts:
         collected_at = now_utc()
         res = ChartResult(chart=chart, collected_at=collected_at)
         try:
             r = http.get(feed_url(chart.country, chart.chart_type))
             res.http_status = r.status_code
-            entries, chart_apps, res.source_updated = parse_rss(r.json(), chart, collected_at)
+            data = r.json()
+            entries, chart_apps, res.source_updated = parse_rss(data, chart, collected_at)
             res.entries = entries
             apps.extend(chart_apps)
+            _add_descriptions(out, described, data, chart.country, collected_at)
             seen = ids_by_country.setdefault(chart.country, [])
             seen.extend(e.store_app_id for e in entries if e.store_app_id not in seen)
         except (FetchError, ValueError) as e:
@@ -168,6 +193,7 @@ def collect(http: HttpClient, charts: list[ChartDef], fresh=None, store=None,
     done: set[tuple[str, str]] = set()
     if store is not None and description_requests > 0 and hasattr(store, "apple_description_queue"):
         done = _description_pass(http, store, out, description_requests)
+    genre_lists = _genre_queue(store, out)
     # Lookup enrichment: ratings, rating counts, genres for apps seen today, within the
     # per-run cap of decision D1. The HTTP client enforces the cap on every request,
     # retries included; apps past it keep their feed data only.
@@ -188,7 +214,7 @@ def collect(http: HttpClient, charts: list[ChartDef], fresh=None, store=None,
                 out.notes.append(f"apple lookup {country}: {skipped} apps looked up recently, skipped (cache)")
         ids = [x for x in ids if (country, x) not in done]
         for i in range(0, len(ids), LOOKUP_BATCH):
-            if http.remaining(HOST) <= 0:
+            if http.remaining(HOST) <= len(genre_lists):      # keep the genre lists' share of the cap
                 out.notes.append(f"apple lookup {country}: {len(ids) - i} apps not enriched (D1 request cap)")
                 break
             try:
@@ -204,7 +230,52 @@ def collect(http: HttpClient, charts: list[ChartDef], fresh=None, store=None,
                 # chart data is kept; enrichment for this country is simply missing today
                 out.notes.append(f"apple lookup {country} stopped at id {i}: {e}")
                 break
+    # last on purpose: a refusal here cannot cost the main charts or the ratings
+    _genre_pass(http, out, genre_lists, described)
+    if described:
+        out.notes.append(f"apple descriptions: {len(described)} found in the chart feeds")
     return out
+
+
+def _add_descriptions(out: SourceOutput, described: set, data: dict, country: str, t) -> None:
+    for a in feed_assets(data, country, t):
+        if (country, a["store_app_id"]) not in described:
+            described.add((country, a["store_app_id"]))
+            out.assets.append(a)
+
+
+def _genre_queue(store, out: SourceOutput, today: date | None = None) -> list[dict]:
+    """Genre lists to read in this run (pilot, D1 as extended): none after the pilot's last day,
+    without a database, or once the store has refused on two days (genre_list_queue, 0024)."""
+    if store is None or not hasattr(store, "genre_list_queue") or (today or now_utc().date()) > GENRE_PILOT_LAST_DAY:
+        return []
+    try:
+        return store.genre_list_queue(GENRE_LISTS_PER_DAY)[:GENRE_LISTS_PER_DAY]
+    except Exception as e:      # a pilot: the main collection goes on without it
+        out.notes.append(f"apple genre lists unavailable: {e}"[:200])
+        return []
+
+
+def _genre_pass(http: HttpClient, out: SourceOutput, lists: list[dict], described: set) -> None:
+    for g in lists:
+        chart = ChartDef(g["list_id"], STORE, g["country"], g["chart_type"], "apple_itunes_rss_legacy", 100,
+                         is_ranking=False, max_rank=100)
+        res = ChartResult(chart=chart, collected_at=now_utc())
+        try:
+            r = http.get(feed_url(g["country"], g["chart_type"], genre=g["genre_id"]))
+            res.http_status, data = r.status_code, r.json()
+            res.entries, found, res.source_updated = parse_rss(data, chart, res.collected_at)
+            out.apps.extend(found)
+            _add_descriptions(out, described, data, g["country"], res.collected_at)
+        except BudgetExceeded:
+            out.notes.append("apple genre lists: no requests left (D1 request cap)")
+            return
+        except (FetchError, ValueError) as e:
+            res.status, res.error, res.http_status = "failed", str(e), getattr(e, "status", None) or res.http_status
+        out.genre_lists.append(res)
+        if res.status == "failed":       # refused or broken: stop for today, never try to get around it
+            out.notes.append(f"apple genre lists stopped at {g['genre_name']}: {res.error}"[:200])
+            return
 
 
 def _description_pass(http: HttpClient, store, out: SourceOutput, max_requests: int) -> set[tuple[str, str]]:

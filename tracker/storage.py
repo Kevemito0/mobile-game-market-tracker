@@ -110,6 +110,17 @@ class RpcStore:
     def record_description_attempts(self, country: str, ids: list[str], store_id: str = "apple_app_store") -> None:
         self.rpc("record_description_attempts", {"store_id": store_id, "country": country, "ids": ids})
 
+    def genre_list_queue(self, limit: int) -> list[dict]:
+        """App Store genre lists to read now, at most `limit` per day (migration 0024)."""
+        return self.rpc("genre_list_queue", {"limit": limit}) or []
+
+    def save_genre_list(self, run_id: int, res: ChartResult) -> dict:
+        return self.rpc("ingest_genre_list", {
+            "run_id": run_id, "list_id": res.chart.chart_id, "collected_at": res.collected_at.isoformat(),
+            "status": res.status, "http_status": res.http_status,
+            "error": "; ".join(x for x in [res.error] + res.warnings if x)[:4000] or None,
+            "entries": [{"rank": e.rank, "store_app_id": e.store_app_id} for e in res.entries]}) or {}
+
     def store_description_queue(self, store_id: str, limit: int) -> list[str]:
         """Listings of one store that have no description yet (migration 0022)."""
         return self.rpc("store_description_queue", {"store_id": store_id, "limit": limit}) or []
