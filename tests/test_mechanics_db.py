@@ -32,6 +32,15 @@ def test_rule_metrics_match_their_definitions():
     assert not any(s["items"] == ["a", "c"] for s in sets)
 
 
+def test_same_tag_pairs_are_left_out():
+    tx = [["a", "b", "c"]] * 6 + [["c"]] * 4
+    st = {frozenset(("a", "b"))}
+    sets, rules = mechanics.frequent_and_rules(tx, 2, 0.1, 3, 100, st)
+    assert not any({"a", "b"} <= set(s["items"]) for s in sets)
+    assert not any({"a", "b"} <= set(r["antecedent"]) | set(r["consequent"]) for r in rules)
+    assert any(r["antecedent"] == ["a"] and r["consequent"] == ["c"] for r in rules)
+
+
 def test_benjamini_hochberg():
     q = mechanics._bh([0.01, 0.04, 0.03, 0.5])
     assert q == pytest.approx([0.04, 0.04 * 4 / 3, 0.04 * 4 / 3, 0.5], rel=1e-6)
@@ -80,10 +89,10 @@ def test_job_builds_transactions_rules_and_status(mech):
     s = mechanics.run(mech["store"])
     assert s["refresh"]["games"] == 42 and s["refresh"]["games_with_confirmed"] == 42
     assert s["modes"]["confirmed"]["transactions"] == 42
-    # store tags give confirmed traits: match 3 mechanic and match 3 subgenre always together
-    conf = db.execute("select confidence, lift, games from mech_rules_latest where mode = 'confirmed' "
-                      "and antecedent = '{match3}' and consequent = '{match3_sub}'").fetchone()
-    assert conf == (1, pytest.approx(3, rel=1e-3), 14)
+    # match 3 mechanic and match 3 subgenre come from the same store tag: no rule between them
+    assert db.execute("select count(*) from mech_rules_latest where 'match3' = any (antecedent || consequent) "
+                      "and 'match3_sub' = any (antecedent || consequent)").fetchone()[0] == 0
+    assert db.execute("select count(*) from mech_pairs_latest where a = 'match3' and b = 'match3_sub'").fetchone()[0] == 0
     assert db.execute("select games, group_games from mech_breakdown where mode = 'confirmed' and facet = 'all' "
                       "and attr_key = 'tower_defense'").fetchone() == (14, 42)
     by_genre = db.execute("select share, lift from mech_breakdown where mode = 'confirmed' and facet = 'genre' "

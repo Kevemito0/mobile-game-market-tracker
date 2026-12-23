@@ -46,8 +46,15 @@ def _transactions(store, mode: str) -> list[dict]:
         after = int(page[-1]["concept_id"])
 
 
-def frequent_and_rules(tx: list[list[str]], min_count: int, min_conf: float, max_len: int, max_rules: int):
-    """FP-Growth + association rules. Returns (itemsets, rules) as plain dicts."""
+def _redundant(items, same_tag: set[frozenset]) -> bool:
+    return any(frozenset(p) in same_tag for p in itertools.combinations(sorted(items), 2))
+
+
+def frequent_and_rules(tx: list[list[str]], min_count: int, min_conf: float, max_len: int, max_rules: int,
+                       same_tag: set[frozenset] | None = None):
+    """FP-Growth + association rules. Returns (itemsets, rules) as plain dicts. Combinations that
+    contain two traits stated by the same store tag are dropped (they co-occur by construction)."""
+    same_tag = same_tag or set()
     import pandas as pd
     from mlxtend.frequent_patterns import association_rules, fpgrowth
     from mlxtend.preprocessing import TransactionEncoder
@@ -59,7 +66,7 @@ def frequent_and_rules(tx: list[list[str]], min_count: int, min_conf: float, max
     df = pd.DataFrame(te.fit(tx).transform(tx), columns=te.columns_)
     fi = fpgrowth(df, min_support=min_count / n, use_colnames=True, max_len=max_len)
     itemsets = [{"items": sorted(s), "size": len(s), "games": int(round(sup * n)), "support": round(float(sup), 5)}
-                for s, sup in zip(fi["itemsets"], fi["support"])]
+                for s, sup in zip(fi["itemsets"], fi["support"]) if not _redundant(s, same_tag)]
     rules: list[dict] = []
     if len(fi) and (fi["itemsets"].map(len) > 1).any():
         with warnings.catch_warnings():
@@ -68,6 +75,8 @@ def frequent_and_rules(tx: list[list[str]], min_count: int, min_conf: float, max
                 ar = association_rules(fi, num_itemsets=n, metric="confidence", min_threshold=min_conf)
             except TypeError:                                  # older mlxtend without num_itemsets
                 ar = association_rules(fi, metric="confidence", min_threshold=min_conf)
+        if same_tag:
+            ar = ar[[not _redundant(set(a) | set(c), same_tag) for a, c in zip(ar["antecedents"], ar["consequents"])]]
         ar = ar.sort_values(["leverage", "lift"], ascending=False).head(max_rules)
         for r in ar.to_dict("records"):
             conv = float(r["conviction"])
@@ -92,7 +101,8 @@ def _bh(p: list[float]) -> list[float]:
     return q
 
 
-def rare_pairs(tx: list[dict], single_dims: dict[str, str], min_expected: float, fdr: float, min_item: int) -> list[dict]:
+def rare_pairs(tx: list[dict], single_dims: dict[str, str], min_expected: float, fdr: float, min_item: int,
+               same_tag: set[frozenset] | None = None) -> list[dict]:
     """Observed vs expected co-occurrence within (genre x store) groups, Poisson test + BH."""
     from scipy.stats import chi2, poisson
 
@@ -114,7 +124,7 @@ def rare_pairs(tx: list[dict], single_dims: dict[str, str], min_expected: float,
     rows = []
     for a, b in itertools.combinations(items, 2):
         da, db = single_dims.get(a), single_dims.get(b)
-        if da and da == db:
+        if (da and da == db) or frozenset((a, b)) in (same_tag or set()):
             continue
         e = sum(c[a] * c[b] / n for n, c, _ in gstats if n and c[a] and c[b])
         o = obs[(a, b)]
@@ -144,6 +154,7 @@ def run(store) -> dict:
     refresh = store.rpc("mech_refresh", {})
     cfg = refresh.pop("config", None) or {}
     single = refresh.pop("single_valued", None) or {}
+    same_tag = {frozenset(p) for p in refresh.pop("same_tag", None) or []}
     status = refresh
     min_count = int(cfg.get("mech_min_count", 5))
     params = {"min_count": min_count, "min_confidence": float(cfg.get("mech_min_confidence", 0.3)),
@@ -154,8 +165,8 @@ def run(store) -> dict:
     for mode in MODES:
         tx = _transactions(store, mode)
         itemsets, rules = frequent_and_rules([t["items"] for t in tx], params["min_count"], params["min_confidence"],
-                                             params["max_len"], params["max_rules"])
-        pairs = rare_pairs(tx, single, params["rare_min_expected"], params["rare_fdr"], min_count)
+                                             params["max_len"], params["max_rules"], same_tag)
+        pairs = rare_pairs(tx, single, params["rare_min_expected"], params["rare_fdr"], min_count, same_tag)
         stats["modes"][mode] = {"transactions": len(tx), "itemsets": len(itemsets), "rules": len(rules),
                                 "pairs_tested": sum(p["verdict"] != "too_little_evidence" for p in pairs),
                                 "rarer": sum(p["verdict"] == "rarer" for p in pairs),

@@ -54,6 +54,9 @@ number of games with both is Σ over (main genre × store) groups of n · p(a) �
 independence within each group. A rare horror trait in puzzle games is therefore not mistaken
 for a rare pairing.
 
+- Pairs of traits stated by the same store tag (subgenre Shooter / mechanic Shooting, Match 3
+  subgenre / mechanic) are left out of rules, frequent combinations and this test (migration 0020):
+  they co-occur by construction and would crowd out real findings.
 - Exact Poisson test on the observed count, two-sided.
 - Benjamini-Hochberg false discovery rate `mech_rare_fdr` (0.10) across all tested pairs.
 - Observed/expected ratio with an exact 95 % interval.
