@@ -54,6 +54,7 @@ def intel(db, pg_rpc):
                [OWNER, VIEWER])
     db.execute("update intel_config set value = 4 where key = 'cluster_min_size'")
     db.execute("update intel_config set value = 2 where key = 'cluster_min_samples'")
+    db.execute("update intel_config set value = 10 where key = 'store_label_min_examples'")
     store = RpcStore(pg_rpc)
     run = store.start_run("test", None)
     apps, assets, ids = [], [], {}
@@ -253,3 +254,17 @@ def test_access_rules(intel):
         reset(db)
         as_user(db, VIEWER)
     reset(db)
+
+
+def test_store_label_classifier_is_evaluated_out_of_fold(intel):
+    db, ids = intel["db"], intel["ids"]
+    s = run(intel, clusters=False)
+    assert s["store_label_models"]["attributes"] >= 2
+    ev = db.execute("select eval_set, support, note from intel_eval where method = 'store_label_classifier' "
+                    "and attr_key = 'genre_puzzle'").fetchone()
+    assert ev[0] == "store_genre_cv" and ev[1] == 14 and "cross-validation" in ev[2]
+    # never suggests what the store already says
+    assert not db.execute("""select count(*) from intel_classifications c join intel_official o using (app_id, attr_key)
+                             where c.method = 'store_label_classifier'""").fetchone()[0]
+    assert db.execute("select bool_and(calibrated_confidence between 0 and 1) from intel_classifications "
+                      "where method = 'store_label_classifier'").fetchone()[0] in (True, None)

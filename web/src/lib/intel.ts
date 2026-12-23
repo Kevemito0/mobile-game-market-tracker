@@ -58,6 +58,7 @@ export const METHOD_LABEL: Record<string, string> = {
   keyword: "Mentioned in the store text",
   zero_shot: "Description reads like it (AI)",
   trained_classifier: "Learned from checked games (AI)",
+  store_label_classifier: "Reads like games the stores label this way (AI)",
 };
 
 /** Plain-language strength for a raw similarity score; never shown as a percentage or probability. */
@@ -139,7 +140,7 @@ export const intelApi = {
     return must(r) as Quality[];
   },
   async classifierEval(): Promise<Quality[]> {
-    const r = await db().from("intel_eval_latest").select("*").eq("eval_set", "manual_cv");
+    const r = await db().from("intel_eval_latest").select("*");
     if (missing(r.error)) return [];
     return must(r) as Quality[];
   },

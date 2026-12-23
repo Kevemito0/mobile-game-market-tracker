@@ -12,11 +12,15 @@ No method ever approves anything: suggestions wait for review (docs/INTELLIGENCE
 """
 from __future__ import annotations
 
+import warnings
 from dataclasses import dataclass
 
 import numpy as np
 
 from .text import keyword_hits, trim
+
+# scipy/sklearn version mismatch notice from LogisticRegression (lbfgs "iprint"); harmless
+warnings.filterwarnings("ignore", message="Unknown solver options")
 
 NO_KEYWORD_DIMS = {"genre", "core_loop"}      # genre comes from the store; loops need a whole description
 
@@ -202,3 +206,89 @@ def _metrics(eval_set, key, method, support, tp, fp, fn, note):
     r = lambda x: None if x is None else round(x, 3)
     return {"eval_set": eval_set, "attr_key": key, "method": method, "support": support, "predicted": predicted,
             "tp": tp, "fp": fp, "fn": fn, "precision": r(prec), "recall": r(rec), "f1": r(f1), "note": note}
+
+
+# --------------------------------------------------------------------------------------------
+# classifiers trained on what the stores say (main genre, Google Play / TapTap tags)
+# --------------------------------------------------------------------------------------------
+def store_label_models(labels: dict, attrs: dict[str, Attr], emb: dict[int, np.ndarray], store_of: dict[int, str],
+                       cfg: dict, model_version: str):
+    """Out-of-fold evaluation first, then a model fitted on all labelled games predicts the others.
+    Genre: one multi-class model over main store genres. Tags: one binary model per tag, trained
+    only on games from stores that use that tag (a missing tag counts as "no", which is noisy:
+    stores list only some tags, so the stated precision is a lower bound)."""
+    from sklearn.calibration import CalibratedClassifierCV
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.model_selection import StratifiedKFold, cross_val_predict
+
+    min_n = int(cfg.get("store_label_min_examples", 20))
+    show = float(cfg.get("store_label_min_confidence", 0.5))
+    official: dict[int, set[str]] = {}
+    for o in labels.get("official", []):
+        official.setdefault(o["app_id"], set()).add(o["attr_key"])
+    make = lambda: CalibratedClassifierCV(LogisticRegression(class_weight="balanced", max_iter=3000, C=2.0),
+                                          method="sigmoid", cv=3)
+    ids = sorted(emb)
+    X_all = np.stack([emb[i] for i in ids])
+    rows, evals = [], []
+
+    # genre
+    main = {g["app_id"]: g["attr_key"] for g in labels.get("main_genre", []) if g["app_id"] in emb}
+    counts: dict[str, int] = {}
+    for k in main.values():
+        counts[k] = counts.get(k, 0) + 1
+    keep = {k for k, n in counts.items() if n >= min_n}
+    gid = [i for i in sorted(main) if main[i] in keep]
+    if len(keep) >= 2:
+        X = np.stack([emb[i] for i in gid])
+        y = np.array([main[i] for i in gid])
+        oof = cross_val_predict(make(), X, y, cv=StratifiedKFold(5, shuffle=True, random_state=0), method="predict_proba")
+        classes = np.array(sorted(keep))
+        top, ptop = classes[oof.argmax(1)], oof.max(1)
+        for k in classes:
+            pred = (top == k) & (ptop >= show)
+            tp = int((pred & (y == k)).sum())
+            evals.append(_metrics("store_genre_cv", k, "store_label_classifier", int((y == k).sum()), tp,
+                                  int(pred.sum()) - tp, int((y == k).sum()) - tp,
+                                  f"5-fold cross-validation on {len(gid)} games with a main store genre; top genre if p ≥ {show}"))
+        clf = make().fit(X, y)
+        P = clf.predict_proba(X_all)
+        for i, row in zip(ids, P):
+            j = int(row.argmax())
+            k, p = clf.classes_[j], float(row[j])
+            if p >= show and k not in official.get(i, set()):
+                rows.append(_row(i, k, p, model_version, f"Description reads like games the stores list as {attrs[k].label} "
+                                                          f"(learned from {counts[k]} games; calibrated probability {p:.2f})"))
+
+    # store tags
+    tagged: dict[str, set[int]] = {}
+    for o in labels.get("official", []):
+        if o["source"] == "store_tag" and o["app_id"] in emb and o["attr_key"] in attrs:
+            tagged.setdefault(o["attr_key"], set()).add(o["app_id"])
+    for k, pos in sorted(tagged.items()):
+        if len(pos) < min_n or attrs[k].dimension == "genre":
+            continue
+        stores = {store_of[i] for i in pos}
+        uni = [i for i in ids if store_of.get(i) in stores]
+        y = np.array([1 if i in pos else 0 for i in uni])
+        if (y == 0).sum() < min_n:
+            continue
+        X = np.stack([emb[i] for i in uni])
+        p_cv = cross_val_predict(make(), X, y, cv=StratifiedKFold(5, shuffle=True, random_state=0), method="predict_proba")[:, 1]
+        pred = p_cv >= show
+        tp = int((pred & (y == 1)).sum())
+        evals.append(_metrics("store_tags_cv", k, "store_label_classifier", int(y.sum()), tp, int(pred.sum()) - tp,
+                              int(y.sum()) - tp, f"5-fold cross-validation on {len(uni)} games from "
+                              f"{', '.join(sorted(stores))}; untagged games count as negatives, so precision is a lower bound"))
+        clf = make().fit(X, y)
+        for i, p in zip(ids, clf.predict_proba(X_all)[:, 1]):
+            if p >= show and k not in official.get(i, set()):
+                rows.append(_row(i, k, float(p), model_version, f"Description reads like games tagged “{attrs[k].label}” by the store "
+                                                                 f"(learned from {len(pos)} tagged games; calibrated probability {p:.2f})"))
+    return rows, evals
+
+
+def _row(app_id, key, p, model_version, evidence):
+    return {"app_id": app_id, "attr_key": key, "method": "store_label_classifier", "model_version": model_version,
+            "score": round(p, 4), "calibrated_confidence": round(p, 4), "source": "intel_embeddings + store labels",
+            "evidence_text": evidence}

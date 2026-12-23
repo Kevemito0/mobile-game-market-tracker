@@ -219,7 +219,7 @@ function ReviewTab() {
 }
 
 // ---------------------------------------------------------------------------------------------
-const METHOD_NAME: Record<string, string> = { keyword: "Keywords", zero_shot: "AI reading (zero-shot)", trained_classifier: "AI trained on checked games" };
+const METHOD_NAME: Record<string, string> = { keyword: "Keywords", zero_shot: "AI reading (zero-shot)", trained_classifier: "AI trained on checked games", store_label_classifier: "AI trained on store labels" };
 const pct = (x: number | null) => (x == null ? "—" : `${Math.round(x * 100)}%`);
 
 function QualityList({ rows, minSupport, lowerBound }: { rows: Quality[]; minSupport: number; lowerBound?: boolean }) {
@@ -270,9 +270,15 @@ function QualityTab() {
             {d.cov && d.cov.validation_games > 0 ? <QualityList rows={d.manual} minSupport={MIN} />
               : <Empty icon="🧪" title="No validation games yet">Fully check some games in “Check AI suggestions”. About one in four is kept aside here; with {MIN} or more examples of a mechanic, its scores appear.</Empty>}
           </Section>
-          {d.cv.length > 0 && (
+          <Section title="AI trained on store labels" hint={<>Learns from the stores' own genres and tags, then suggests them for games where the store says nothing. <Help>Scores come from 5-fold cross-validation: each game is predicted by a model that never saw it. For tags, a game without the tag counts as “no”, so “right when it says yes” is a lower bound.</Help></>}>
+            <p className="text-sm font-semibold">Genre</p>
+            <QualityList rows={d.cv.filter((r) => r.eval_set === "store_genre_cv")} minSupport={MIN} />
+            <p className="pt-2 text-sm font-semibold">Store tags</p>
+            <QualityList rows={d.cv.filter((r) => r.eval_set === "store_tags_cv")} minSupport={MIN} lowerBound />
+          </Section>
+          {d.cv.some((r) => r.eval_set === "manual_cv") && (
             <Section title="AI trained on checked games" hint="Cross-validated on the checked games it learned from.">
-              <QualityList rows={d.cv} minSupport={MIN} />
+              <QualityList rows={d.cv.filter((r) => r.eval_set === "manual_cv")} minSupport={MIN} />
             </Section>
           )}
         </div>

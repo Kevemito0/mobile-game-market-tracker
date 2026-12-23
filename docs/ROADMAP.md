@@ -1,0 +1,53 @@
+# Roadmap
+
+Done: Phase 1–2 (collectors, hardening), Phase 3 (analytics), 3A, 3B, 3B.1 (dashboard, Google Play,
+analytics), performance fixes 0013–0014 (docs/PERFORMANCE.md), **Phase 3C.1 game intelligence**
+(docs/INTELLIGENCE.md).
+
+Rules that hold for every phase below: no paid service without approval; no fabricated data,
+predictions or confidence; raw similarity is never shown as a probability; manual decisions are
+never overwritten; correlation is not causation; heavy computation runs in GitHub Actions, not in
+database requests; RLS and private sign-in stay as they are.
+
+## Phase 3C.2 Mechanic intelligence
+- Mechanic co-occurrence and FP-Growth frequent sets / association rules (support, confidence, lift)
+  over *verified and official* mechanics first; machine-inferred sets reported separately.
+- Mechanic prevalence by genre, store and country chart; change over time once history allows.
+- Needs: a few hundred fully checked games for reliable rules. Until then: show counts, not rules.
+
+## Phase 3C.3 Market gap analysis
+- Genre × mechanic × setting cells: how many tracked games, how many charting, rank strength.
+- A "gap" is only reported with its evidence (cell size, chart presence, coverage); small cells are
+  marked as insufficient data.
+
+## Phase 3C.4 Opportunity scoring
+- Weights as specified (25/20/15/15/10/10/5), each component documented, configurable in a table,
+  shown with its inputs. A component without data is shown as missing and the score is not
+  computed, never filled with a default.
+
+## Phase 3C.5 Bayesian estimates
+- Beta-Binomial rates (e.g. share of games with a mechanic that reach the top 50), with credible
+  intervals and the prior stated; small samples visibly wide.
+
+## Phase 3C.6 Trend detection
+- Emerging mechanics, settings and groups from daily chart history (needs ≥ 30 days; the
+  insufficient-history rule of Phase 3 applies).
+
+## Phase 3C.7 Prediction infrastructure
+- Feature store from collected data, time-based train/test splits, baseline models, back-testing
+  and calibration reports. No prediction is shown until its back-test is documented.
+
+## Phase 3C.8 Collection improvements
+- More descriptions (currently ≈ half of the games have one), Xiaomi / 9Game text where permitted,
+  refresh of changed descriptions, more store tags.
+
+## Phase 3C.9 Visual analytics
+- Embedding map (2-D projection) of games and groups, mechanic network, gap heatmap; mobile-first.
+
+## Phase 3C.10 Game Idea Lab
+- Compose genre + mechanics + setting and see comparable tracked games, their chart presence and
+  the gaps around them. Personal likes are stored separately and never used as market evidence.
+
+## Phase 3C.11 Continuous learning
+- Scheduled retraining from new reviews, active learning (ask about the most uncertain games
+  first), drift checks between model versions, taxonomy change log.

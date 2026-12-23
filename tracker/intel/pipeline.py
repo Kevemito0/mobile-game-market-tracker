@@ -16,7 +16,7 @@ from . import classify, cluster, taxonomy
 from .text import chunks
 
 log = logging.getLogger(__name__)
-METHOD_VERSION = "zs2"          # bump when the scoring code changes in a way that alters results
+METHOD_VERSION = "zs3"          # bump when the scoring code changes in a way that alters results
 BATCH = 100
 
 
@@ -40,6 +40,17 @@ def load_embeddings(store, model: str) -> tuple[list[int], dict[int, str], np.nd
             break
         after = ids[-1]
     return ids, stores, (np.stack(vecs) if vecs else np.zeros((0, 384), dtype=np.float32))
+
+
+def _pages(store, payload: dict) -> list[dict]:
+    """intel_work in pages of 1000 (the API's row limit)."""
+    out, after = [], 0
+    while True:
+        page = store.rpc("intel_work", {**payload, "after": after, "limit": 1000}) or []
+        out += page
+        if len(page) < 1000:
+            return out
+        after = int(page[-1]["app_id"])
 
 
 def run(store, encoder, limit: int | None = None, full: bool = False, code_version: str | None = None,
@@ -66,10 +77,9 @@ def run(store, encoder, limit: int | None = None, full: bool = False, code_versi
         tick("setup", t)
 
         t = time.time()
-        work = store.rpc("intel_work", {"model": encoder.name, "model_version": model_version, "full": True}) or []
+        work = _pages(store, {"model": encoder.name, "model_version": model_version, "full": True})
         texts = {int(w["app_id"]): f'{w["name"]}\n{w["body"]}' for w in work}
-        queue = {int(w["app_id"]) for w in
-                 store.rpc("intel_work", {"model": encoder.name, "model_version": model_version}) or []}
+        queue = {int(w["app_id"]) for w in _pages(store, {"model": encoder.name, "model_version": model_version})}
         todo = [w for w in work if full or int(w["app_id"]) in queue]
         if limit:
             todo = todo[:limit]
@@ -138,15 +148,32 @@ def run(store, encoder, limit: int | None = None, full: bool = False, code_versi
         stats["suggestions"] = {m: sum(r["method"] == m for r in rows) for m in ("keyword", "zero_shot")}
         tick("classify", t)
 
+        # classifiers learned from store genres and tags (out-of-fold accuracy stored with them)
+        all_ids, all_store, X = (None, None, None)
+        t = time.time()
+        if todo or full:
+            all_ids, all_store, X = load_embeddings(store, encoder.name)
+            emb = {i: X[k] for k, i in enumerate(all_ids)}
+            srow, sev = classify.store_label_models(labels, by_key, emb, all_store, cfg, model_version + "|store")
+            for i in range(0, len(all_ids), 500):
+                part = set(all_ids[i:i + 500])
+                store.rpc("intel_store_classifications", {
+                    "run_id": run_id, "methods": ["store_label_classifier"], "app_ids": sorted(part),
+                    "rows": [r for r in srow if r["app_id"] in part]})
+            if sev:
+                store.rpc("intel_store_eval", {"run_id": run_id, "rows": sev})
+            stats["store_label_models"] = {"suggestions": len(srow), "attributes": len({e["attr_key"] for e in sev})}
+        tick("store_label_models", t)
+
         # trained classifiers, only from manually verified examples
         t = time.time()
         sets = classify.training_sets(labels, by_key)
         ready = {k: v for k, v in sets.items()
                  if len(v[0]) >= int(cfg.get("min_training_positives", 8)) and len(v[1]) >= int(cfg.get("min_training_negatives", 8))}
         stats["labelled_attributes"] = len(sets)
-        all_ids, all_store, X = (None, None, None)
         if ready:
-            all_ids, all_store, X = load_embeddings(store, encoder.name)
+            if all_ids is None:
+                all_ids, all_store, X = load_embeddings(store, encoder.name)
             emb = {i: X[k] for k, i in enumerate(all_ids)}
             crow, evals, trained = classify.train_and_predict(ready, emb, cfg, model_version + "|clf")
             for i in range(0, len(all_ids), 500):
