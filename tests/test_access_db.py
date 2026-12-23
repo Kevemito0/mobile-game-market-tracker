@@ -25,7 +25,9 @@ DASHBOARD_FUNCTIONS = {"is_dashboard_user", "dashboard_status", "analytics_cfg",
                        "decide_external_match", "refresh_external_matches_now", "similar_games", "name_script_rank",
                        # 0012: read-only aggregates (caller's rights) and their pure filter helpers
                        "af_in", "af_day", "analytics_genre_history", "analytics_genre_by_country", "analytics_release_counts",
-                       "analytics_entries_after_release", "analytics_rank_movement", "analytics_country_games", "analytics_coverage"}
+                       "analytics_entries_after_release", "analytics_rank_movement", "analytics_country_games", "analytics_coverage",
+                       # 0015: similar games (caller's rights, RLS); intel_review checks can_review_intel() itself
+                       "can_review_intel", "intel_similar_games", "intel_review"}
 
 
 @contextmanager

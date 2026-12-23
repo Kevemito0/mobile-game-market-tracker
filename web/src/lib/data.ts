@@ -142,11 +142,11 @@ export interface Mechanic { mechanic_id: number; app_id: number; mechanic: strin
 export interface MechanicVocab { mechanic: string; label: string; description: string }
 
 /** True when the error means "migration not applied yet" (table or function missing). */
-function missing(e: { code?: string; message: string } | null): boolean {
+export function missing(e: { code?: string; message: string } | null): boolean {
   return !!e && (e.code === "42P01" || e.code === "PGRST205" || e.code === "PGRST202" || /does not exist|Could not find/.test(e.message));
 }
 
-function must<T>(res: { data: T | null; error: { message: string } | null }): T {
+export function must<T>(res: { data: T | null; error: { message: string } | null }): T {
   if (res.error) throw new Error(res.error.message);
   return (res.data ?? []) as T;
 }

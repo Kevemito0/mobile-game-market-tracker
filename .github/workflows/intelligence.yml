@@ -1,0 +1,65 @@
+name: Game intelligence
+
+# Multilingual sentence embeddings (open-source Sentence Transformers model, CPU), attribute
+# suggestions, classifiers trained only on manually verified games, and HDBSCAN game groups.
+# Incremental: only games whose store text changed are processed again. No paid service is used.
+
+on:
+  workflow_run:
+    workflows: ["Translate Chinese names"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      full:
+        description: "Process every game again"
+        type: boolean
+        default: false
+      limit:
+        description: "Most games to process (empty = all that need it)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: intelligence
+  cancel-in-progress: false
+
+jobs:
+  intel:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      HF_HOME: ${{ github.workspace }}/.hf
+      TOKENIZERS_PARALLELISM: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install (CPU-only torch)
+        run: |
+          pip install "torch==2.5.*" --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt -r requirements-intel.txt
+      - name: Model cache
+        uses: actions/cache@v4
+        with:
+          path: .hf
+          key: st-paraphrase-multilingual-MiniLM-L12-v2
+      - name: Analyse
+        run: |
+          set -euo pipefail
+          args=()
+          [ "${FULL:-false}" = "true" ] && args+=(--full)
+          [ -n "${LIMIT:-}" ] && args+=(--limit "$LIMIT")
+          python -m tracker intel "${args[@]}" | tee intel.json
+          du -sh .hf || true
+          { echo '### Game intelligence'; echo '```json'; head -c 6000 intel.json; echo; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+        env:
+          FULL: ${{ inputs.full }}
+          LIMIT: ${{ inputs.limit }}

@@ -12,6 +12,7 @@ import { Mechanics } from "../components/Mechanics";
 import { CrossStore } from "../components/CrossStore";
 import { StoreButtons } from "../components/StoreButtons";
 import { GameProfile, LocalizedTitles, ReleaseCheck, SimilarGames } from "../components/GameProfile";
+import { DescriptionTwins, GameDNA } from "../components/Intel";
 import { displayName, MachineTag } from "../components/GameRow";
 import type { Description, Media } from "../lib/data";
 import { lazy, Suspense, useState } from "react";
@@ -190,7 +191,11 @@ export default function GameDetails() {
 
             <ReleaseCheck v={g.verification} />
 
+            <GameDNA appId={appId} />
+
             <SimilarGames appId={appId} />
+
+            <DescriptionTwins appId={appId} />
 
             <Mechanics appId={appId} />
 

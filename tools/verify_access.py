@@ -40,7 +40,13 @@ RELATIONS = ["stores", "sources", "charts", "collection_runs", "chart_snapshots"
              "dashboard_cache_status", "analytics_app_genre_live", "analytics_app_profile_live", "app_names_en_live",
              "app_genre_main_live", "app_store_release_live",
              # 0014
-             "cache_new_entries", "analytics_new_entries_live"]
+             "cache_new_entries", "analytics_new_entries_live",
+             # 0015 game intelligence
+             "intel_taxonomy", "intel_config", "intel_runs", "intel_embeddings", "intel_classifications", "intel_official",
+             "intel_reviews", "intel_verified_games", "intel_attr_stats", "intel_cluster_runs", "intel_clusters",
+             "intel_cluster_members", "intel_eval", "intel_main_genre", "intel_manual_latest", "intel_game_attributes",
+             "intel_review_queue", "intel_coverage", "intel_manual_quality", "intel_official_quality",
+             "intel_clusters_latest", "intel_eval_latest"]
 FUNCTIONS = ["start_collection_run", "finish_collection_run", "ingest_chart_snapshot", "ingest_app_snapshots",
              "storage_report", "refresh_analytics", "dashboard_status", "is_dashboard_user",
              "can_import_external", "import_external_report", "delete_external_report", "record_game_mechanic",
@@ -52,7 +58,10 @@ FUNCTIONS = ["start_collection_run", "finish_collection_run", "ingest_chart_snap
              "decide_external_match", "refresh_external_matches_now", "similar_games",
              "analytics_genre_history", "analytics_genre_by_country", "analytics_release_counts",
              "analytics_entries_after_release", "analytics_rank_movement", "analytics_country_games", "analytics_coverage",
-             "refresh_dashboard_cache"]
+             "refresh_dashboard_cache",
+             "can_review_intel", "intel_similar_games", "intel_review", "intel_sync_taxonomy", "intel_refresh_official",
+             "intel_start_run", "intel_finish_run", "intel_work", "intel_store_embeddings", "intel_store_classifications",
+             "intel_embeddings_page", "intel_labels", "intel_store_attr_stats", "intel_store_clusters", "intel_store_eval"]
 # real argument names, so a refused call is refused for permission, not for a wrong signature
 BODIES = {"dashboard_status": {}, "is_dashboard_user": {}, "can_import_external": {}, "opportunity_genre_inputs": {},
           "delete_external_report": {"p_report_id": 0}, "delete_game_mechanic": {"p_mechanic_id": 0}}
