@@ -50,7 +50,7 @@ function OnCharts({ f, cur, prev, open }: { f: Filters; cur: GQ; prev: GQ; open:
         rows: tot.map((g) => ({ genre: g.genre, games: g.games, share: fmtPct(g.share, 1) })) }}
       explain={{
         shows: "The share of all ranking-chart places taken by each genre over the selected period.",
-        how: "Every game on every matching ranking chart on every collected day is one chart place, counted under the game's main genre. Share = a genre's places ÷ all places.",
+        how: "Every game on every matching ranking chart on every collected day is one chart place, counted under the game's main genre. Share = a genre's places ÷ all places held by games with a known genre.",
         why: "Shows which genres players are downloading or paying for most right now in the selected markets.",
         interpret: `Longer bar = more chart places. ${unknown ? `${unknown.toLocaleString("en-US")} places belong to games without genre data and are left out.` : ""} Tap a bar to see that genre's games.`,
         limits: "Charts have different lengths (100 to 200 places); a store with longer charts weighs more. Top Grossing order is not revenue. China store charts are their own platforms, not China as a whole.",
@@ -103,7 +103,7 @@ function History({ f, cur }: { f: Filters; cur: GQ }) {
       table={{ columns: [{ key: "date", label: "Day" }, ...genres.map((g) => ({ key: g, label: `${g} %`, num: true }))], rows: data }}
       explain={{
         shows: "The share of chart places held by each of the eight biggest genres, for every collected day.",
-        how: "For each day: a genre's chart places ÷ all chart places that day on the matching charts. Days without a complete collection are not drawn (gaps are left, never filled).",
+        how: "For each day: a genre's chart places ÷ that day's chart places held by games with a known genre. Days without a complete collection are not drawn (gaps are left, never filled).",
         why: "Shows whether a genre's position is steady, growing or fading.",
         interpret: "A rising line means the genre takes more chart places over time.",
         limits: "Needs at least two collected days. Short periods move with single games entering or leaving charts.",

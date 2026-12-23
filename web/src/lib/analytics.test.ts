@@ -9,10 +9,11 @@ describe("analytics calculations", () => {
     expect([f.from, f.to, f.prevFrom, f.prevTo, f.days]).toEqual(["2026-12-16", "2026-12-22", "2026-12-09", "2026-12-15", 7]);
   });
   it("computes genre share from chart places, and a comparison only with an observed earlier window", () => {
-    const cur = [g("2026-12-22", "Puzzle", 56), g("2026-12-22", "Action", 40)];
-    expect(genreTotals(cur)[0]).toEqual({ genre: "Puzzle", games: 56, share: 0.28 });
-    expect(genreTakeaway(cur, [])).toMatchObject({ genre: "Puzzle", share: 0.28, change: null, prevDays: 0 });
-    const prev = [g("2026-12-15", "Puzzle", 48)];
+    const cur = [g("2026-12-22", "Puzzle", 56), g("2026-12-22", "Action", 40), g("2026-12-22", "Card", 104), g("2026-12-22", "Unknown", 50)];
+    expect(genreTotals(cur)[0]).toEqual({ genre: "Card", games: 104, share: 0.52 });
+    expect(genreTotals(cur).find((x) => x.genre === "Puzzle")).toEqual({ genre: "Puzzle", games: 56, share: 0.28 });
+    expect(genreTakeaway(cur, [])).toMatchObject({ genre: "Card", share: 0.52, change: null, prevDays: 0 });
+    const prev = [g("2026-12-15", "Card", 96), g("2026-12-15", "Puzzle", 104)];
     expect(genreTakeaway(cur, prev)!.change).toBeCloseTo(4);
   });
   it("ignores unknown genres in the takeaway", () => {

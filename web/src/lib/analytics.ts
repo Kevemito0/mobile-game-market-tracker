@@ -96,11 +96,12 @@ export const pp = (a: number | null, b: number | null) => (a === null || b === n
 export const fmtPct = (v: number | null, d = 0) => (v === null ? "—" : `${(v * 100).toFixed(d)}%`);
 export const fmtPp = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : "±"}${Math.abs(v).toFixed(1)} percentage points`;
 
-/** Total chart places per genre over a window, and the share of all places on the matching charts. */
+export const NO_GENRE = ["Unknown", "No genre data"];
+
+/** Total chart places per genre over a window, and the share of the places held by games with a
+ *  known genre (games without genre data are counted apart, never spread over the genres). */
 export function genreTotals(rows: GenreDay[]): { genre: string; games: number; share: number | null }[] {
-  const byDay = new Map<string, number>();
-  for (const r of rows) byDay.set(r.date, r.entries);
-  const all = [...byDay.values()].reduce((a, b) => a + b, 0);
+  const all = rows.filter((r) => !NO_GENRE.includes(r.genre)).reduce((a, r) => a + r.games, 0);
   const g = new Map<string, number>();
   for (const r of rows) g.set(r.genre, (g.get(r.genre) ?? 0) + r.games);
   return [...g.entries()].map(([genre, games]) => ({ genre, games, share: share(games, all) })).sort((a, b) => b.games - a.games);
@@ -110,7 +111,7 @@ export const days = (rows: { date: string }[]) => [...new Set(rows.map((r) => r.
 
 /** The genre takeaway: biggest genre's share now, and its change against the previous window only
  *  when that window was observed. Returns null text pieces instead of inventing a comparison. */
-export function genreTakeaway(cur: GenreDay[], prev: GenreDay[], ignore = ["Unknown", "No genre data"]): {
+export function genreTakeaway(cur: GenreDay[], prev: GenreDay[], ignore = NO_GENRE): {
   genre: string; share: number; change: number | null; curDays: number; prevDays: number;
 } | null {
   const c = genreTotals(cur).filter((g) => !ignore.includes(g.genre));
@@ -126,7 +127,7 @@ export function genreSeries(rows: GenreDay[], genres: string[]): Record<string, 
   return days(rows).map((d) => {
     const out: Record<string, unknown> = { date: d };
     const dayRows = rows.filter((r) => r.date === d);
-    const entries = dayRows[0]?.entries ?? 0;
+    const entries = dayRows.filter((r) => !NO_GENRE.includes(r.genre)).reduce((a, r) => a + r.games, 0);
     for (const g of genres) {
       const v = dayRows.filter((r) => r.genre === g).reduce((a, r) => a + r.games, 0);
       out[g] = entries ? Math.round((v / entries) * 1000) / 10 : null;
