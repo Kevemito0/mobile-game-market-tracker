@@ -49,7 +49,10 @@ RELATIONS = ["stores", "sources", "charts", "collection_runs", "chart_snapshots"
              "intel_clusters_latest", "intel_eval_latest",
              # 0019 mechanic intelligence
              "mech_items", "mech_concepts", "mech_breakdown", "mech_status", "mech_runs", "mech_itemsets", "mech_rules",
-             "mech_pairs", "mech_concept_map", "mech_rules_latest", "mech_pairs_latest", "mech_itemsets_latest"]
+             "mech_pairs", "mech_concept_map", "mech_rules_latest", "mech_pairs_latest", "mech_itemsets_latest",
+             # 0021 market gaps and review infrastructure
+             "intel_derivation_rules", "gap_feasibility", "gap_profile", "gap_runs", "gap_segments", "gap_findings",
+             "gap_segments_latest", "gap_findings_latest", "app_reviews", "review_aspects", "review_aspect_stats"]
 FUNCTIONS = ["start_collection_run", "finish_collection_run", "ingest_chart_snapshot", "ingest_app_snapshots",
              "storage_report", "refresh_analytics", "dashboard_status", "is_dashboard_user",
              "can_import_external", "import_external_report", "delete_external_report", "record_game_mechanic",
@@ -65,7 +68,9 @@ FUNCTIONS = ["start_collection_run", "finish_collection_run", "ingest_chart_snap
              "can_review_intel", "intel_similar_games", "intel_review", "intel_sync_taxonomy", "intel_refresh_official",
              "intel_start_run", "intel_finish_run", "intel_work", "intel_store_embeddings", "intel_store_classifications",
              "intel_embeddings_page", "intel_labels", "intel_store_attr_stats", "intel_store_clusters", "intel_store_eval",
-             "intel_snapshot_quality", "mech_refresh", "mech_transactions", "mech_store_results", "mech_combo"]
+             "intel_snapshot_quality", "mech_refresh", "mech_transactions", "mech_store_results", "mech_combo",
+             "intel_derive_rules", "gap_concepts", "gap_slots", "gap_context", "gap_store_results", "gap_apply_feasibility",
+             "gap_edit", "ingest_reviews"]
 # real argument names, so a refused call is refused for permission, not for a wrong signature
 BODIES = {"dashboard_status": {}, "is_dashboard_user": {}, "can_import_external": {}, "opportunity_genre_inputs": {},
           "delete_external_report": {"p_report_id": 0}, "delete_game_mechanic": {"p_mechanic_id": 0}}

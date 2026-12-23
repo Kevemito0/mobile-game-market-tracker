@@ -17,10 +17,9 @@ database requests; RLS and private sign-in stay as they are.
 - Waiting for data: fastest-growing traits (needs 28 collected days) and sustained chart presence
   (needs 14 days per game). Both switch on automatically.
 
-## Phase 3C.3 Market gap analysis
-- Genre × mechanic × setting cells: how many tracked games, how many charting, rank strength.
-- A "gap" is only reported with its evidence (cell size, chart presence, coverage); small cells are
-  marked as insufficient data.
+## Phase 3C.3 Market gap analysis — built
+- See [MARKET_GAPS.md](MARKET_GAPS.md): observed supply, independent demand indicators, gap findings with
+  tests, sensitivity and risks, feasibility heuristics, derived core loops, review infrastructure (disabled).
 
 ## Phase 3C.4 Opportunity scoring
 - Weights as specified (25/20/15/15/10/10/5), each component documented, configurable in a table,

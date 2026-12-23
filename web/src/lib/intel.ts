@@ -59,6 +59,7 @@ export const METHOD_LABEL: Record<string, string> = {
   zero_shot: "Description reads like it (AI)",
   trained_classifier: "Learned from checked games (AI)",
   store_label_classifier: "Reads like games the stores label this way (AI)",
+  derived_rule: "Implied by its other traits (rule)",
 };
 
 /** Plain-language strength for a raw similarity score; never shown as a percentage or probability. */

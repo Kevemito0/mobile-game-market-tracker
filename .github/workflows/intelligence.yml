@@ -68,3 +68,8 @@ jobs:
           set -euo pipefail
           python -m tracker mechanics | tee mech.json
           { echo '### Mechanic intelligence'; echo '```json'; head -c 6000 mech.json; echo; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Market gaps
+        run: |
+          set -euo pipefail
+          python -m tracker gaps | tee gaps.json
+          { echo '### Market gaps'; echo '```json'; head -c 6000 gaps.json; echo; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

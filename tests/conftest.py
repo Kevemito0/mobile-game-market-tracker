@@ -91,7 +91,9 @@ RPC_FUNCTIONS = {"start_collection_run", "finish_collection_run", "ingest_chart_
                  # 0013: precomputed dashboard tables (service role)
                  "refresh_dashboard_cache",
                  # 0019: mechanic intelligence (service role)
-                 "mech_refresh", "mech_store_results"}
+                 "mech_refresh", "mech_store_results",
+                 # 0021: market gaps, derived core loops, reviews (service role)
+                 "intel_derive_rules", "gap_store_results", "gap_apply_feasibility", "ingest_reviews"}
 
 
 @pytest.fixture

@@ -49,6 +49,7 @@ def main(argv=None) -> int:
     g.add_argument("--full", action="store_true", help="process every game again")
     g.add_argument("--no-clusters", action="store_true")
     sub.add_parser("mechanics", help="mechanic intelligence: transactions, association rules, rare combinations")
+    sub.add_parser("gaps", help="market gap detection: supply, demand indicators, findings (after mechanics)")
     args = p.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -80,6 +81,14 @@ def main(argv=None) -> int:
         except StorageError as e:
             p.error(str(e))
         print(json.dumps(mechanics.run(store), ensure_ascii=False, indent=1, default=str))
+        return 0
+    if args.cmd == "gaps":
+        from .intel import gaps
+        try:
+            store = SupabaseStore(settings.supabase_url, settings.supabase_key)
+        except StorageError as e:
+            p.error(str(e))
+        print(json.dumps(gaps.run(store), ensure_ascii=False, indent=1, default=str))
         return 0
     only = [x.strip() for x in args.only.split(",")] if args.only else None
     if only and (bad := set(only) - set(SOURCES)):

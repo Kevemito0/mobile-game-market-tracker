@@ -99,3 +99,4 @@ Embeddings, attribute suggestions with provenance, manual review and game groups
 [docs/INTELLIGENCE.md](docs/INTELLIGENCE.md). Next phases: [docs/ROADMAP.md](docs/ROADMAP.md).
 
 Mechanic intelligence (FP-Growth rules, rare combinations, Combination Explorer): [docs/MECHANICS.md](docs/MECHANICS.md).
+Market gap detection (Market opportunities page): [docs/MARKET_GAPS.md](docs/MARKET_GAPS.md).

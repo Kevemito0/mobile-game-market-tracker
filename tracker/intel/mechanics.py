@@ -151,6 +151,7 @@ def rare_pairs(tx: list[dict], single_dims: dict[str, str], min_expected: float,
 
 def run(store) -> dict:
     t0 = time.time()
+    derived = store.rpc("intel_derive_rules", {})          # core loops implied by other traits (0021)
     refresh = store.rpc("mech_refresh", {})
     cfg = refresh.pop("config", None) or {}
     single = refresh.pop("single_valued", None) or {}
@@ -160,7 +161,7 @@ def run(store) -> dict:
     params = {"min_count": min_count, "min_confidence": float(cfg.get("mech_min_confidence", 0.3)),
               "max_len": int(cfg.get("mech_max_len", 3)), "max_rules": int(cfg.get("mech_max_rules", 3000)),
               "rare_min_expected": float(cfg.get("mech_rare_min_expected", 5)), "rare_fdr": float(cfg.get("mech_rare_fdr", 0.10))}
-    stats: dict = {"refresh": status, "modes": {}}
+    stats: dict = {"refresh": status, "derived": derived, "modes": {}}
     run_id = None
     for mode in MODES:
         tx = _transactions(store, mode)

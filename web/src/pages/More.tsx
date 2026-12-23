@@ -9,6 +9,7 @@ const ITEMS = [
   { to: "/games", icon: "games", title: "Game explorer", text: "Every game we track, by store, genre, tag and release year." },
   { to: "/genres", icon: "genres", title: "Genres", text: "Genres, their subgenres, new releases and App Store vs Google Play." },
   { to: "/intelligence", icon: "intelligence", title: "Game intelligence", text: "What games are about, similar games, game groups, and checking AI suggestions." },
+  { to: "/market-gaps", icon: "gaps", title: "Market opportunities", text: "Groups of games that are few but well placed, missing traits and regional differences — with evidence and risks." },
   { to: "/mechanics", icon: "mechanics", title: "Mechanics", text: "Which gameplay traits are common, which go together, and which combinations are rare." },
   { to: "/turkiye", icon: "turkiye", title: "Türkiye", text: "Turkish App Store lists and how they compare with other countries." },
   { to: "/play", icon: "play", title: "Google Play", text: "Google's game lists in 11 countries, store details, and Android vs iOS." },
