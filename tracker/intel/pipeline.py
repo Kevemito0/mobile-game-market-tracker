@@ -211,6 +211,9 @@ def run(store, encoder, limit: int | None = None, full: bool = False, code_versi
                 stats["clusters"] = {"skipped": f"only {len(all_ids)} games with embeddings"}
             tick("clusters", t)
 
+        t = time.time()
+        stats["quality_rows"] = store.rpc("intel_snapshot_quality", {"run_id": run_id})
+        tick("quality", t)
         stats["duration_s"] = round(time.time() - t0, 1)
         store.rpc("intel_finish_run", {"run_id": run_id, "status": "success", "stats": stats})
         return {"run_id": run_id, **stats}

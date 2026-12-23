@@ -222,7 +222,7 @@ def test_quality_views(intel):
     as_user(db, VIEWER)
     val = db.execute("select count(*) from intel_verified_games where is_validation").fetchone()[0]
     q = db.execute("select support, tp, recall from intel_manual_quality where attr_key = 'match3' and method = 'keyword'").fetchone()
-    off = db.execute("select support, recall from intel_official_quality where eval_set = 'official_tags' and attr_key = 'match3' "
+    off = db.execute("select support, recall from intel_eval_latest where eval_set = 'official_tags' and attr_key = 'match3' "
                      "and method = 'keyword'").fetchone()
     reset(db)
     if val:

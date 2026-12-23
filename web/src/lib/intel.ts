@@ -130,7 +130,7 @@ export const intelApi = {
       .order("membership", { ascending: false }).limit(60));
   },
   async officialQuality(): Promise<Quality[]> {
-    const r = await db().from("intel_official_quality").select("*");
+    const r = await db().from("intel_eval_latest").select("*").in("eval_set", ["official_genre", "official_tags"]);
     if (missing(r.error)) return [];
     return must(r) as Quality[];
   },
