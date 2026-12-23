@@ -90,5 +90,6 @@ few thousand small rows, and Explorer calls take 3–13 ms on a production-sized
 
 - Traits are known for about a third of games (descriptions and store tags).
 - Rules describe the charted, tracked games (survivorship bias, Phase 3C.8).
-- Core loop is never "supported": keyword matching does not cover it, so it needs store data or a
-  person.
+- Core loops have no store tags: they are derived from other traits by rule (0021) or need keyword and
+  zero-shot to agree (3C.3.1).
+- Chart performance uses App Store positions only; other stores' rankings are not mixed in (0022).

@@ -178,7 +178,9 @@ function ClusterCard({ c, open, onToggle, all }: { c: Cluster; open: boolean; on
 // ---------------------------------------------------------------------------------------------
 function ReviewTab() {
   const q = useAsync(async () => {
-    const [can, rows] = await Promise.all([intelApi.canReview(), intelApi.queue(30)]);
+    const [can, first] = await Promise.all([intelApi.canReview(), intelApi.verifyQueue(30)]);
+    const rows = first.length ? first.map((r) => ({ app_id: r.app_id, why: r.reasons.join(" · "), n: r.candidates.length + r.unconfirmed.length }))
+      : (await intelApi.queue(30)).map((r) => ({ app_id: r.app_id, why: r.best_rank ? `Best rank today #${r.best_rank}` : "", n: r.suggestions }));
     const cat = await api.catalogFor(rows.map((r) => r.app_id));
     return { can, rows, cat: new Map(cat.map((c) => [c.app_id, c])) };
   }, []);
@@ -188,7 +190,7 @@ function ReviewTab() {
       {(d) => (
         <div className="space-y-3">
           {!d.can && <Note>You can look, but only people with reviewer access can confirm or correct suggestions. The owner can grant it.</Note>}
-          <Note>Popular games come first. Open a game, check its store page if unsure, then mark each AI suggestion ✓ or ✕ and add what is missing. When the mechanics list is complete, press “I checked every mechanic”. One in four fully checked games is kept aside to measure accuracy; the rest teach the AI.</Note>
+          <Note>Games are ordered by how much a check helps: visible on many charts, used in market findings, and still uncertain. Open a game, check its store page if unsure, then mark each AI suggestion ✓ or ✕ and add what is missing. When the mechanics list is complete, press “I checked every mechanic”. One in four fully checked games is kept aside to measure accuracy; the rest teach the AI.</Note>
           {sel != null && <GameDNA appId={sel} reviewMode onReviewed={() => q.reload()} />}
           {d.rows.length ? (
             <Card pad={false}>
@@ -202,9 +204,9 @@ function ReviewTab() {
                         <GameIcon src={c?.icon} name={c?.canonical_name ?? String(r.app_id)} size={36} />
                         <span className="min-w-0 flex-1">
                           <span className="block truncate font-semibold">{c?.canonical_name ?? `App ${r.app_id}`}</span>
-                          <span className="block truncate text-xs text-muted">{storeName(r.store_id)}{r.best_rank ? ` · best rank today #${r.best_rank}` : ""}</span>
+                          <span className="block text-xs text-muted">{c ? `${storeName(c.store_id)} · ` : ""}{r.why}</span>
                         </span>
-                        <Badge tone="warn">{r.suggestions} to check</Badge>
+                        <Badge tone="warn">{r.n ? `${r.n} to check` : "Add traits"}</Badge>
                       </button>
                     </li>
                   );

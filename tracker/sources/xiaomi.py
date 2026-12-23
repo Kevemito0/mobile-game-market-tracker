@@ -2,6 +2,10 @@
 
 Ranking methodology is not published; rank = display order (rank_basis 'display_order').
 robots.txt Crawl-delay: 5 is enforced by tracker.config.HOST_INTERVALS.
+
+Detail pages (/details?id=..., allowed by robots.txt) give the game description, a few games per
+run and once per game: the list itself has names and genres only, so without them no mechanic of a
+Xiaomi game could ever be known.
 """
 from __future__ import annotations
 
@@ -10,7 +14,7 @@ import re
 from bs4 import BeautifulSoup
 
 from ..http import FetchError, HttpClient
-from ..models import AppInfo, ChartDef, ChartResult, Entry, SourceOutput, now_utc
+from ..models import AppInfo, ChartDef, ChartResult, Entry, SourceOutput, description_lang, now_utc
 
 STORE = "xiaomi_cn"
 BASE = "https://app.xiaomi.com"
@@ -34,7 +38,48 @@ def parse_list_page(html: str) -> list[tuple[str, str | None, str | None]]:
     return out
 
 
-def collect(http: HttpClient, charts: list[ChartDef]) -> SourceOutput:
+def parse_description(html: str) -> str | None:
+    """The introduction text of a detail page: the first text block. The second block is the
+    update note and is not used."""
+    p = BeautifulSoup(html, "lxml").select_one(".app-text p.pslide")
+    text = p.get_text("\n", strip=True) if p else ""
+    return text[:4000] or None
+
+
+def _descriptions(http: HttpClient, store, out: SourceOutput, limit: int) -> None:
+    if store is None or limit <= 0 or not hasattr(store, "store_description_queue"):
+        return
+    try:
+        queue = store.store_description_queue(STORE, limit)
+    except Exception as e:      # optional: the chart itself is already collected
+        out.notes.append(f"xiaomi description queue unavailable: {e}"[:200])
+        return
+    tried, found = [], 0
+    for pkg in queue:
+        try:
+            r = http.get(f"{BASE}/details", params={"id": pkg})
+            body = parse_description(r.text)
+        except FetchError as e:
+            if e.status == 404:
+                tried.append(pkg)
+                continue
+            out.notes.append(f"xiaomi descriptions stopped: {e}"[:200])
+            break
+        tried.append(pkg)
+        lang = description_lang(body)
+        if body and lang:
+            found += 1
+            out.assets.append({"store_id": STORE, "store_app_id": pkg, "country": "cn", "source_id": "xiaomi_html",
+                               "collected_at": now_utc().isoformat(), "media": [], "texts": [{"field": "description", "lang": lang, "body": body}]})
+    if tried:
+        out.notes.append(f"xiaomi descriptions: {len(tried)} pages, {found} descriptions found")
+        try:
+            store.record_description_attempts("cn", tried, STORE)
+        except Exception as e:
+            out.notes.append(f"xiaomi description attempts not recorded: {e}"[:200])
+
+
+def collect(http: HttpClient, charts: list[ChartDef], store=None, max_details: int = 0) -> SourceOutput:
     out = SourceOutput()
     for chart in charts:  # only 'game_top_list'
         collected_at = now_utc()
@@ -61,4 +106,5 @@ def collect(http: HttpClient, charts: list[ChartDef]) -> SourceOutput:
             out.apps.append(AppInfo(store_id=STORE, store_app_id=pkg, country="cn", source_id="xiaomi_html",
                                     collected_at=collected_at, name=name, genre=genre,
                                     store_url=f"{BASE}/details?id={pkg}"))
+    _descriptions(http, store, out, max_details)
     return out

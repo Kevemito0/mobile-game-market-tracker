@@ -50,6 +50,9 @@ def main(argv=None) -> int:
     g.add_argument("--no-clusters", action="store_true")
     sub.add_parser("mechanics", help="mechanic intelligence: transactions, association rules, rare combinations")
     sub.add_parser("gaps", help="market gap detection: supply, demand indicators, findings (after mechanics)")
+    h = sub.add_parser("health", help="how fresh every step of the daily pipeline is")
+    h.add_argument("--max-age", type=int, default=36, help="hours after which a step counts as stale")
+    h.add_argument("--step", default=None, help="only this step; exit code 1 when it is stale")
     args = p.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -90,6 +93,17 @@ def main(argv=None) -> int:
             p.error(str(e))
         print(json.dumps(gaps.run(store), ensure_ascii=False, indent=1, default=str))
         return 0
+    if args.cmd == "health":
+        try:
+            store = SupabaseStore(settings.supabase_url, settings.supabase_key)
+        except StorageError as e:
+            p.error(str(e))
+        rows = [r for r in store.pipeline_health(args.max_age).get("steps") or [] if args.step in (None, r["step"])]
+        for r in rows:
+            print(f"{'ok   ' if r['ok'] else 'STALE'} {r['step']:42s} {r['last_at'] or 'never':34s} {r['detail'] or ''}")
+            if not r["ok"] and args.step is None:
+                print(f"::warning::Stale or incomplete: {r['step']} (last {r['last_at'] or 'never'}; {r['detail'] or 'no detail'})")
+        return 0 if args.step is None or (rows and all(r["ok"] for r in rows)) else 1
     only = [x.strip() for x in args.only.split(",")] if args.only else None
     if only and (bad := set(only) - set(SOURCES)):
         p.error(f"unknown source group(s): {', '.join(sorted(bad))}")

@@ -6,8 +6,8 @@ import { useAsync } from "../lib/hooks";
 import { intelApi, type TaxAttr } from "../lib/intel";
 import { splitMarket, type Mode } from "../lib/mechanics";
 import {
-  COMP_LABEL, DEMAND_LABEL, FEAS_LABEL, GAP_TYPES, GRADE_ORDER, SCOPE_ORDER, f2, gapApi,
-  type Finding, type GapRun, type Grade, type Scope, type Segment, type SegType,
+  COMP_LABEL, DEMAND_LABEL, FEAS_LABEL, GAP_TYPES, QUALITY_PARTS, SCOPE_ORDER, atLeast, f2, gapApi, qualityFact,
+  type Finding, type GapRun, type Level, type Quality, type Scope, type Segment, type SegType,
 } from "../lib/gaps";
 import { countryName, date, num, storeName } from "../lib/format";
 import { Badge, Card, Chips, Empty, GameIcon, Help, Load, Note, Page, Section } from "../components/ui";
@@ -31,15 +31,28 @@ const scopeLabel = (s: string) => {
   return `${storeName(st)} · ${countryName(c)}`;
 };
 const segName = (s: { items: string[] }, tax: Tax) => s.items.map(tax.label).join(" + ");
-const GRADE_TONE: Record<Grade, "ok" | "info" | "warn" | "neutral"> = { A: "ok", B: "info", C: "warn", insufficient: "neutral" };
-const GRADE_HELP: Record<Grade, string> = {
-  A: "At least 20 games, 3 or more demand signals, mostly store-confirmed traits, not driven by one game.",
-  B: "At least 10 games and 2 demand signals, not driven by one game.",
-  C: "Small or AI-heavy sample, or one game carries the signal. Treat as a lead only.",
-  insufficient: "Too few games or demand signals to estimate.",
-};
-// three validated series slots for the three evidence grades
-const GRADE_COLOR: Record<string, string> = { A: "var(--s1)", B: "var(--s2)", C: "var(--s3)" };
+const LEVEL_TONE: Record<Level, "ok" | "info" | "warn" | "neutral"> = { high: "ok", medium: "info", low: "warn", none: "neutral" };
+const LEVEL_NAME: Record<Level, string> = { high: "High", medium: "Medium", low: "Low", none: "None" };
+// three validated series slots for the three sample sizes
+const SAMPLE_COLOR: Record<string, string> = { high: "var(--s1)", medium: "var(--s2)", low: "var(--s3)" };
+const sampleLevel = (s: { quality: Quality }) => s.quality.sample?.level ?? "none";
+
+function QualityPanel({ q }: { q: Quality }) {
+  return (
+    <ul className="grid grid-cols-1 gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2" aria-label="Evidence quality">
+      {QUALITY_PARTS.map((p) => {
+        const l = q[p.key]?.level ?? "none";
+        return (
+          <li key={p.key} className="flex items-start justify-between gap-3">
+            <span className="min-w-0"><span className="text-muted">{p.label}</span> <Help>{p.help}</Help><span className="block text-xs text-muted">{qualityFact(q, p.key)}</span></span>
+            <Badge tone={LEVEL_TONE[l]}>{LEVEL_NAME[l]}</Badge>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+type Keep = (s: { items: string[]; feas_scope?: Scope | null; quality: Quality }) => boolean;
 
 export default function MarketGaps() {
   const [sp, setSp] = useSearchParams();
@@ -50,7 +63,8 @@ export default function MarketGaps() {
   const genre = sp.get("genre") ?? "";
   const trait = sp.get("trait") ?? "";
   const maxScope = (sp.get("size") as Scope) || "";
-  const minGrade = (sp.get("grade") as Grade) || "";
+  const minSample = (sp.get("sample") as Level) || "";
+  const minCls = (sp.get("certain") as Level) || "";
   const run = useAsync(() => gapApi.run(), []);
   const tax = useTaxonomy();
   const scopes = useAsync(() => gapApi.scopes(mode), [mode]);
@@ -58,10 +72,10 @@ export default function MarketGaps() {
   const segs = useAsync(() => gapApi.segments(mode, scope, [effectiveType]), [mode, scope, effectiveType]);
   const findings = useAsync(() => gapApi.findings(mode), [mode]);
 
-  const keep = (s: { items: string[]; feas_scope?: Scope | null; evidence_grade?: Grade | null }): boolean =>
+  const keep: Keep = (s) =>
     (!genre || s.items.includes(genre)) && (!trait || s.items.includes(trait)) &&
     (!maxScope || (!!s.feas_scope && SCOPE_ORDER.indexOf(s.feas_scope) <= SCOPE_ORDER.indexOf(maxScope))) &&
-    (!minGrade || (!!s.evidence_grade && GRADE_ORDER.indexOf(s.evidence_grade) <= GRADE_ORDER.indexOf(minGrade)));
+    (!minSample || atLeast(s.quality.sample?.level, minSample)) && (!minCls || atLeast(s.quality.classification?.level, minCls));
   const shown = (segs.data ?? []).filter(keep);
   const genres = useMemo(() => [...new Set((segs.data ?? []).flatMap((s) => s.items.filter((x) => x.startsWith("genre_"))))].sort(), [segs.data]);
   const traits = useMemo(() => [...new Set((segs.data ?? []).flatMap((s) => s.items.filter((x) => !x.startsWith("genre_"))))]
@@ -96,8 +110,10 @@ export default function MarketGaps() {
         <Select label="Largest project size" value={maxScope} onChange={(v) => set("size", v)}
           options={[{ value: "", label: "Any size" }, { value: "S", label: "S — solo, weeks" }, { value: "M", label: "M — small team, months" },
             { value: "L", label: "L — studio team" }, { value: "XL", label: "XL — large team" }]} />
-        <Select label="Evidence quality" value={minGrade} onChange={(v) => set("grade", v)}
-          options={[{ value: "", label: "Any" }, { value: "A", label: "A only" }, { value: "B", label: "B or better" }, { value: "C", label: "C or better (hide insufficient)" }]} />
+        <Select label="Sample size" value={minSample} onChange={(v) => set("sample", v)}
+          options={[{ value: "", label: "Any" }, { value: "high", label: "High (50+ games)" }, { value: "medium", label: "Medium or better (20+ games)" }]} />
+        <Select label="How certain the traits are" value={minCls} onChange={(v) => set("certain", v)}
+          options={[{ value: "", label: "Any" }, { value: "high", label: "High (also checked by hand)" }, { value: "medium", label: "Medium or better (mostly store-stated)" }]} />
       </div>
       {scope !== "all" && <p className="text-sm text-muted">Combinations and genre + trait are compared across all tracked games only (market samples are too small).</p>}
 
@@ -105,20 +121,22 @@ export default function MarketGaps() {
         <>
           <Section title="Demand vs competition" hint="Each dot is a group of games. Up = stronger store positions; left = fewer, less crowded games. Tap a dot for details.">
             <Load q={segs} rows={4}>
-              {() => <MapChart segs={shown} tax={tax} picked={picked} onPick={setPicked} />}
+              {() => shown.length && shown.every((s) => s.demand_status === "no_ranking_source" || s.demand_status === "too_few_games") && shown.some((s) => s.demand_status === "no_ranking_source")
+                ? <SupplyOnly segs={shown} scope={scope} tax={tax} onPick={setPicked} />
+                : <MapChart segs={shown} tax={tax} picked={picked} onPick={setPicked} />}
             </Load>
             {sel && <SegmentDetail s={sel} tax={tax} onClose={() => setPicked(null)} />}
           </Section>
 
           <Section title="Findings" hint="Patterns that passed the statistical checks. Each card says why it was flagged and why it may be wrong.">
             <Load q={findings} rows={4}>
-              {(f) => <FindingsList all={f.filter((x) => x.scope === "all" || !x.scope.startsWith("market:"))} keep={keep} tax={tax} />}
+              {(f) => <FindingsList all={f.filter((x) => x.is_primary && !x.gap_type.startsWith("regional"))} keep={keep} tax={tax} />}
             </Load>
           </Section>
 
-          <Section title="Regional differences" hint="Traits that are rarer or more common among one market's charted games than in the other markets.">
+          <Section title="Regional differences" hint="Traits that are rarer or more common among one country's charted games than in the other countries of the same store.">
             <Load q={findings} rows={3}>
-              {(f) => <Regional all={f.filter((x) => x.scope.startsWith("market:"))} keep={keep} tax={tax} />}
+              {(f) => <Regional all={f.filter((x) => x.is_primary && x.gap_type.startsWith("regional"))} keep={keep} tax={tax} />}
             </Load>
           </Section>
 
@@ -153,7 +171,7 @@ function RunLine({ r, mode }: { r: GapRun; mode: Mode }) {
   return (
     <p className="text-sm text-muted">
       {num(m?.games ?? 0)} of {num(r.stats.games)} games have known traits ({Math.round((m?.coverage_all ?? 0) * 100)}%) ·
-      {" "}{num(m?.with_demand_index ?? 0)} groups with enough data · {r.stats.history.chart_days} days of chart history · updated {date(r.created_at)}
+      {" "}{num(m?.with_demand_index ?? 0)} groups with enough data · {r.stats.history.ranking_days?.apple_app_store ?? r.stats.history.chart_days} days of App Store chart history · updated {date(r.created_at)}
       {" "}<Help>
         Each game counts once (App Store and Google Play twins merged). Games without known traits are left out — an unknown trait is
         never read as "the game does not have it".
@@ -162,12 +180,38 @@ function RunLine({ r, mode }: { r: GapRun; mode: Mode }) {
   );
 }
 
+/** A store without a ranking source: what is on offer there, and nothing about demand. */
+function SupplyOnly({ segs, scope, tax, onPick }: { segs: Segment[]; scope: string; tax: Tax; onPick: (k: string) => void }) {
+  const [all, setAll] = useState(false);
+  const rows = [...segs].sort((a, b) => b.n_games - a.n_games);
+  return (
+    <Card>
+      <p className="font-semibold">Demand cannot be measured in {scopeLabel(scope)}.</p>
+      <p className="mt-1 text-sm text-muted">
+        We have no real ranking from this store: its lists are picked by editors. Chart positions from another store are never used in
+        their place. Below is what is on offer. Tap a group for details, including how the same games do in other stores.
+      </p>
+      <ul className="mt-3 divide-y divide-line text-sm">
+        {rows.slice(0, all ? rows.length : 15).map((s) => (
+          <li key={s.items.join("|")}>
+            <button className="flex min-h-11 w-full flex-wrap items-center justify-between gap-x-3 py-1.5 text-left hover:bg-sunken" onClick={() => onPick(s.items.join("|"))}>
+              <span className="min-w-0 font-medium">{segName(s, tax)}</span>
+              <span className="tabular-nums text-muted">{num(s.n_games)} games · {num(s.developers)} developers</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {!all && rows.length > 15 && <button className="btn mt-2" onClick={() => setAll(true)}>Show all {rows.length}</button>}
+    </Card>
+  );
+}
+
 function MapChart({ segs, tax, picked, onPick }: { segs: Segment[]; tax: Tax; picked: string | null; onPick: (k: string) => void }) {
   const pts = segs.filter((s) => s.demand_index !== null && s.competition_index !== null)
-    .map((s) => ({ x: s.competition_index!, y: s.demand_index!, z: s.n_games, k: s.items.join("|"), name: segName(s, tax), g: s.evidence_grade, s }));
+    .map((s) => ({ x: s.competition_index!, y: s.demand_index!, z: s.n_games, k: s.items.join("|"), name: segName(s, tax), g: sampleLevel(s), s }));
   const hidden = segs.length - pts.length;
   if (!pts.length) return <Empty title="Not enough data for this view.">Groups need at least 5 games and 2 demand signals. Try "All tracked games" or wider evidence.</Empty>;
-  const byGrade = (["A", "B", "C"] as const).map((g) => ({ g, data: pts.filter((p) => p.g === g) }));
+  const bySample = (["high", "medium", "low"] as const).map((g) => ({ g, data: pts.filter((p) => p.g === g) }));
   return (
     <Card>
       <div className="h-[340px] w-full">
@@ -186,17 +230,17 @@ function MapChart({ segs, tax, picked, onPick }: { segs: Segment[]; tax: Tax; pi
                 <div className="rounded-xl border border-line bg-panel px-3 py-2 text-[13px] shadow">
                   <div className="font-semibold">{p.name}</div>
                   <div>{num(p.z)} games · demand {f2(p.y)} · competition {f2(p.x)}</div>
-                  <div className="text-muted">Evidence {p.g}{p.s.feas_scope ? ` · project size ${p.s.feas_scope}` : ""}</div>
+                  <div className="text-muted">{LEVEL_NAME[p.g]} sample size{p.s.feas_scope ? ` · project size ${p.s.feas_scope}` : ""}</div>
                 </div>
               );
             }} />
-            {byGrade.map(({ g, data }) => (
-              <Scatter key={g} name={`Evidence ${g}`} data={data} fill={GRADE_COLOR[g]} fillOpacity={0.75} stroke="var(--panel)" strokeWidth={2}
+            {bySample.map(({ g, data }) => (
+              <Scatter key={g} name={`${LEVEL_NAME[g]} sample size`} data={data} fill={SAMPLE_COLOR[g]} fillOpacity={0.75} stroke="var(--panel)" strokeWidth={2}
                 onClick={(d: { payload?: { k: string } }) => d?.payload && onPick(d.payload.k)}
                 shape={(props: { cx?: number; cy?: number; size?: number; payload?: { k: string } }) => {
                   const r = Math.max(5, Math.sqrt((props.size ?? 60) / Math.PI));
                   const on = props.payload?.k === picked;
-                  return <circle cx={props.cx} cy={props.cy} r={on ? r + 3 : r} fill={GRADE_COLOR[g]} fillOpacity={on ? 1 : 0.7}
+                  return <circle cx={props.cx} cy={props.cy} r={on ? r + 3 : r} fill={SAMPLE_COLOR[g]} fillOpacity={on ? 1 : 0.7}
                     stroke={on ? "var(--fg)" : "var(--panel)"} strokeWidth={2} style={{ cursor: "pointer" }} />;
                 }} />
             ))}
@@ -204,14 +248,15 @@ function MapChart({ segs, tax, picked, onPick }: { segs: Segment[]; tax: Tax; pi
         </ResponsiveContainer>
       </div>
       <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
-        {byGrade.map(({ g, data }) => (
-          <span key={g} className="inline-flex items-center gap-1.5"><span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: GRADE_COLOR[g] }} />Evidence {g} ({data.length})</span>
+        {bySample.map(({ g, data }) => (
+          <span key={g} className="inline-flex items-center gap-1.5"><span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: SAMPLE_COLOR[g] }} />{LEVEL_NAME[g]} sample size ({data.length})</span>
         ))}
         <span>Dot size = number of games</span>
         {hidden > 0 && <span>{hidden} groups too small to place</span>}
       </div>
       <p className="mt-2 text-xs text-muted">
         Both axes are percentiles among comparable groups (0 = lowest, 1 = highest), not scores. Top-left: few games with strong positions.
+        {" "}{segs[0]?.scope === "all" ? "Demand comes from the App Store only; the number of games counts every store." : "Everything here comes from this store only."}
       </p>
       <details className="mt-3 text-sm">
         <summary className="cursor-pointer text-muted">Show as a list</summary>
@@ -219,7 +264,7 @@ function MapChart({ segs, tax, picked, onPick }: { segs: Segment[]; tax: Tax; pi
           {[...pts].sort((a, b) => (b.y - b.x) - (a.y - a.x)).slice(0, 40).map((p) => (
             <li key={p.k} className="flex flex-wrap justify-between gap-2 py-1.5">
               <button className="min-w-0 text-left underline-offset-2 hover:underline" onClick={() => onPick(p.k)}>{p.name}</button>
-              <span className="tabular-nums text-muted">{num(p.z)} games · demand {f2(p.y)} · competition {f2(p.x)} · {p.g}</span>
+              <span className="tabular-nums text-muted">{num(p.z)} games · demand {f2(p.y)} · competition {f2(p.x)} · {LEVEL_NAME[p.g].toLowerCase()} sample</span>
             </li>
           ))}
         </ul>
@@ -286,20 +331,21 @@ function SegmentDetail({ s, tax, onClose }: { s: Segment; tax: Tax; onClose: () 
           <p className="text-sm text-muted">{scopeLabel(s.scope)} · {num(s.n_games)} of {num(s.population)} games</p>
         </div>
         <div className="flex items-center gap-2">
-          <Badge tone={GRADE_TONE[s.evidence_grade]}>Evidence {s.evidence_grade}</Badge>
           <button className="btn" onClick={onClose}>Close</button>
         </div>
       </div>
-      <p className="mt-2 text-sm text-muted">{GRADE_HELP[s.evidence_grade]}</p>
+      <div className="mt-3"><h4 className="mb-1 font-semibold">How solid is this?</h4><QualityPanel q={s.quality} /></div>
       <div className="mt-3 grid gap-4 md:grid-cols-2">
         <div>
           <h4 className="font-semibold">Demand signals {s.demand_index !== null && <span className="font-normal text-muted">· {f2(s.demand_index)} (90%: {f2(s.demand_low)}–{f2(s.demand_high)})</span>}</h4>
           <dl className="text-sm">
-            {Object.entries(DEMAND_LABEL).map(([k, l]) => {
+            {s.demand_status === "no_ranking_source" && <p className="py-1 text-muted">No real ranking exists for this store, so there is no demand estimate.</p>}
+            {Object.entries(DEMAND_LABEL).filter(([k]) => s.demand_status !== "no_ranking_source" || k === "rating_pct").map(([k, l]) => {
               const c = s.demand_components?.[k] as { value: number | null; percentile: number } | undefined;
-              return <Row key={k} k={l} v={c ? `${f2(c.value)} · pct ${f2(c.percentile)}` : "not enough data"} />;
+              return <Row key={k} k={l} v={c ? `${f2(c.value)} · higher than ${Math.round(c.percentile * 100)}% of groups` : "not enough data"} />;
             })}
-            <Row k="Top-10 positions" v={`${s.top10} of ${s.ranked} charted${s.top10_low !== null ? ` (95%: ${Math.round(s.top10_low * 100)}–${Math.round((s.top10_high ?? 0) * 100)}%)` : ""}`} />
+            {s.ranked !== null && <Row k="Top-10 positions" v={`${s.top10} of ${s.ranked} charted${s.top10_low !== null ? ` (95%: ${Math.round(s.top10_low * 100)}–${Math.round((s.top10_high ?? 0) * 100)}%)` : ""}`} />}
+            {s.rank_games !== null && s.rank_games < s.n_games && <Row k="Games these signals cover" v={`${num(s.rank_games)} of ${num(s.n_games)}`} help="Only games listed in the store with rankings. The others are left out, not counted as zero." />}
             {s.related_demand !== null && <Row k="Demand of its parts" v={f2(s.related_demand)} help="Mean demand of the single traits it is made of (context, not in the index)." />}
           </dl>
         </div>
@@ -311,14 +357,24 @@ function SegmentDetail({ s, tax, onClose }: { s: Segment; tax: Tax; onClose: () 
             <Row k="Largest developer share" v={s.top_developer_share === null ? "–" : `${Math.round(s.top_developer_share * 100)}%`} />
             <Row k="Released in 30 / 90 / 365 days" v={`${s.rel_30} / ${s.rel_90} / ${s.rel_365} (of ${s.rel_known} with a date)`} />
             <Row k={COMP_LABEL.density} v={f2(s.density)} help="Mean description similarity of each game to its 5 closest games in the group (0–1)." />
-            <Row k="Store-confirmed traits" v={`${Math.round(s.confirmed_share * 100)}% of games`} />
+            {!!s.twin_trait_share && <Row k="Traits known from another store" v={`${Math.round(s.twin_trait_share * 100)}% of games`} help="The same game (verified) states the trait in its listing in another store. Only what the game is comes from there, never how it performs." />}
           </dl>
         </div>
       </div>
       {s.single_game_driven && <div className="mt-3"><Note tone="warn">One game carries much of this group's demand signal: leaving it out lowers the index by {f2(s.loo_drop)}.</Note></div>}
+      {s.cross_store && Object.values(s.cross_store).some((c) => c.ranked > 0) && (
+        <div className="mt-3 rounded-xl border border-dashed border-line px-3 py-2 text-sm">
+          <p><b>For comparison: the same games in other stores</b> <span className="text-muted">(not used in any number above)</span></p>
+          <ul className="mt-1 text-muted">
+            {Object.entries(s.cross_store).filter(([, c]) => c.ranked > 0).map(([st, c]) => (
+              <li key={st}>{storeName(st)}: {num(c.games)} of these games are also there; {num(c.ranked)} are on a ranking chart, {num(c.top10)} in a top 10</li>
+            ))}
+          </ul>
+        </div>
+      )}
       <h4 className="mt-4 font-semibold">Can a small team build it?</h4>
       <Feasibility s={s} />
-      <h4 className="mt-4 font-semibold">Best-placed games in this group</h4>
+      <h4 className="mt-4 font-semibold">{s.ranked === null ? "Most-rated games in this group" : "Best-placed games in this group"}</h4>
       <Games ids={s.comparable.slice(0, 8)} />
       {traits.length > 0 && traits.length <= 6 && (
         <p className="mt-3 text-sm"><Link className="underline" to={`/mechanics?tab=combos&traits=${traits.join(",")}`}>Open in the combination explorer →</Link></p>
@@ -333,7 +389,7 @@ function FindingCard({ f, tax }: { f: Finding; tax: Tax }) {
     <Card>
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone="info">{t.label}</Badge>
-        {f.evidence_grade && <Badge tone={GRADE_TONE[f.evidence_grade]}>Evidence {f.evidence_grade}</Badge>}
+        {f.group_size > 1 && <Badge>{f.group_size} related findings, counted once</Badge>}
         {f.stability !== null && <Badge tone={f.stability >= 0.7 ? "ok" : "warn"}>Holds in {Math.round(f.stability * 100)}% of checks</Badge>}
         {f.feas_scope && <Badge>Size {f.feas_scope}</Badge>}
         <span className="text-xs text-muted">{scopeLabel(f.scope)}</span>
@@ -341,11 +397,15 @@ function FindingCard({ f, tax }: { f: Finding; tax: Tax }) {
       <h3 className="mt-2 text-lg font-semibold">{f.gap_type === "regional_gap" || f.gap_type === "regional_strength" ? f.title : f.items.map(tax.label).join(" + ")}
         {f.genre && f.gap_type === "missing_in_related_genre" && <span className="font-normal text-muted"> (in {tax.label(f.genre)})</span>}</h3>
       <p className="mt-1 text-[15px]">{f.explanation}</p>
+      {f.related.length > 0 && (
+        <p className="mt-1 text-sm text-muted">Same evidence seen another way: {f.related.map((r) => `${r.items.map(tax.label).join(" + ")}${r.scope === f.scope ? "" : ` (${scopeLabel(r.scope)})`}`).join("; ")}.</p>
+      )}
       <dl className="mt-2 grid grid-cols-1 gap-x-6 text-sm sm:grid-cols-2">
         {f.n !== null && <Row k="Sample" v={`${num(f.n)} games`} />}
         {f.effect !== null && <Row k={f.gap_type === "high_demand_low_supply" ? "Demand index" : "Ratio"} v={`${f2(f.effect)}${f.ci_low !== null ? ` (${f2(f.ci_low)}–${f2(f.ci_high)})` : ""}`} />}
         {f.q_value !== null && <Row k="False-discovery adjusted p" v={f.q_value < 0.001 ? "<0.001" : f2(f.q_value)} help="Benjamini-Hochberg q-value: the expected share of false alarms among findings at this level." />}
       </dl>
+      <div className="mt-3"><p className="mb-1 text-sm font-semibold">How solid is this?</p><QualityPanel q={f.quality} /></div>
       {f.diagnostics && <Diagnosis d={f.diagnostics} tax={tax} />}
       <details className="mt-3 text-sm" open={f.risks.length <= 3}>
         <summary className="cursor-pointer font-semibold">Why this may be wrong ({f.risks.length})</summary>
@@ -375,7 +435,7 @@ function Diagnosis({ d, tax }: { d: NonNullable<Finding["diagnostics"]>; tax: Ta
   );
 }
 
-function FindingsList({ all, keep, tax }: { all: Finding[]; keep: (s: { items: string[]; feas_scope?: Scope | null; evidence_grade?: Grade | null }) => boolean; tax: Tax }) {
+function FindingsList({ all, keep, tax }: { all: Finding[]; keep: Keep; tax: Tax }) {
   const types = Object.keys(GAP_TYPES).filter((t) => !t.startsWith("regional") && all.some((f) => f.gap_type === t));
   const [type, setType] = useState<string>("");
   const rows = all.filter((f) => keep(f) && (!type || f.gap_type === type));
@@ -392,7 +452,7 @@ function FindingsList({ all, keep, tax }: { all: Finding[]; keep: (s: { items: s
   );
 }
 
-function Regional({ all, keep, tax }: { all: Finding[]; keep: (s: { items: string[]; feas_scope?: Scope | null; evidence_grade?: Grade | null }) => boolean; tax: Tax }) {
+function Regional({ all, keep, tax }: { all: Finding[]; keep: Keep; tax: Tax }) {
   const markets = [...new Set(all.map((f) => f.scope.slice(7)))].sort();
   const [m, setM] = useState<string>(markets.includes("apple_app_store:tr") ? "apple_app_store:tr" : markets[0] ?? "");
   if (!markets.length) return <Empty title="No regional differences passed the checks." />;
@@ -424,7 +484,8 @@ function RegionalList({ title, rows, tax }: { title: string; rows: Finding[]; ta
               <li key={f.finding_id} className="py-2">
                 <div className="flex flex-wrap justify-between gap-2"><b>{tax.label(f.items[0])}</b>
                   <span className="tabular-nums text-muted">{Math.round(e.share * 100)}% here vs {Math.round(e.other_share * 100)}% elsewhere</span></div>
-                <div className="text-muted">{e.games} of {e.market_games} charted games · ratio {f2(f.effect)} ({f2(f.ci_low)}–{f2(f.ci_high)}) · evidence {f.evidence_grade}</div>
+                <div className="text-muted">{e.games} of {e.market_games} charted games · ratio {f2(f.effect)} ({f2(f.ci_low)}–{f2(f.ci_high)}) · {LEVEL_NAME[sampleLevel(f)].toLowerCase()} sample</div>
+                {f.related.length > 0 && <div className="text-xs text-muted">Counted once with: {f.related.map((r) => r.items.map(tax.label).join(" + ")).join(", ")}</div>}
               </li>
             );
           })}
@@ -483,8 +544,9 @@ function Coverage({ r, mode }: { r: GapRun; mode: Mode }) {
           <Row k="Games with known traits" v={`${num(m?.games ?? 0)} of ${num(r.stats.games)} (${Math.round((m?.coverage_all ?? 0) * 100)}%)`} />
           <Row k="Games with a description" v={num(r.stats.with_text)} />
           <Row k="Games with a similarity fingerprint" v={num(r.stats.with_embeddings)} />
-          <Row k="Collected chart days" v={r.stats.history.chart_days} />
-          <Row k="Days of rating counts" v={r.stats.history.rating_days} />
+          {Object.entries(r.stats.history.ranking_days ?? {}).map(([st, d]) => <Row key={st} k={`Ranking days · ${storeName(st)}`} v={d} />)}
+          <Row k="Ranking days · Google Play" v="no ranking source" />
+          <Row k="Games with ratings a week apart" v={num(Object.values(r.stats.history.rating_repeat_games ?? {}).reduce((a, b) => a + b, 0))} help="Rating growth needs two readings of the same game at least 7 days apart." />
           <Row k="Player reviews collected" v={num(r.stats.history.review_count)} />
         </dl>
       </Card>

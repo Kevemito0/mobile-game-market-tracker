@@ -59,6 +59,14 @@ keywords in several languages, and the store tags that state it. The 0007 mechan
 reused, so verified `game_mechanics` rows count as manual labels. Changing the taxonomy changes
 its version, and every game is classified again.
 
+Phase 3C.3.1 added phrases in Turkish, German, French, Spanish, Italian, Japanese and Korean and phrases
+for core loops (`tracker/intel/keywords_i18n.py`), plus five core loops. The rule that a trait needs store
+data, a check, or two agreeing methods is unchanged. `tools/eval_keywords.py` compares the lists with
+the traits stores state (a lower bound of precision, since stores list few tags): with zero-shot
+agreement the old lists matched 48.5 % and the extended lists 48.9 %; keyword alone 21.5 % and 21.4 %.
+Everyday words that lowered it (war, wizard, magical, piano, police …) were removed. Core loops
+have no store tags, so their phrases could not be measured this way.
+
 ## 4. Pipeline and methods
 
 Text = store name + preferred description (English first), cut into passages of ≤ 400 Latin /

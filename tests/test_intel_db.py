@@ -109,6 +109,16 @@ def test_keywords_whole_words_and_case_rules():
     assert keyword_hits("这是一款三消游戏", ["三消"])[0][1] == "这是一款三消游戏"
 
 
+def test_keywords_cover_the_store_languages_and_core_loops():
+    attrs = {a["key"]: a for a in taxonomy.attributes()}
+    for text, key in (("Löse knifflige Denkspiele", "logic_puzzles"), ("Un jeu de mots croisés", "word"), ("Juego de defensa de torres", "tower_defense"),
+                      ("Kule savunma oyunu", "tower_defense"), ("本格タワーディフェンス", "tower_defense"), ("방치형 RPG", "idle"),
+                      ("Build your city and expand", "loop_build_produce_expand"), ("Serve customers fast", "loop_serve_earn_upgrade")):
+        assert keyword_hits(text, attrs[key]["keywords"]), key
+    # everyday words that agreed poorly with the store tags stay out
+    assert not keyword_hits("A magical war with a wizard", attrs["fantasy"]["keywords"] + attrs["military"]["keywords"])
+
+
 def test_taxonomy_is_consistent():
     attrs = taxonomy.attributes()
     keys = [a["key"] for a in attrs]

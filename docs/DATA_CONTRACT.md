@@ -55,3 +55,14 @@ The dashboard checks whether a relation exists before using it. Pages that depen
 - Show NULL as "—", or as "no data" with the reason. Never show it as 0.
 - Label estimated values (`estimates`) as estimates. Today only AppBrain produces them, and AppBrain is disabled.
 - Empty trend lists explain why, using `analytics_history_coverage`.
+
+## Freshness and cadence (0022)
+
+`python -m tracker health` (`pipeline_health()`) lists the last success of every daily step; the *Game
+intelligence* workflow prints it after each run. That workflow runs after the translation (also when the
+translation failed) and has a 17:41 UTC safety run that stops when the day's analysis already exists.
+
+* Rankings: daily. Google Play has none.
+* App Store ratings: the D1 request cap covers a few storefronts a day. The first storefront rotates
+  daily, so each one is refreshed about weekly. A day without a new rating is not a rating of zero.
+* Xiaomi descriptions: up to `XIAOMI_MAX_DETAILS` (40) detail pages per run, once per game.

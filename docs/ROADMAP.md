@@ -20,6 +20,8 @@ database requests; RLS and private sign-in stay as they are.
 ## Phase 3C.3 Market gap analysis — built
 - See [MARKET_GAPS.md](MARKET_GAPS.md): observed supply, independent demand indicators, gap findings with
   tests, sensitivity and risks, feasibility heuristics, derived core loops, review infrastructure (disabled).
+- 3C.3.1 validation (migration 0022): store-specific evidence only, four separate quality levels, grouped
+  findings, verification queue, multilingual keywords, Xiaomi descriptions, integrity and freshness checks.
 
 ## Phase 3C.4 Opportunity scoring
 - Weights as specified (25/20/15/15/10/10/5), each component documented, configurable in a table,

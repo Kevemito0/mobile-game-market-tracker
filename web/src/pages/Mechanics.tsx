@@ -144,7 +144,7 @@ function OverviewTab({ mode, s, tax }: { mode: Mode; s: MechStatus; tax: Tax }) 
       <Compare mode={mode} tax={tax} facet="release" a="recent" title="Traits in recently released games"
         hint={`Released in the last ${s.recent_days} days (store release date) compared with all games with a known release date (${num(s.games_with_release)}).`}
         caveat="Only games that reached the tracked charts or store pages are included, so this describes visible new games, not every release." min={s.min_group} />
-      <Compare mode={mode} tax={tax} facet="rank" a="top" title={`Traits in highly ranked games (top ${s.top_rank})`}
+      <Compare mode={mode} tax={tax} facet="rank" a="top" title={`Traits in highly ranked App Store games (top ${s.top_rank})`}
         hint={`Best observed rank ${s.top_rank} or better on a ranking chart, compared with all games seen on ranking charts (${num(s.games_ranked)}).`}
         caveat="Ranks are store positions, not downloads or revenue. Google Play has no ranking charts here (editorial lists only)." min={s.min_group} />
       {s.games_with_presence > 0 ? (
@@ -316,7 +316,7 @@ function ComboResult({ c, tax, onSelect }: { c: Combo; tax: Tax; onSelect: (t: s
                       <span className="block truncate text-xs text-muted">{g.stores.map(storeName).join(" + ")}{g.genre ? ` · ${tax.label(g.genre)}` : ""}{g.release_date ? ` · released ${date(g.release_date)}` : ""}</span>
                     </span>
                     <span className="shrink-0 text-right text-xs text-muted">
-                      {g.best_rank != null ? <>best rank<span className="block font-semibold tabular-nums text-fg">#{g.best_rank}</span></> : "not on ranking charts"}
+                      {g.best_rank != null ? <>App Store best<span className="block font-semibold tabular-nums text-fg">#{g.best_rank}</span></> : "not on App Store charts"}
                     </span>
                   </Link>
                 </li>
@@ -329,7 +329,7 @@ function ComboResult({ c, tax, onSelect }: { c: Combo; tax: Tax; onSelect: (t: s
 
       {c.all_count > 0 && (
         <>
-          <Section title="Observed chart performance" hint="Of the games with all selected traits. Ranks are store positions, not downloads or revenue.">
+          <Section title="Observed chart performance" hint="App Store charts only (other stores rank differently and are not mixed in). Ranks are store positions, not downloads or revenue.">
             <Card>
               <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
                 <Stat k="On a ranking chart" v={`${num(perf.ranked)} of ${num(c.all_count)}`} />

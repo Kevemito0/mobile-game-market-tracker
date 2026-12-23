@@ -23,7 +23,7 @@ SOURCES = {
     "apple": ("apple_itunes_rss_legacy",
               lambda http, charts, s, st: apple.collect(http, charts, getattr(st, "fresh_lookups", None), st)),
     "taptap": ("taptap_html", lambda http, charts, s, st: taptap.collect(http, charts, s.taptap_max_details)),
-    "xiaomi": ("xiaomi_html", lambda http, charts, s, st: xiaomi.collect(http, charts)),
+    "xiaomi": ("xiaomi_html", lambda http, charts, s, st: xiaomi.collect(http, charts, st, s.xiaomi_max_details)),
     "9game": ("9game_html", lambda http, charts, s, st: ninegame.collect(http, charts)),
     "appbrain": ("appbrain_web", lambda http, charts, s, st: appbrain.collect(http, charts)),
     # no charts: detail pages, editorial lists and iOS links (google_play.py explains why)

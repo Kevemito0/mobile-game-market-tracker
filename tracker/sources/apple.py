@@ -125,6 +125,16 @@ def parse_lookup(data: dict, country: str, collected_at) -> list[AppInfo]:
     return out
 
 
+def rotated(countries: list[str], day: int, step: int = 3) -> list[str]:
+    """The same storefronts, starting `step` further every day (each one leads once in len() days
+    when step and len() have no common factor)."""
+    n = len(countries)
+    while n and any(step % f == 0 and n % f == 0 for f in range(2, step + 1)):
+        step += 1
+    k = day * step % n if n else 0
+    return countries[k:] + countries[:k]
+
+
 HOST = "itunes.apple.com"   # capped at 49 requests per run: config.HOST_REQUEST_LIMITS (D1)
 
 
@@ -161,8 +171,11 @@ def collect(http: HttpClient, charts: list[ChartDef], fresh=None, store=None,
     # Lookup enrichment: ratings, rating counts, genres for apps seen today, within the
     # per-run cap of decision D1. The HTTP client enforces the cap on every request,
     # retries included; apps past it keep their feed data only.
-    # Storefronts in catalog order; within one, chart order (top charts first).
-    for country, ids in ids_by_country.items():
+    # The cap covers only a few storefronts a day, so the first one rotates daily: every
+    # storefront gets a rating refresh about weekly (rating growth needs repeated readings of the
+    # same game). Within a storefront, chart order (top charts first).
+    for country in rotated(list(ids_by_country), now_utc().toordinal()):
+        ids = ids_by_country[country]
         if fresh is not None:
             try:
                 recent = fresh(country, ids)

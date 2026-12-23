@@ -246,6 +246,11 @@ OTHER = [
     ("core_loop", "loop_explore_quest_loot", "Explore, quest, loot", "explore the world, complete quests and get better loot", [], []),
     ("core_loop", "loop_match_compete_rank", "Play matches, rank up", "play short competitive matches and climb the ranks", [], []),
     ("core_loop", "loop_serve_earn_upgrade", "Serve, earn, upgrade", "serve customers or run a shop, earn money and upgrade the business", [], []),
+    ("core_loop", "loop_race_win_upgrade", "Race, win, upgrade", "race against opponents, win money and upgrade your vehicle", [], []),
+    ("core_loop", "loop_merge_order_unlock", "Merge, fulfil, unlock", "merge items to fulfil orders and unlock new areas", [], []),
+    ("core_loop", "loop_idle_earn_reinvest", "Earn idle, reinvest", "earn money automatically while away and reinvest it to earn faster", [], []),
+    ("core_loop", "loop_gather_craft_survive", "Gather, craft, survive", "gather resources, craft tools and shelter and survive another day", [], []),
+    ("core_loop", "loop_bet_spin_win", "Bet, spin, win", "bet virtual coins, spin and win more coins to unlock new machines", [], []),
     ("session", "short_sessions", "Short sessions", "quick sessions of a few minutes, play anytime", ["quick sessions", "a few minutes", "bite-sized", "short sessions", "quick games"], ["Parties rapides"]),
     ("session", "long_sessions", "Long sessions", "deep games meant for long play sessions", ["hours of gameplay", "hours of fun"], []),
     ("monetization", "free_to_play", "Free to play", "free to play game", ["free to play", "free-to-play", "免费"], []),
@@ -287,11 +292,12 @@ for dim, k, label, p, kw, tg in OTHER:
 
 
 def attributes() -> list[dict]:
+    from .keywords_i18n import extra
     out = []
     for dim, key, label, prompts, keywords, tags, parent, cat in _ROWS:
         out.append({"key": key, "dimension": dim, "category": cat, "parent": parent, "label": label,
                     "description": prompts[0] if prompts else None, "prompts": list(prompts),
-                    "keywords": list(keywords), "official_tags": list(tags), "multi": DIMENSIONS[dim][1]})
+                    "keywords": list(dict.fromkeys([*keywords, *extra(key)])), "official_tags": list(tags), "multi": DIMENSIONS[dim][1]})
     return out
 
 

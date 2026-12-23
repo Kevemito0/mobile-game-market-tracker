@@ -82,3 +82,5 @@ class Settings:
     timeout_s: int = 30
     max_retries: int = 2
     taptap_max_details: int = 80
+    # Xiaomi detail pages (game description) per run; 5 s apart (robots.txt Crawl-delay)
+    xiaomi_max_details: int = field(default_factory=lambda: int(os.environ.get("XIAOMI_MAX_DETAILS", "40")))

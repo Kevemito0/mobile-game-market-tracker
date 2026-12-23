@@ -16,6 +16,8 @@ export interface Coverage {
   fully_reviewed: number; validation_games: number; decisions: number; last_run: string | null;
 }
 export interface QueueRow { app_id: number; store_id: string; suggestions: number; keyword_suggestions: number; suggested_at: string; best_rank: number | null; fully_reviewed: boolean }
+/** Manual verification queue (0022): influence x uncertainty, computed by the market gap job. */
+export interface VerifyRow { app_id: number; position: number; priority: number; findings: number; unconfirmed: string[]; candidates: string[]; reasons: string[] }
 export interface Cluster {
   run_id: number; cluster_id: number; size: number; suggested_name: string; keywords: string[];
   genre_distribution: { genre: string; games: number; share: number }[];
@@ -113,6 +115,16 @@ export const intelApi = {
       .order("best_rank", { ascending: true, nullsFirst: false }).order("suggestions", { ascending: false }).limit(limit);
     if (missing(r.error)) return [];
     return must(r) as QueueRow[];
+  },
+  /** Games whose check helps most first; games checked since the last run are left out. */
+  async verifyQueue(limit = 30): Promise<VerifyRow[]> {
+    const r = await db().from("intel_verification_queue").select("app_id,position,priority,findings,unconfirmed,candidates,reasons").order("position").limit(limit * 2);
+    if (missing(r.error)) return [];
+    const rows = must(r) as VerifyRow[];
+    if (!rows.length) return [];
+    const v = await db().from("intel_verified_games").select("app_id").in("app_id", rows.map((x) => x.app_id));
+    const done = new Set(((v.data ?? []) as { app_id: number }[]).map((x) => x.app_id));
+    return rows.filter((x) => !done.has(x.app_id)).slice(0, limit);
   },
   async review(appId: number, decisions: { attr_key: string; decision: Decision; note?: string }[], fullyReviewed = false, dimensions?: string[]):
     Promise<{ decisions: number; fully_reviewed: boolean; validation: boolean | null }> {

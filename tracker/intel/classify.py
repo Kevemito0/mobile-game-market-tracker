@@ -22,7 +22,7 @@ from .text import keyword_hits, trim
 # scipy/sklearn version mismatch notice from LogisticRegression (lbfgs "iprint"); harmless
 warnings.filterwarnings("ignore", message="Unknown solver options")
 
-NO_KEYWORD_DIMS = {"genre", "core_loop"}      # genre comes from the store; loops need a whole description
+NO_KEYWORD_DIMS = {"genre"}      # genre comes from the store
 
 
 @dataclass

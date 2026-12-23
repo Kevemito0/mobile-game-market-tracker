@@ -231,3 +231,41 @@ def test_taptap_app_page_media(fixture_text):
     d = taptap.parse_app_page(fixture_text("taptap_app.html"))
     assert 1 <= len(d["screenshots"]) <= 8 and all(u.startswith("https://") for u in d["screenshots"])
     assert d["description"] and "白银之城" in d["description"]
+
+
+def test_xiaomi_description_uses_the_introduction_not_the_update_note():
+    html = '<div class="app-text"><h3>Intro</h3><p class="pslide">经营农场。<br>种植作物。</p><h3>New</h3><p class="pslide">优化游戏内容</p></div>'
+    assert xiaomi.parse_description(html) == "经营农场。\n种植作物。"
+    assert xiaomi.parse_description("<div></div>") is None
+
+
+def test_xiaomi_descriptions_are_fetched_once_and_attempts_recorded():
+    from tracker.models import SourceOutput
+    from tracker.http import FetchError
+
+    class Http:
+        def get(self, url, params=None):
+            if params["id"] == "gone":
+                raise FetchError("not found", 404)
+            if params["id"] == "blocked":
+                raise FetchError("blocked", 403)
+            return type("R", (), {"text": '<div class="app-text"><p class="pslide">经营农场，种植作物。</p></div>'})()
+
+    class Store:
+        def store_description_queue(self, store_id, limit):
+            assert (store_id, limit) == ("xiaomi_cn", 5)
+            return ["a", "gone", "blocked", "never"]
+
+        def record_description_attempts(self, country, ids, store_id):
+            self.rec = (country, ids, store_id)
+    out, st = SourceOutput(), Store()
+    xiaomi._descriptions(Http(), st, out, 5)
+    assert [a["store_app_id"] for a in out.assets] == ["a"] and out.assets[0]["texts"][0]["lang"] == "zh"
+    assert st.rec == ("cn", ["a", "gone"], "xiaomi_cn")            # stops at a block and does not record it
+
+
+def test_apple_lookup_storefronts_rotate():
+    for c in (list("abcdefghij"), list("abcdefghi"), ["us"]):
+        assert sorted(apple.rotated(c, d)[0] for d in range(len(c))) == c
+        assert sorted(apple.rotated(c, 5)) == c
+    assert apple.rotated([], 3) == []

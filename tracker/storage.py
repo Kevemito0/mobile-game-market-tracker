@@ -107,8 +107,15 @@ class RpcStore:
         """App Store games with no description yet (migration 0011), best-charting first."""
         return self.rpc("apple_description_queue", {"limit": limit}) or []
 
-    def record_description_attempts(self, country: str, ids: list[str]) -> None:
-        self.rpc("record_description_attempts", {"store_id": "apple_app_store", "country": country, "ids": ids})
+    def record_description_attempts(self, country: str, ids: list[str], store_id: str = "apple_app_store") -> None:
+        self.rpc("record_description_attempts", {"store_id": store_id, "country": country, "ids": ids})
+
+    def store_description_queue(self, store_id: str, limit: int) -> list[str]:
+        """Listings of one store that have no description yet (migration 0022)."""
+        return self.rpc("store_description_queue", {"store_id": store_id, "limit": limit}) or []
+
+    def pipeline_health(self, max_age_hours: int = 36) -> dict:
+        return self.rpc("pipeline_health", {"max_age_hours": max_age_hours}) or {}
 
     def save_featured(self, run_id: int, pages: list[dict]) -> dict:
         """Google Play editorial collections (migration 0010)."""

@@ -8,6 +8,10 @@ on:
   workflow_run:
     workflows: ["Translate Chinese names"]
     types: [completed]
+  # Safety net: the job above is a chain (collection -> translation -> this). If the chain broke,
+  # this run does the analysis; when today's results exist it stops after the first check.
+  schedule:
+    - cron: "41 17 * * *"
   workflow_dispatch:
     inputs:
       full:
@@ -28,7 +32,9 @@ concurrency:
 
 jobs:
   intel:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    # a failed translation must not stop the analysis (it does not depend on it); "skipped" means the
+    # collection itself failed, so there is nothing new
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'failure'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
@@ -42,16 +48,31 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
+      - name: Is today's analysis already done?
+        id: need
+        run: |
+          set -euo pipefail
+          run=true
+          if [ "$EVENT" = "schedule" ]; then
+            pip install -q -r requirements.txt
+            if python -m tracker health --step "market gaps" --max-age 14; then run=false; fi
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+        env:
+          EVENT: ${{ github.event_name }}
       - name: Install (CPU-only torch)
+        if: steps.need.outputs.run == 'true'
         run: |
           pip install "torch==2.5.*" --index-url https://download.pytorch.org/whl/cpu
           pip install -r requirements.txt -r requirements-intel.txt
       - name: Model cache
+        if: steps.need.outputs.run == 'true'
         uses: actions/cache@v4
         with:
           path: .hf
           key: st-paraphrase-multilingual-MiniLM-L12-v2
       - name: Analyse
+        if: steps.need.outputs.run == 'true'
         run: |
           set -euo pipefail
           args=()
@@ -64,12 +85,20 @@ jobs:
           FULL: ${{ inputs.full }}
           LIMIT: ${{ inputs.limit }}
       - name: Mechanic intelligence
+        if: steps.need.outputs.run == 'true'
         run: |
           set -euo pipefail
           python -m tracker mechanics | tee mech.json
           { echo '### Mechanic intelligence'; echo '```json'; head -c 6000 mech.json; echo; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Market gaps
+        if: steps.need.outputs.run == 'true'
         run: |
           set -euo pipefail
           python -m tracker gaps | tee gaps.json
           { echo '### Market gaps'; echo '```json'; head -c 6000 gaps.json; echo; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Pipeline freshness
+        if: always() && steps.need.outputs.run == 'true'
+        run: |
+          set -euo pipefail
+          python -m tracker health | tee health.txt
+          { echo '### Pipeline freshness'; echo '```'; grep -v '^::' health.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
