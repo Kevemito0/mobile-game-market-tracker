@@ -9,11 +9,13 @@ predictions or confidence; raw similarity is never shown as a probability; manua
 never overwritten; correlation is not causation; heavy computation runs in GitHub Actions, not in
 database requests; RLS and private sign-in stay as they are.
 
-## Phase 3C.2 Mechanic intelligence
-- Mechanic co-occurrence and FP-Growth frequent sets / association rules (support, confidence, lift)
-  over *verified and official* mechanics first; machine-inferred sets reported separately.
-- Mechanic prevalence by genre, store and country chart; change over time once history allows.
-- Needs: a few hundred fully checked games for reliable rules. Until then: show counts, not rules.
+## Phase 3C.2 Mechanic intelligence — built (migration 0019, docs/MECHANICS.md)
+- Done: one transaction per distinct game (verified App Store / Google Play twins merged), two
+  evidence modes, FP-Growth + rules (support, confidence, lift, leverage, conviction), shares by
+  genre / chart market / store / recent releases / top-ranked, rare-pair test against a
+  genre × store baseline with Benjamini-Hochberg, Combination Explorer.
+- Waiting for data: fastest-growing traits (needs 28 collected days) and sustained chart presence
+  (needs 14 days per game). Both switch on automatically.
 
 ## Phase 3C.3 Market gap analysis
 - Genre × mechanic × setting cells: how many tracked games, how many charting, rank strength.

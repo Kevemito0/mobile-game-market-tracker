@@ -27,7 +27,9 @@ DASHBOARD_FUNCTIONS = {"is_dashboard_user", "dashboard_status", "analytics_cfg",
                        "af_in", "af_day", "analytics_genre_history", "analytics_genre_by_country", "analytics_release_counts",
                        "analytics_entries_after_release", "analytics_rank_movement", "analytics_country_games", "analytics_coverage",
                        # 0015: similar games (caller's rights, RLS); intel_review checks can_review_intel() itself
-                       "can_review_intel", "intel_similar_games", "intel_review"}
+                       "can_review_intel", "intel_similar_games", "intel_review",
+                       # 0019: combination explorer (caller's rights, checks is_dashboard_user itself)
+                       "mech_combo"}
 
 
 @contextmanager

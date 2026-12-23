@@ -48,6 +48,7 @@ def main(argv=None) -> int:
     g.add_argument("--limit", type=int, default=None, help="most games to process in this run")
     g.add_argument("--full", action="store_true", help="process every game again")
     g.add_argument("--no-clusters", action="store_true")
+    sub.add_parser("mechanics", help="mechanic intelligence: transactions, association rules, rare combinations")
     args = p.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -71,6 +72,14 @@ def main(argv=None) -> int:
         summary = pipeline.run(store, enc, limit=args.limit, full=args.full, code_version=_code_version(),
                                clusters=not args.no_clusters)
         print(json.dumps(summary, ensure_ascii=False, indent=1, default=str))
+        return 0
+    if args.cmd == "mechanics":
+        from .intel import mechanics
+        try:
+            store = SupabaseStore(settings.supabase_url, settings.supabase_key)
+        except StorageError as e:
+            p.error(str(e))
+        print(json.dumps(mechanics.run(store), ensure_ascii=False, indent=1, default=str))
         return 0
     only = [x.strip() for x in args.only.split(",")] if args.only else None
     if only and (bad := set(only) - set(SOURCES)):

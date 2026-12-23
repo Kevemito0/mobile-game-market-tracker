@@ -89,7 +89,9 @@ RPC_FUNCTIONS = {"start_collection_run", "finish_collection_run", "ingest_chart_
                  # 0011: description queue, external match suggestions (service role)
                  "apple_description_queue", "record_description_attempts", "refresh_external_matches",
                  # 0013: precomputed dashboard tables (service role)
-                 "refresh_dashboard_cache"}
+                 "refresh_dashboard_cache",
+                 # 0019: mechanic intelligence (service role)
+                 "mech_refresh", "mech_store_results"}
 
 
 @pytest.fixture

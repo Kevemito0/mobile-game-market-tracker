@@ -97,3 +97,5 @@ This makes live requests and overwrites `results/`.
 
 Embeddings, attribute suggestions with provenance, manual review and game groups: see
 [docs/INTELLIGENCE.md](docs/INTELLIGENCE.md). Next phases: [docs/ROADMAP.md](docs/ROADMAP.md).
+
+Mechanic intelligence (FP-Growth rules, rare combinations, Combination Explorer): [docs/MECHANICS.md](docs/MECHANICS.md).

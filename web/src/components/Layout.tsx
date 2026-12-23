@@ -22,6 +22,7 @@ const ICONS: Record<string, string> = {
   games: "M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-4.3-4.3",
   genres: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
   analytics: "M12 3a9 9 0 109 9h-9zM15 3.5A9 9 0 0120.5 9H15z",
+  mechanics: "M7 7m-3 0a3 3 0 106 0 3 3 0 10-6 0M17 7m-3 0a3 3 0 106 0 3 3 0 10-6 0M12 17m-3 0a3 3 0 106 0 3 3 0 10-6 0M9 9l2 5M15 9l-2 5M10 7h4",
   intelligence: "M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8zM18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z",
 };
 
@@ -37,6 +38,7 @@ const NAV = [
   { to: "/games", key: "games", label: "Game explorer" },
   { to: "/genres", key: "genres", label: "Genres" },
   { to: "/intelligence", key: "intelligence", label: "Intelligence" },
+  { to: "/mechanics", key: "mechanics", label: "Mechanics" },
   { to: "/turkiye", key: "turkiye", label: "Türkiye" },
   { to: "/play", key: "play", label: "Google Play" },
   { to: "/market", key: "market", label: "Market intelligence" },

@@ -46,7 +46,10 @@ RELATIONS = ["stores", "sources", "charts", "collection_runs", "chart_snapshots"
              "intel_reviews", "intel_verified_games", "intel_attr_stats", "intel_cluster_runs", "intel_clusters",
              "intel_cluster_members", "intel_eval", "intel_main_genre", "intel_manual_latest", "intel_game_attributes",
              "intel_review_queue", "intel_coverage", "intel_manual_quality", "intel_official_quality",
-             "intel_clusters_latest", "intel_eval_latest"]
+             "intel_clusters_latest", "intel_eval_latest",
+             # 0019 mechanic intelligence
+             "mech_items", "mech_concepts", "mech_breakdown", "mech_status", "mech_runs", "mech_itemsets", "mech_rules",
+             "mech_pairs", "mech_concept_map", "mech_rules_latest", "mech_pairs_latest", "mech_itemsets_latest"]
 FUNCTIONS = ["start_collection_run", "finish_collection_run", "ingest_chart_snapshot", "ingest_app_snapshots",
              "storage_report", "refresh_analytics", "dashboard_status", "is_dashboard_user",
              "can_import_external", "import_external_report", "delete_external_report", "record_game_mechanic",
@@ -61,7 +64,8 @@ FUNCTIONS = ["start_collection_run", "finish_collection_run", "ingest_chart_snap
              "refresh_dashboard_cache",
              "can_review_intel", "intel_similar_games", "intel_review", "intel_sync_taxonomy", "intel_refresh_official",
              "intel_start_run", "intel_finish_run", "intel_work", "intel_store_embeddings", "intel_store_classifications",
-             "intel_embeddings_page", "intel_labels", "intel_store_attr_stats", "intel_store_clusters", "intel_store_eval"]
+             "intel_embeddings_page", "intel_labels", "intel_store_attr_stats", "intel_store_clusters", "intel_store_eval",
+             "intel_snapshot_quality", "mech_refresh", "mech_transactions", "mech_store_results", "mech_combo"]
 # real argument names, so a refused call is refused for permission, not for a wrong signature
 BODIES = {"dashboard_status": {}, "is_dashboard_user": {}, "can_import_external": {}, "opportunity_genre_inputs": {},
           "delete_external_report": {"p_report_id": 0}, "delete_game_mechanic": {"p_mechanic_id": 0}}

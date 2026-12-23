@@ -63,3 +63,8 @@ jobs:
         env:
           FULL: ${{ inputs.full }}
           LIMIT: ${{ inputs.limit }}
+      - name: Mechanic intelligence
+        run: |
+          set -euo pipefail
+          python -m tracker mechanics | tee mech.json
+          { echo '### Mechanic intelligence'; echo '```json'; head -c 6000 mech.json; echo; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
