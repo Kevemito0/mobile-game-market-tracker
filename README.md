@@ -92,3 +92,8 @@ This makes live requests and overwrites `results/`.
 - A field a source does not return stays `null`. Nothing is inferred or filled in.
 - robots.txt is respected. There is no bypassing of rate limits, bot challenges or firewalls.
 - China Android charts are store-specific (TapTap, Xiaomi, 9Game) and are never merged into a "China Android" ranking.
+
+## Game intelligence (Phase 3C.1)
+
+Embeddings, attribute suggestions with provenance, manual review and game groups: see
+[docs/INTELLIGENCE.md](docs/INTELLIGENCE.md). Next phases: [docs/ROADMAP.md](docs/ROADMAP.md).
