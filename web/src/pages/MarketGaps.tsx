@@ -336,6 +336,7 @@ function FindingCard({ f, tax }: { f: Finding; tax: Tax }) {
         {f.evidence_grade && <Badge tone={GRADE_TONE[f.evidence_grade]}>Evidence {f.evidence_grade}</Badge>}
         {f.stability !== null && <Badge tone={f.stability >= 0.7 ? "ok" : "warn"}>Holds in {Math.round(f.stability * 100)}% of checks</Badge>}
         {f.feas_scope && <Badge>Size {f.feas_scope}</Badge>}
+        <span className="text-xs text-muted">{scopeLabel(f.scope)}</span>
       </div>
       <h3 className="mt-2 text-lg font-semibold">{f.gap_type === "regional_gap" || f.gap_type === "regional_strength" ? f.title : f.items.map(tax.label).join(" + ")}
         {f.genre && f.gap_type === "missing_in_related_genre" && <span className="font-normal text-muted"> (in {tax.label(f.genre)})</span>}</h3>
