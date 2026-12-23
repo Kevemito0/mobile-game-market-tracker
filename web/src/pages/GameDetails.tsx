@@ -10,6 +10,7 @@ const GamePerformance = lazy(() => import("../components/GamePerformance"));
 import { Card, Empty, GameIcon, Help, Load, Move, Note, Page, Section } from "../components/ui";
 import { Mechanics } from "../components/Mechanics";
 import { CrossStore } from "../components/CrossStore";
+import { StoreButtons } from "../components/StoreButtons";
 import { GameProfile, LocalizedTitles, ReleaseCheck, SimilarGames } from "../components/GameProfile";
 import { displayName, MachineTag } from "../components/GameRow";
 import type { Description, Media } from "../lib/data";
@@ -102,7 +103,7 @@ export default function GameDetails() {
                 <svg viewBox="0 0 24 24" className="mr-1.5 h-4 w-4" fill={g.watched ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M12 17.3l-6.2 3.7 1.6-7L2 9.2l7.1-.6L12 2l2.9 6.6 7.1.6-5.4 4.8 1.6 7z" /></svg>
                 {g.watched ? "In your watchlist" : "Add to watchlist"}
               </button>
-              {url && <a href={url} target="_blank" rel="noopener noreferrer" className="btn">Open in {storeName(store)} ↗</a>}
+              <StoreButtons appId={appId} store={store} storeAppId={g.app.store_app_id} url={url} country={p?.country ?? (snap?.country as string | undefined)} />
             </div>
 
             <LocalizedTitles appId={appId} shown={name} />

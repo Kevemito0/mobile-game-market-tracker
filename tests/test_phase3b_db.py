@@ -35,6 +35,7 @@ def test_canonical_name_is_stable_and_localized_titles_are_kept(db, pg_rpc):
                           app("200", "kr", "쿠키런"), app("200", "tr", "Cookie Run: Kingdom"),
                           app("300", "kr", "리니지M"),
                           app("400", "cn", "王者荣耀"), app("400", "us", "Honor of Kings")])
+    store.rpc("refresh_dashboard_cache", {})
     names = {r[0]: r[1:] for r in db.execute(
         "select a.store_app_id, n.canonical_name, n.canonical_basis, n.en_name, n.original_is_chinese "
         "from app_names_en n join apps a using (app_id)").fetchall()}
@@ -51,6 +52,7 @@ def test_china_only_game_keeps_its_chinese_name_with_labelled_english(db, pg_rpc
     store, run = _store(pg_rpc)
     store.save_apps(run, [app("77", "cn", "白银之城", store_id="taptap_cn", source_id="taptap_html")])
     store.rpc("store_translations", {"engine": "test", "rows": [{"src_text": "白银之城", "tgt_text": "City of Silver"}]})
+    store.rpc("refresh_dashboard_cache", {})
     row = db.execute("select canonical_name, canonical_basis, original_is_chinese, en_name, en_name_basis "
                      "from app_names_en").fetchone()
     assert row == ("白银之城", "china_listing", True, "City of Silver", "machine")
@@ -161,6 +163,7 @@ def test_similar_games_share_tags_and_explain_why(db, pg_rpc):
         app("c", "us", "Shooter", store_id="google_play", source_id="google_play_details", genre="Action",
             genre_id="GAME_ACTION", tags=["Shooter", "Casual"]),
     ])
+    store.rpc("refresh_dashboard_cache", {})
     me = db.execute("select app_id from apps where store_app_id = 'a'").fetchone()[0]
     rows = db.execute("select a.store_app_id, s.shared_tags, s.same_genre from similar_games(%s) s join apps a using (app_id)",
                       [Jsonb({"app_id": me})]).fetchall()
@@ -179,6 +182,7 @@ def test_release_calendar_keeps_store_dates_and_first_observed_apart(db, pg_rpc)
     store.save_apps(run, [app("old", "us", "Old Game", release_date=released),
                           app("new", "us", "New Game", release_date=date.today() - timedelta(days=3)),
                           app("soon", "us", "Soon", release_date=date.today() + timedelta(days=10))])
+    store.rpc("refresh_dashboard_cache", {})
     rows = {r[0]: r[1:] for r in db.execute(
         "select title, calendar_date, date_basis, status, first_observed from release_calendar where kind = 'store_listing'")}
     assert rows["Old Game"][0] == released and rows["Old Game"][1] == "store_listing"

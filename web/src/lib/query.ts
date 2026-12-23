@@ -3,18 +3,28 @@ import { useCallback, useEffect, useRef, useState } from "react";
 /** Shared query layer: every dashboard request goes through it.
  *  - cache with a time-to-live (stale data is shown at once and refreshed in the background)
  *  - one request per key at a time (deduplication), whoever asks
- *  - bounded automatic retries for transient failures (network, timeout, 5xx, expired session)
+ *  - bounded automatic retries for transient failures (network, client timeout, 5xx, expired session)
+ *  - never an automatic retry when the database itself gave up on a query (statement timeout,
+ *    SQLSTATE 57014): repeating an expensive query only adds load. After such a failure the same
+ *    query is not sent again for SLOW_COOLDOWN_MS unless the user presses "Try again".
  *  - a hard per-request timeout in the Supabase client (supabase.ts), so nothing waits forever
  *  - errors are reported with a retry; data for other inputs is never shown as current */
 
 export const REQUEST_TIMEOUT_MS = 15_000;
 export const AUTO_RETRIES = 2;
 const BACKOFF_MS = [800, 2500];
+export const SLOW_COOLDOWN_MS = 30_000;
 
-interface Entry<T> { data?: T; at: number; error?: string; promise?: Promise<T> }
+interface Entry<T> { data?: T; at: number; error?: string; slowAt?: number; promise?: Promise<T> }
 const cache = new Map<string, Entry<unknown>>();
 
+/** The database cancelled the query because it ran too long (or is overloaded). */
+export function isServerTimeout(message: string): boolean {
+  return /57014|statement timeout|canceling statement|too many connections|53300/i.test(message);
+}
+
 export function isTransient(message: string): boolean {
+  if (isServerTimeout(message)) return false;
   return /timed? ?out|Failed to fetch|NetworkError|Load failed|network|fetch|JWT expired|upstream|50[234]|520|aborted|connection/i.test(message);
 }
 
@@ -26,6 +36,9 @@ export function fetchQuery<T>(key: string, fn: () => Promise<T>, opts: { retries
   const ttl = opts.ttlMs ?? 60_000;
   if (!opts.force && e?.data !== undefined && Date.now() - e.at < ttl) return Promise.resolve(e.data);
   if (e?.promise) return e.promise;
+  if (!opts.force && e?.slowAt && Date.now() - e.slowAt < SLOW_COOLDOWN_MS && e.error) {
+    return Promise.reject(new Error(e.error));       // just failed on the server: don't send it again yet
+  }
   const retries = opts.retries ?? AUTO_RETRIES;
   const run = async (): Promise<T> => {
     for (let attempt = 0; ; attempt++) {
@@ -40,7 +53,12 @@ export function fetchQuery<T>(key: string, fn: () => Promise<T>, opts: { retries
   };
   const promise = run().then(
     (data) => { cache.set(key, { data, at: Date.now() }); return data; },
-    (err) => { const cur = cache.get(key); cache.set(key, { data: cur?.data, at: cur?.at ?? 0, error: String(err) }); throw err; },
+    (err) => {
+      const cur = cache.get(key);
+      const msg = err instanceof Error ? err.message : String(err);
+      cache.set(key, { data: cur?.data, at: cur?.at ?? 0, error: msg, slowAt: isServerTimeout(msg) ? Date.now() : undefined });
+      throw err;
+    },
   );
   cache.set(key, { ...(e ?? { at: 0 }), promise });
   return promise;
@@ -91,7 +109,8 @@ export function useQuery<T>(key: string, fn: () => Promise<T>, opts: { ttlMs?: n
   const reload = useCallback(() => { forceRef.current = true; setTick((t) => t + 1); }, []);
 
   // recover by itself when the phone comes back online or the tab becomes visible again
-  const errored = state.key === key && !!state.error;
+  // (not after a database timeout: that needs the user's "Try again", never an automatic repeat)
+  const errored = state.key === key && !!state.error && !isServerTimeout(state.error);
   useEffect(() => {
     if (!errored) return;
     const again = () => { if (document.visibilityState === "visible") reload(); };

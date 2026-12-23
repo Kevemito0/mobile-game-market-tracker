@@ -20,6 +20,18 @@ describe("fetchQuery", () => {
     await expect(fetchQuery("k3", async () => { m++; throw new Error("AbortError: The request timed out"); })).rejects.toThrow(/timed out/);
     expect(m).toBe(3);                 // first try + 2 retries, then a visible error
   }, 10_000);
+  it("never retries a database statement timeout and holds it back for a while", async () => {
+    clearQueryCache();
+    let n = 0;
+    const slow = async () => { n++; throw new Error("canceling statement due to statement timeout"); };
+    await expect(fetchQuery("k5", slow)).rejects.toThrow(/statement timeout/);
+    expect(n).toBe(1);                                      // no automatic retry
+    await expect(fetchQuery("k5", slow)).rejects.toThrow(/statement timeout/);
+    expect(n).toBe(1);                                      // navigating back does not re-send it
+    await expect(fetchQuery("k5", slow, { force: true })).rejects.toThrow();
+    expect(n).toBe(2);                                      // "Try again" does
+    expect(isTransient("57014")).toBe(false);
+  });
   it("does not retry data errors", async () => {
     clearQueryCache();
     let n = 0;

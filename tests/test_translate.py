@@ -26,4 +26,6 @@ def test_run_stores_cleaned_results():
 
     res = translate.run(Store(), Engine())
     assert res["stored"] == 1 and res["rejected_output"] == 1
-    assert calls[-1][1]["rows"] == [{"src_text": "保卫萝卜", "tgt_text": "Guard the carrots", "kind": "name"}]
+    stored = [c for c in calls if c[0] == "store_translations"]
+    assert stored[-1][1]["rows"] == [{"src_text": "保卫萝卜", "tgt_text": "Guard the carrots", "kind": "name"}]
+    assert calls[-1][0] == "refresh_dashboard_cache"          # dashboard names rebuilt after storing

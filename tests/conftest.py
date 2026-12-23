@@ -73,6 +73,8 @@ def db(scratch_db_url):
         if c.execute("select to_regclass('public.featured_pages')").fetchone()[0]:
             c.execute("truncate featured_pages, store_probes, cross_store_links restart identity cascade")
             c.execute("truncate description_attempts, external_match_suggestions restart identity cascade")
+        if c.execute("select to_regclass('public.cache_app_names')").fetchone()[0]:
+            c.execute("truncate cache_app_genre, cache_app_profile, cache_app_names, cache_genre_main, cache_store_release")
         yield c
 
 
@@ -83,7 +85,9 @@ RPC_FUNCTIONS = {"start_collection_run", "finish_collection_run", "ingest_chart_
                  # 0010: Google Play (service role)
                  "ingest_featured", "store_play_probes", "play_probe_queue", "play_details_due",
                  # 0011: description queue, external match suggestions (service role)
-                 "apple_description_queue", "record_description_attempts", "refresh_external_matches"}
+                 "apple_description_queue", "record_description_attempts", "refresh_external_matches",
+                 # 0013: precomputed dashboard tables (service role)
+                 "refresh_dashboard_cache"}
 
 
 @pytest.fixture

@@ -74,6 +74,7 @@ export function Empty({ title, children, icon = "🗂️" }: { title: string; ch
 
 /** Plain-language reason for a failed request; the technical message stays available. */
 export function friendlyError(error: string): string {
+  if (/57014|statement timeout|canceling statement/i.test(error)) return "The database took too long to answer this. It was not retried automatically, so it adds no extra load. Try again in a moment.";
   if (/timed out|AbortError/i.test(error)) return "The server took too long to answer (we tried again automatically). Check your connection, then try again.";
   if (/Failed to fetch|NetworkError|Load failed|network/i.test(error)) return "No connection to the server. Check your internet connection, then try again.";
   if (/JWT|session/i.test(error)) return "Your sign-in needs refreshing. Try again; if it keeps failing, sign out and in.";

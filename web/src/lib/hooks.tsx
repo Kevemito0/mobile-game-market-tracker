@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "./supabase";
 import { api, type Chart, type Status } from "./data";
+import { isServerTimeout } from "./query";
 
 export interface Async<T> {
   data: T | undefined; error: string | null; loading: boolean; reload: () => void;
@@ -30,7 +31,8 @@ export function useAsync<T>(fn: () => Promise<T>, deps: unknown[]): Async<T> {
   }, [key, tick]);
   const reload = useCallback(() => setTick((t) => t + 1), []);
   // a failed load recovers by itself when the phone is back online or the tab is shown again
-  const failed = state.key === key && !!state.error && !state.loading;
+  // (not a database timeout: repeating that automatically only adds load)
+  const failed = state.key === key && !!state.error && !state.loading && !isServerTimeout(state.error);
   useEffect(() => {
     if (!failed) return;
     const again = () => { if (document.visibilityState === "visible") reload(); };

@@ -175,6 +175,7 @@ def test_official_english_name_wins_over_machine_translation(db, pg_rpc):
     assert queue["白银之城"] == "name" and queue["二次元"] == "label"
     store.rpc("store_translations", {"engine": "test-engine", "rows": [
         {"src_text": "白银之城", "tgt_text": "City of Silver"}, {"src_text": "二次元", "tgt_text": ""}]})
+    store.rpc("refresh_dashboard_cache", {})          # what the translation job does after storing
     names = {r[0]: r[1:] for r in db.execute(
         "select a.store_app_id, en_name, en_name_basis, machine_engine from app_names_en join apps a using (app_id)").fetchall()}
     assert names["77"] == ("City of Silver", "machine", "test-engine")

@@ -112,4 +112,11 @@ def run(store, engine, limit: int = 500, batch: int = 40) -> dict:
             done += len(rows)
         for r in rows[:3]:
             log.info("  %s -> %s", r["src_text"][:40].replace("\n", " "), r["tgt_text"][:60])
-    return {"queued": len(queue), "stored": done, "rejected_output": skipped, "engine": engine.name}
+    cache = None
+    if done:
+        # names shown in the dashboard are precomputed (migration 0013): rebuild them now
+        try:
+            cache = store.rpc("refresh_dashboard_cache", {})
+        except Exception as e:  # noqa: BLE001 - an older database without the function
+            log.warning("could not refresh the dashboard cache: %s", e)
+    return {"queued": len(queue), "stored": done, "rejected_output": skipped, "engine": engine.name, "cache": cache}

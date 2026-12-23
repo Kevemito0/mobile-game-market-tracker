@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { api, type CrossStoreGame } from "../lib/data";
 import { useAsync } from "../lib/hooks";
+import { fetchQuery } from "../lib/query";
 import { countryName, date, num } from "../lib/format";
 import { KIND_LABEL, installsShort } from "../pages/GooglePlay";
 import { Badge, Card, Help, Section } from "./ui";
@@ -9,7 +10,7 @@ import { Badge, Card, Help, Section } from "./ui";
 export function CrossStore({ appId, store }: { appId: number; store: string }) {
   const q = useAsync(async () => {
     if (store !== "apple_app_store" && store !== "google_play") return null;
-    const [pairs, featured] = await Promise.all([api.crossStoreFor(appId),
+    const [pairs, featured] = await Promise.all([fetchQuery(`xstore:${appId}`, () => api.crossStoreFor(appId), { ttlMs: 10 * 60_000 }),
       store === "google_play" ? api.featuredFor(appId) : Promise.resolve([])]);
     const play = await api.playApps([appId, ...pairs.map((p) => p.play_app_id)]);
     return { pairs, featured, play };

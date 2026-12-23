@@ -36,6 +36,7 @@ class Seeder:
             entries = []
         at = datetime(d(n).year, d(n).month, d(n).day, hour, tzinfo=timezone.utc)
         self.store.save_chart(self.run, ChartResult(chart=chart, collected_at=at, status=status, entries=entries))
+        self.refresh()
 
     def days(self, chart, ns, placements_fn):
         for n in ns:
@@ -45,6 +46,11 @@ class Seeder:
         at = datetime(d(n).year, d(n).month, d(n).day, 7, tzinfo=timezone.utc)
         self.store.save_apps(self.run, [AppInfo(store_id="apple_app_store", store_app_id=app, country=country,
                                                 source_id="apple_lookup", collected_at=at, **kw)])
+        self.refresh()
+
+    def refresh(self):
+        """What the end of a collection run does: rebuild the precomputed per-game tables (0013)."""
+        self.store.rpc("refresh_dashboard_cache", {})
 
     def q(self, sql, *args):
         return self.db.execute(sql, args).fetchall()

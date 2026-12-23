@@ -50,6 +50,7 @@ def test_release_counts_keep_kinds_apart(seed):
         AppInfo(store_id="apple_app_store", store_app_id="r3", country="us", source_id="apple_lookup", collected_at=now_utc(),
                 name="Soon", release_date=today + timedelta(days=5)),
     ])
+    seed.refresh()
     rows = call(seed, "analytics_release_counts", {"from": str(today - timedelta(days=10)), "to": str(today + timedelta(days=10))})
     kinds = {}
     for r in rows:
