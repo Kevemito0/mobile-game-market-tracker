@@ -98,7 +98,7 @@ function Movements({ f }: { f: Filters }) {
         sources: SRC_RANKINGS,
       }}>
       {() => <Q q={q}>{() => tot.ref === 0 ? <NotEnough>Movement appears after the second day of collection.</NotEnough> : (
-        <><Bars data={[{ name: "All matching charts", ...tot }]} series={series} height={200} /><Legend items={series.map((s) => ({ name: s.name, color: s.color }))} /></>
+        <><Bars data={[{ name: "All matching charts", up: tot.up, down: tot.down, same: tot.same, fresh: tot.fresh }]} series={series} height={200} /><Legend items={series.map((s) => ({ name: s.name, color: s.color }))} /></>
       )}</Q>}
     </ChartCard>
   );

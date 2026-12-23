@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import { downloadCsv } from "./csv";
 
 export type TakeawayKind = "observed" | "estimate" | "inferred" | "insufficient";
@@ -16,6 +16,22 @@ const KIND_LABEL: Record<TakeawayKind, { label: string; cls: string }> = {
   inferred: { label: "Inferred pattern", cls: "bg-sunken text-muted" },
   insufficient: { label: "Not enough data", cls: "bg-sunken text-muted" },
 };
+
+/** Keeps a chart that fails to draw inside its own card: the rest of the tab keeps working. */
+class CardBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
+  state = { error: null as Error | null };
+  static getDerivedStateFromError(error: Error) { return { error }; }
+  componentDidCatch(error: Error) { console.error("Chart error:", error); }
+  render() {
+    if (!this.state.error) return this.props.children;
+    return (
+      <div className="rounded-xl border border-line px-4 py-6 text-center text-sm text-muted" role="alert">
+        This chart could not be drawn. The table view still shows its numbers.{" "}
+        <button className="underline" onClick={() => this.setState({ error: null })}>Try again</button>
+      </div>
+    );
+  }
+}
 
 /** Renders its children only once scrolled near the screen: charts further down load later. */
 export function InView({ children, minHeight = 240 }: { children: ReactNode; minHeight?: number }) {
@@ -67,7 +83,7 @@ export function ChartCard({ title, subtitle, takeaway, explain, table, csvName, 
       </div>
       {actions && <div className="mt-2">{actions}</div>}
       <figure className="mt-3 min-w-0" aria-label={title}>
-        {showTable && table ? <DataTable t={table} /> : children({ full })}
+        {showTable && table ? <DataTable t={table} /> : <CardBoundary>{children({ full })}</CardBoundary>}
       </figure>
       {takeaway && (
         <p className="mt-3 rounded-xl bg-sunken/70 px-3 py-2 text-sm">

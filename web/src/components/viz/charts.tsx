@@ -14,6 +14,13 @@ export const tooltipStyle = {
 const num = (v: unknown) => (typeof v === "number" ? v.toLocaleString("en-US", { maximumFractionDigits: 1 }) : String(v ?? ""));
 
 /** Horizontal bars, largest first; tap a bar to drill down. */
+/** Recharts passes every field of a data row to the drawn shape as a React prop, so a field named
+ *  `ref` or `key` breaks rendering. Rows are copied without those names before charting. */
+const RESERVED = new Set(["ref", "key", "children", "dangerouslySetInnerHTML"]);
+export function safeRows<T extends object>(rows: T[]): T[] {
+  return rows.map((r) => Object.fromEntries(Object.entries(r).filter(([k]) => !RESERVED.has(k))) as T);
+}
+
 export function HBars({ data, color, onPick, unit = "", height, fmt }: {
   data: { name: string; value: number; label?: string }[]; color: (name: string) => string; onPick?: (name: string) => void; unit?: string; height?: number;
   fmt?: (v: number) => string;
@@ -23,7 +30,7 @@ export function HBars({ data, color, onPick, unit = "", height, fmt }: {
   return (
     <div style={{ height: h }} className="w-full">
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} layout="vertical" margin={{ top: 4, right: 52, bottom: 4, left: 4 }} barCategoryGap={6}>
+        <BarChart data={safeRows(data)} layout="vertical" margin={{ top: 4, right: 52, bottom: 4, left: 4 }} barCategoryGap={6}>
           <CartesianGrid horizontal={false} {...GRID} />
           <XAxis type="number" tick={AXIS} tickLine={false} axisLine={false} allowDecimals={false} tickFormatter={(v: number) => f(v)} tickCount={4} />
           <YAxis type="category" dataKey="name" width={104} tick={{ ...AXIS, fill: "var(--fg)" }} tickLine={false} axisLine={false}
@@ -47,7 +54,7 @@ export function Donut({ data, color, onPick, center }: {
     <div className="relative mx-auto h-56 w-full max-w-xs">
       <ResponsiveContainer width="100%" height="100%">
         <PieChart>
-          <Pie data={data} dataKey="value" nameKey="name" innerRadius="58%" outerRadius="92%" paddingAngle={1.5} stroke="var(--panel)" strokeWidth={2}
+          <Pie data={safeRows(data)} dataKey="value" nameKey="name" innerRadius="58%" outerRadius="92%" paddingAngle={1.5} stroke="var(--panel)" strokeWidth={2}
             onClick={(d) => onPick?.(String((d as { name?: string }).name ?? ""))} cursor={onPick ? "pointer" : undefined} isAnimationActive={false}>
             {data.map((d) => <Cell key={d.name} fill={color(d.name)} />)}
           </Pie>
@@ -67,7 +74,7 @@ export function Lines({ data, series, xKey = "date", reversed, yLabel, height = 
   return (
     <div style={{ height }} className="w-full">
       <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={data} margin={{ top: 8, right: 12, bottom: 4, left: 0 }}>
+        <LineChart data={safeRows(data)} margin={{ top: 8, right: 12, bottom: 4, left: 0 }}>
           <CartesianGrid vertical={false} {...GRID} />
           <XAxis dataKey={xKey} tick={AXIS} tickLine={false} axisLine={{ stroke: "var(--line)" }} minTickGap={24}
             tickFormatter={(v: string) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v.slice(5) : v)} />
@@ -92,7 +99,7 @@ export function Bars({ data, series, xKey = "name", stacked, height = 260, onPic
   return (
     <div style={{ height }} className="w-full">
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} margin={{ top: 8, right: 8, bottom: 4, left: 0 }} stackOffset={percent ? "expand" : undefined} barGap={2}
+        <BarChart data={safeRows(data)} margin={{ top: 8, right: 8, bottom: 4, left: 0 }} stackOffset={percent ? "expand" : undefined} barGap={2}
           onClick={(s) => { const l = (s as { activeLabel?: unknown } | null)?.activeLabel; if (onPick && l !== undefined) onPick(String(l)); }}>
           <CartesianGrid vertical={false} {...GRID} />
           <XAxis dataKey={xKey} tick={AXIS} tickLine={false} axisLine={{ stroke: "var(--line)" }} interval="preserveStartEnd" minTickGap={8}
