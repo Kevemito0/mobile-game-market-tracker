@@ -21,11 +21,13 @@ const ICONS: Record<string, string> = {
   calendar: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",
   games: "M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-4.3-4.3",
   genres: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+  analytics: "M12 3a9 9 0 109 9h-9zM15 3.5A9 9 0 0120.5 9H15z",
 };
 
 const NAV = [
   { to: "/", key: "overview", label: "Home" },
   { to: "/rankings", key: "rankings", label: "Rankings" },
+  { to: "/analytics", key: "analytics", label: "Analytics" },
   { to: "/trends", key: "trends", label: "Trends" },
   { to: "/explorer", key: "explorer", label: "Countries" },
   { to: "/watchlist", key: "watchlist", label: "Watchlist" },
@@ -43,7 +45,7 @@ const NAV = [
 ];
 
 /** Phone tab bar: four main pages and "More" for the rest. */
-const TABS = [NAV[0], NAV[1], NAV[2], NAV[4], { to: "/more", key: "more", label: "More" }];
+const TABS = [NAV[0], NAV[1], NAV[2], NAV[5], { to: "/more", key: "more", label: "More" }];
 
 export function Icon({ name, className = "h-5 w-5" }: { name: string; className?: string }) {
   return (

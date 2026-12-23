@@ -159,6 +159,7 @@ export interface CatalogGame {
   normalized_genre: string | null; original_genre: string | null; release_date: string | null; tags: string[] | null;
   best_rank: number | null; on_chart_now: boolean | null; has_description: boolean; icon: string | null;
   play_twin: number | null; ios_twin: number | null;
+  developer?: string | null;
 }
 export const CALENDAR_MAX_ROWS = 4000;
 export interface CalendarRow {

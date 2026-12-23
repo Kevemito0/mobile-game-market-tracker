@@ -7,12 +7,20 @@
   --bg: #f6f7f9; --panel: #ffffff; --sunken: #eef0f3; --line: #e2e5ea;
   --fg: #111827; --muted: #5b6475; --accent: #0f766e; --up: #15803d; --down: #b91c1c; --warn: #a16207;
   --c1: #0f766e; --c2: #6d28d9; --c3: #c2410c; --c4: #0369a1; --c5: #be185d; --c6: #4d7c0f;
+  /* chart series: validated categorical order (CVD-safe adjacent pairs), light steps */
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647;
+  --s-other: #9aa3b2; --grid: #e7eaef;
+  --q1: #cce3fd; --q2: #9dc8f7; --q3: #6aabf1; --q4: #338ced; --q5: #2370cd; --q6: #1757ac; --q7: #0e3d7e;
   color-scheme: light;
 }
 .dark {
   --bg: #0b1120; --panel: #111a2e; --sunken: #1a2540; --line: #24314f;
   --fg: #e5e9f2; --muted: #93a0b8; --accent: #2dd4bf; --up: #4ade80; --down: #f87171; --warn: #fbbf24;
   --c1: #2dd4bf; --c2: #a78bfa; --c3: #fb923c; --c4: #38bdf8; --c5: #f472b6; --c6: #a3e635;
+  /* same hues stepped for the dark surface (validated against #111a2e) */
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263;
+  --s-other: #5d6a82; --grid: #1f2b45;
+  --q1: #16233d; --q2: #0f4a96; --q3: #1757ac; --q4: #1b64be; --q5: #2370cd; --q6: #519ced; --q7: #9dc8f7;
   color-scheme: dark;
 }
 

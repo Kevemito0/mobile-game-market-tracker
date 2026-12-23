@@ -3,13 +3,17 @@ import { api, type Profile } from "../lib/data";
 import { useAsync, useRef_ } from "../lib/hooks";
 import { CHINA_STORES, chartShort, countryName, date, dateTime, DASH, flag, genreName, num, rating, storeName } from "../lib/format";
 import { RankChart } from "../components/LineChart";
+import { ErrorBoundary } from "../components/ErrorBoundary";
+
+// charts library loads with this section only
+const GamePerformance = lazy(() => import("../components/GamePerformance"));
 import { Card, Empty, GameIcon, Help, Load, Move, Note, Page, Section } from "../components/ui";
 import { Mechanics } from "../components/Mechanics";
 import { CrossStore } from "../components/CrossStore";
 import { GameProfile, LocalizedTitles, ReleaseCheck, SimilarGames } from "../components/GameProfile";
 import { displayName, MachineTag } from "../components/GameRow";
 import type { Description, Media } from "../lib/data";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 
 const SOURCE_NAMES: Record<string, string> = {
   apple_lookup: "App Store", apple_itunes_rss_legacy: "App Store charts feed", taptap_html: "TapTap website",
@@ -117,12 +121,14 @@ export default function GameDetails() {
               </ul>
             </Card>
 
-            <Section title="Position over time" hint={<>Higher on the chart = better position. <Help>Each dot is one day. #1 is at the top, so a line going up means the game is climbing. A gap means the game was not on that list that day, or we could not collect it.</Help></>}>
-              <Card>
-                {!analytics ? <Empty title="History needs the analytics update." />
-                  : series.length ? <RankChart series={series} />
-                    : <Empty icon="📈" title="No history yet" />}
-              </Card>
+            <Section title="Performance" hint={<>Ranking history, positions and ratings. <Help>Each point is one collected day. #1 is at the top, so a line going up means the game is climbing. A gap means the game was not on that list that day, or we could not collect it.</Help></>}>
+              {!analytics ? <Card><Empty title="History needs the analytics update." /></Card> : (
+                <ErrorBoundary resetKey={String(appId)}>
+                  <Suspense fallback={<Card>{series.length ? <RankChart series={series} /> : <div className="h-56 animate-pulse rounded-xl bg-sunken" />}</Card>}>
+                    <GamePerformance appId={appId} history={g.history} chartById={chartById} />
+                  </Suspense>
+                </ErrorBoundary>
+              )}
             </Section>
 
             {onNow.length > 0 && (

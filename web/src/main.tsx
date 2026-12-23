@@ -20,6 +20,7 @@ const Calendar = lazyPage(() => import("./pages/Calendar"));
 const GameExplorer = lazyPage(() => import("./pages/GameExplorer"));
 const Genres = lazyPage(() => import("./pages/Genres"));
 const MatchReview = lazyPage(() => import("./pages/MatchReview"));
+const Analytics = lazyPage(() => import("./pages/Analytics"));
 const Trends = lazyPage(() => import("./pages/Trends"));
 const Explorer = lazyPage(() => import("./pages/Explorer"));
 const Watchlist = lazyPage(() => import("./pages/Watchlist"));
@@ -77,6 +78,8 @@ function Gate() {
             <Route path="/genres" element={<Genres />} />
             <Route path="/genres/:genre" element={<Genres />} />
             <Route path="/reports/matches" element={<MatchReview />} />
+            <Route path="/analytics" element={<Analytics />} />
+            <Route path="/analytics/:tab" element={<Analytics />} />
             <Route path="*" element={<FullPage text="Page not found." />} />
           </Routes>
         </Suspense>
