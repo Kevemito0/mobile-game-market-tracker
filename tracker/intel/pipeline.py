@@ -201,7 +201,9 @@ def run(store, encoder, limit: int | None = None, full: bool = False, code_versi
                             and by_key[r["attr_key"]].dimension == "mechanic":
                         attrs_by_app.setdefault(r["app_id"], set()).add(r["attr_key"])
             res = cluster.discover(all_ids, X, texts, all_store, genre, attrs_by_app, {a.key: a.label for a in attrs},
-                                   int(cfg.get("cluster_min_size", 8)), int(cfg.get("cluster_min_samples", 4)))
+                                   int(cfg.get("cluster_min_size", 6)), int(cfg.get("cluster_min_samples", 2)),
+                                   int(cfg.get("cluster_pca_components", 15)), bool(int(cfg.get("cluster_whiten", 1))),
+                                   int(cfg.get("cluster_max_size", 80)))
             if res:
                 store.rpc("intel_store_clusters", {"run_id": run_id, "model": encoder.name, **res})
                 stats["clusters"] = {"clusters": len(res["clusters"]), "clustered": res["n_clustered"], "noise": res["n_noise"]}

@@ -30,7 +30,8 @@ def analyzer(text: str) -> list[str]:
 
 def discover(ids: list[int], X: np.ndarray, texts: dict[int, str], store: dict[int, str],
              genre: dict[int, str], attrs_by_app: dict[int, set[str]], labels: dict[str, str],
-             min_cluster_size: int = 8, min_samples: int = 4) -> dict | None:
+             min_cluster_size: int = 6, min_samples: int = 2, pca_components: int = 15, whiten: bool = True,
+             max_cluster_size: int = 80) -> dict | None:
     from sklearn.cluster import HDBSCAN
     from sklearn.decomposition import PCA
     from sklearn.feature_extraction.text import TfidfVectorizer
@@ -39,9 +40,10 @@ def discover(ids: list[int], X: np.ndarray, texts: dict[int, str], store: dict[i
     if n < max(30, 3 * min_cluster_size):
         return None
     # cosine geometry: vectors are unit length, so euclidean distance orders pairs like cosine;
-    # PCA to 30 dimensions first, because density estimates degrade in 384 dimensions
-    Z = PCA(n_components=min(30, n - 1), random_state=0).fit_transform(X)
-    hd = HDBSCAN(min_cluster_size=min_cluster_size, min_samples=min_samples, metric="euclidean")
+    # PCA first, because density estimates degrade in 384 dimensions
+    Z = PCA(n_components=min(pca_components, n - 1), whiten=whiten, random_state=0).fit_transform(X)
+    hd = HDBSCAN(min_cluster_size=min_cluster_size, min_samples=min_samples, metric="euclidean",
+                 max_cluster_size=max_cluster_size or None)
     lab = hd.fit_predict(Z)
     prob = hd.probabilities_
 
@@ -92,6 +94,7 @@ def discover(ids: list[int], X: np.ndarray, texts: dict[int, str], store: dict[i
                       reverse=True)[:3]
         cl["similar_clusters"] = [{"cluster_id": k, "similarity": round(s, 3)} for s, k in sims]
     return {"params": {"min_cluster_size": min_cluster_size, "min_samples": min_samples, "pca_components": int(Z.shape[1]),
+                       "whiten": whiten, "max_cluster_size": max_cluster_size,
                        "metric": "euclidean on unit vectors (cosine order)"},
             "n_games": n, "n_clustered": int((lab >= 0).sum()), "n_noise": int((lab < 0).sum()),
             "clusters": clusters, "members": members}
