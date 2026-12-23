@@ -75,6 +75,8 @@ def db(scratch_db_url):
             c.execute("truncate description_attempts, external_match_suggestions restart identity cascade")
         if c.execute("select to_regclass('public.cache_app_names')").fetchone()[0]:
             c.execute("truncate cache_app_genre, cache_app_profile, cache_app_names, cache_genre_main, cache_store_release")
+        if c.execute("select to_regclass('public.cache_new_entries')").fetchone()[0]:
+            c.execute("truncate cache_new_entries")
         yield c
 
 

@@ -11,7 +11,8 @@ from tests.test_analytics_db import US, GB, Seeder
 pytestmark = pytest.mark.usefixtures("db")
 
 CACHED = {"analytics_app_genre": "cache_app_genre", "analytics_app_profile": "cache_app_profile",
-          "app_names_en": "cache_app_names", "app_genre_main": "cache_genre_main", "app_store_release": "cache_store_release"}
+          "app_names_en": "cache_app_names", "app_genre_main": "cache_genre_main", "app_store_release": "cache_store_release",
+          "analytics_new_entries": "cache_new_entries"}
 
 
 @pytest.fixture
@@ -34,7 +35,8 @@ def rows(db, sql):
 @pytest.mark.parametrize("view", list(CACHED))
 def test_cached_view_equals_the_live_computation(seed, db, view):
     assert rows(db, f"select * from {view}") == rows(db, f"select * from {view}_live")
-    assert db.execute(f"select count(*) from {view}").fetchone()[0] > 0
+    if view != "analytics_new_entries":                 # one collected day: no new entries yet
+        assert db.execute(f"select count(*) from {view}").fetchone()[0] > 0
 
 
 def test_views_read_the_tables_and_refresh_picks_up_new_data(seed, db):
@@ -68,7 +70,7 @@ def test_refresh_is_owner_only_and_tables_are_closed(seed, db):
     uid = new_user(db, False)
     for role, user in (("anon", None), ("authenticated", uid)):
         for t in ("cache_app_names", "cache_store_release", "cache_genre_main", "cache_app_profile",
-                  "cache_app_genre", "dashboard_cache_status"):
+                  "cache_app_genre", "cache_new_entries", "dashboard_cache_status"):
             with as_role(db, role, user):
                 try:
                     assert db.execute(f"select count(*) from {t}").fetchone()[0] == 0     # RLS: no rows
@@ -86,3 +88,11 @@ def test_dashboard_user_reads_calendar_quickly(seed, db):
         got = db.execute("select count(*) from release_calendar where calendar_date between current_date - 30 "
                          "and current_date + 60").fetchone()[0]
         assert got == 2 and time.perf_counter() - t < 1.0
+
+
+def test_new_entries_cache_matches_after_a_second_day(seed, db):
+    seed.day(US, 1, {"g3": 1, "g0": 2})                    # g3 is new on the US chart on day 1
+    seed.store.rpc("refresh_analytics", {})
+    assert rows(db, "select * from analytics_new_entries") == rows(db, "select * from analytics_new_entries_live")
+    got = {r[0] for r in db.execute("select a.store_app_id from analytics_new_entries e join apps a using (app_id)")}
+    assert "g3" in got

@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { api, type AppMeta, type GameStat } from "../lib/data";
 import { useAsync, useRef_ } from "../lib/hooks";
+import { soft } from "../lib/query";
 import { CHINA_STORES, ago, chartShort, flag, num, storeName } from "../lib/format";
 import { GameRow } from "../components/GameRow";
 import { Badge, Card, Empty, GameIcon, Help, Load, Move, Note, Page, Progress, Section } from "../components/ui";
@@ -12,17 +13,21 @@ export function Overview() {
   const q = useAsync(async () => {
     const [fresh, leaders, games] = await Promise.all([api.freshness(), api.leaders(), api.trackedGames()]);
     let up: GameStat[] = [], down: GameStat[] = [], fresh_entries: Awaited<ReturnType<typeof api.newEntries>> = [], days = 0;
+    const missing: string[] = [];
     if (analytics) {
       const rankingIds = [...chartById.values()].filter((c) => c.is_ranking && c.active).map((c) => c.chart_id);
-      const [u, dn, ne, cov] = await Promise.all([api.movers("up", rankingIds, 6), api.movers("down", rankingIds, 6), api.newEntries(60), api.coverage()]);
+      const [u, dn, ne, cov] = await Promise.all([soft(api.movers("up", rankingIds, 6), [], missing, "climbers"),
+        soft(api.movers("down", rankingIds, 6), [], missing, "fallers"), soft(api.newEntries(60), [], missing, "new on the charts"),
+        soft(api.coverage(), [], missing, "history coverage")]);
       up = u; down = dn;
       const latest = ne[0]?.first_observed;
       fresh_entries = ne.filter((n) => n.first_observed === latest && chartById.get(n.chart_id)?.is_ranking).slice(0, 6);
       days = Math.max(0, ...cov.filter((c) => c.active && c.is_ranking).map((c) => c.observed_days));
     }
     const ids = [...leaders.map((l) => l.app_id), ...up.map((s) => s.app_id), ...down.map((s) => s.app_id), ...fresh_entries.map((n) => n.app_id)];
-    const [names, meta] = await Promise.all([api.names([...up, ...down].map((s) => s.app_id)), api.meta(ids)]);
-    return { fresh, leaders, games, up, down, fresh_entries, days, names, meta };
+    const [names, meta] = await Promise.all([soft(api.names([...up, ...down].map((s) => s.app_id)), new Map<number, string>(), missing, "game names"),
+      soft(api.meta(ids), new Map<number, AppMeta>(), missing, "icons and publishers")]);
+    return { fresh, leaders, games, up, down, fresh_entries, days, names, meta, missing };
   }, [analytics]);
 
   return (
@@ -36,6 +41,7 @@ export function Overview() {
           const leaders = pickLeaders(d.leaders, chartById);
           return (
             <>
+              {d.missing.length > 0 && <Note>Some parts could not be loaded right now ({d.missing.join(", ")}); the rest is shown. <button className="underline" onClick={q.reload}>Try again</button></Note>}
               <Link to="/status" className={`flex items-center gap-3 rounded-2xl border px-4 py-3 ${stale ? "border-warn/40 bg-warn/10" : "border-up/30 bg-up/8"}`}>
                 <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${stale ? "bg-warn" : "bg-up"}`} aria-hidden="true" />
                 <span className="min-w-0 flex-1 text-sm">

@@ -38,7 +38,9 @@ RELATIONS = ["stores", "sources", "charts", "collection_runs", "chart_snapshots"
              # 0013: precomputed per-game tables and the original definitions
              "cache_app_genre", "cache_app_profile", "cache_app_names", "cache_genre_main", "cache_store_release",
              "dashboard_cache_status", "analytics_app_genre_live", "analytics_app_profile_live", "app_names_en_live",
-             "app_genre_main_live", "app_store_release_live"]
+             "app_genre_main_live", "app_store_release_live",
+             # 0014
+             "cache_new_entries", "analytics_new_entries_live"]
 FUNCTIONS = ["start_collection_run", "finish_collection_run", "ingest_chart_snapshot", "ingest_app_snapshots",
              "storage_report", "refresh_analytics", "dashboard_status", "is_dashboard_user",
              "can_import_external", "import_external_report", "delete_external_report", "record_game_mechanic",

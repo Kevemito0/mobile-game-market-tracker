@@ -1,9 +1,10 @@
 import { useMemo, useState } from "react";
 import { api, type AppMeta, type Trend } from "../lib/data";
 import { useAsync, useRef_ } from "../lib/hooks";
+import { soft } from "../lib/query";
 import { chartShort, chartTitle, chartTypeName, date, genreName, shortDate, storeName, type ChartLike } from "../lib/format";
 import { GameRow } from "../components/GameRow";
-import { Badge, Card, Chips, Empty, GameIcon, Load, Page, Progress } from "../components/ui";
+import { Badge, Card, Chips, Empty, GameIcon, Load, Note, Page, Progress } from "../components/ui";
 
 const TABS = [
   { value: "rising", label: "📈 Climbing", help: "Games that moved clearly up a list over the last week, and stayed on it." },
@@ -50,10 +51,12 @@ export default function Trends() {
   const [tab, setTab] = useState<Tab>("rising");
   const q = useAsync(async () => {
     if (!analytics) return null;
-    const [trends, coverage, fresh, config] = await Promise.all([api.trends(), api.coverage(), api.newEntries(150), api.config()]);
+    const missing: string[] = [];
+    const [trends, coverage, fresh, config] = await Promise.all([api.trends(), soft(api.coverage(), [], missing, "history coverage"),
+      soft(api.newEntries(150), [], missing, "new on lists"), soft(api.config(), [], missing, "settings")]);
     const ids = [...new Set([...trends.map((t) => t.app_id), ...fresh.map((f) => f.app_id)].filter((x): x is number => !!x))];
-    const [names, meta] = await Promise.all([api.names(ids), api.meta(ids)]);
-    return { trends, coverage: coverage.filter((c) => c.active && c.is_ranking), fresh, config: new Map(config.map((c) => [c.key, Number(c.value)])), names, meta };
+    const [names, meta] = await Promise.all([soft(api.names(ids), new Map<number, string>(), missing, "game names"), soft(api.meta(ids), new Map<number, AppMeta>(), missing, "icons and publishers")]);
+    return { missing, trends, coverage: coverage.filter((c) => c.active && c.is_ranking), fresh, config: new Map(config.map((c) => [c.key, Number(c.value)])), names, meta };
   }, [analytics]);
 
   const counts = useMemo(() => {
@@ -77,6 +80,16 @@ export default function Trends() {
       <Load q={q} rows={5}>
         {(d) => {
           if (!d) return null;
+          const note = d.missing.length > 0 && <Note>Some parts could not be loaded right now ({d.missing.join(", ")}); the rest is shown. <button className="underline" onClick={q.reload}>Try again</button></Note>;
+          if (note) return <>{note}{render(d)}</>;
+          return render(d);
+        }}
+      </Load>
+    </Page>
+  );
+
+  function render(d: NonNullable<typeof q.data>) {
+    {
           if (tab === "new") return <NewlyObserved rows={d.fresh} meta={d.meta} chartById={chartById} />;
           const items = tab === "genres" ? d.trends.filter((t) => t.trend_type.endsWith("_genre"))
             : d.trends.filter((t) => t.trend_type === tab);
@@ -103,10 +116,8 @@ export default function Trends() {
                 icon={t.app_id ? d.meta.get(t.app_id)?.icon : undefined} chartById={chartById} />)}
             </div>
           );
-        }}
-      </Load>
-    </Page>
-  );
+    }
+  }
 }
 
 function TrendCard({ t, name, icon, chartById }: { t: Trend; name?: string; icon?: string | null; chartById: Map<string, ChartLike> }) {

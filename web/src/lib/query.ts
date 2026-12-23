@@ -150,3 +150,13 @@ export function timeoutFetch(input: RequestInfo | URL, init: RequestInit = {}): 
     throw e;
   }).finally(() => clearTimeout(t));
 }
+
+/** For a page made of several parts: a part that fails returns `fallback` and is named in
+ *  `missing`, so the rest of the page still shows (the page says which part is missing). */
+export function soft<T>(p: Promise<T>, fallback: T, missing: string[], part: string): Promise<T> {
+  return p.catch((e: unknown) => {
+    missing.push(part);
+    console.warn(`${part} could not be loaded:`, e instanceof Error ? e.message : e);
+    return fallback;
+  });
+}

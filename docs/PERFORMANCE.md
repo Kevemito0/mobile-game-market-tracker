@@ -130,3 +130,21 @@ query as a signed-in user and fingerprints the results for before/after comparis
   run instead of on every page view. If the refresh ever approaches the limit, the next step is a
   "latest snapshot per app, source and storefront" table maintained during ingest, so the refresh
   no longer reads history.
+
+## 0014: chart new entries (follow-up, 23 Dec)
+
+Home and Trends showed "canceling statement due to statement timeout" at 12:41 UTC, before 0013
+reached production (12:48). Both pages read `analytics_new_entries`, which recomputed every chart's
+full entry history per request and, before 0013, re-ran `analytics_app_profile` inside it. The
+day-two collection created the first real new entries. While the 7–15 s calendar and analytics
+queries (each retried twice by the old frontend) were running, the small database was saturated
+and these queries also ran past 8 s.
+
+0014 stores `analytics_new_entries` in `cache_new_entries` (same pattern, refreshed with the others;
+original kept as `analytics_new_entries_live`). Results identical; on a scaled copy with 780 new
+entries, as a dashboard user: 338 ms → 1.8 ms. Live, the query had grown to 338 ms after two days
+and would have kept growing with every collected day.
+
+Home and Trends now load their secondary parts (climbers, fallers, new entries, coverage, names,
+icons) independently: if one fails, the page shows the rest and names the missing part with a
+Try again link, instead of failing as a whole.
