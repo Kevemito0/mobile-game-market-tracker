@@ -1,9 +1,12 @@
 import { useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { api, type AppMeta, type GameStat } from "../lib/data";
 import { useAsync, useRef_ } from "../lib/hooks";
 import { chartShort, chartTitle, date, dateTime } from "../lib/format";
 import { ChartPicker } from "../components/ChartPicker";
+import { PlayRankings } from "../components/PlayRankings";
+import { LIST_SOURCES } from "../lib/rankingSources";
+import { storeName } from "../lib/format";
 import { GameRow, GameTile } from "../components/GameRow";
 import { Card, Chips, Empty, Help, Load, MarketNote, Move, Note, Page, Select } from "../components/ui";
 
@@ -75,14 +78,39 @@ export default function Rankings() {
     });
   }, [list.data, query, sort]);
 
+  const store = params.get("store") === "google_play" ? "google_play" : chart?.store_id ?? "apple_app_store";
+  const pickStore = (s: string) => {
+    if (s === "google_play") { setParams(new URLSearchParams({ store: "google_play" }), { replace: true }); return; }
+    const next = charts.find((c) => c.active && c.store_id === s && c.chart_id === `${s}:us:top_free`) ?? charts.find((c) => c.active && c.store_id === s);
+    if (next) setParams(new URLSearchParams({ chart: next.chart_id }), { replace: true });
+  };
+  const storeChips = (
+    <Card>
+      <div className="space-y-2">
+        <Chips label="Store" value={store} onChange={pickStore} options={LIST_SOURCES.filter((x) => x.store === "google_play" || charts.some((c) => c.active && c.store_id === x.store))
+          .map((x) => ({ value: x.store, label: storeName(x.store) }))} />
+        <p className="text-xs text-muted">{LIST_SOURCES.find((x) => x.store === store)?.note}</p>
+      </div>
+    </Card>
+  );
+  if (store === "google_play") {
+    return (
+      <Page title="Rankings" subtitle="Google Play: Google's own collections by country, with store details. Not popularity charts.">
+        {storeChips}
+        <PlayRankings />
+      </Page>
+    );
+  }
+
   const isLatest = !day;
   const showMoves = analytics && isLatest && rows.some((r) => r.stat?.change_1d !== null && r.stat?.change_1d !== undefined);
 
   return (
     <Page title="Rankings" subtitle="Pick a store, a country and a list to see today's order of games.">
+      {storeChips}
       <Card>
         <div className="space-y-4">
-          <ChartPicker charts={charts} value={chartId} onChange={(id) => set("chart", id)} />
+          <ChartPicker charts={charts} value={chartId} onChange={(id) => set("chart", id)} hideStore />
           <input type="search" value={query} onChange={(e) => setQuery(e.target.value)}
             placeholder={allCharts ? "Search every list…" : "Search this list…"} aria-label="Search games" className="field w-full" />
           <details className="group">
@@ -106,7 +134,6 @@ export default function Rankings() {
             </div>
           </details>
           {chart && <MarketNote chart={chart} />}
-          <p className="text-xs text-muted">Looking for Google Play? Its rankings can't be collected, but Google's own game lists and store details are on the <Link className="text-accent" to="/play">Google Play page</Link>.</p>
         </div>
       </Card>
 

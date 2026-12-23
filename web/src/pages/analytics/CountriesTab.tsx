@@ -162,7 +162,7 @@ function CountryPanel({ f, country, all, charts }: { f: Filters; country: string
             </ul>
             {newRel.length > 0 && <div><p className="text-xs font-semibold text-muted">Released in this period and on a chart here</p>
               <ul className="mt-1 space-y-0.5">{newRel.slice(0, 6).map((x) => <li key={x.app_id} className="truncate"><Link to={`/game/${x.app_id}`} className="font-medium hover:text-accent">{gameName(x)}</Link> <span className="text-xs text-muted">{date(x.release_date)}</span></li>)}</ul></div>}
-            <Link to={`/explorer?country=${country}`} className="inline-block font-semibold text-accent">Open {cname(country)} in Countries →</Link>
+            <Link to="/explorer" className="inline-block font-semibold text-accent">Compare the same list across countries →</Link>
           </div>
         )}
       </ChartCard>

@@ -4,14 +4,33 @@ import { useAsync, useRef_ } from "../lib/hooks";
 import { CHART_TYPE_HELP, CHINA_STORES, ago, chartTypeName, countryName, flag, genreName, storeName } from "../lib/format";
 import { ShareBars } from "../components/LineChart";
 import { GameRow } from "../components/GameRow";
-import { Card, Chips, Empty, GameIcon, Help, Load, Note, Page, Section } from "../components/ui";
-import { Link } from "react-router-dom";
+import { Card, Chips, Empty, GameIcon, Help, Load, Loading, Note, Page, Section } from "../components/ui";
+import { Link, useSearchParams } from "react-router-dom";
+import { lazy, Suspense } from "react";
+
+const PlayCountries = lazy(() => import("../components/PlayCountries").then((m) => ({ default: m.PlayCountries })));
 
 export default function Explorer() {
+  const [sp, setSp] = useSearchParams();
+  const mode = sp.get("mode") === "play" ? "play" : "rankings";
+  const modeChips = <Chips label="Data" value={mode} onChange={(v) => setSp(v === "play" ? { mode: "play" } : {}, { replace: true })}
+    options={[{ value: "rankings", label: "Ranking charts" }, { value: "play", label: "Google Play collections" }]} />;
+  if (mode === "play") {
+    return (
+      <Page title="Countries" subtitle="Google Play: what Google features in each country. Editorial collections, not rankings.">
+        {modeChips}
+        <Suspense fallback={<Loading rows={6} />}><PlayCountries /></Suspense>
+      </Page>
+    );
+  }
+  return <RankingCountries modeChips={modeChips} />;
+}
+
+function RankingCountries({ modeChips }: { modeChips: React.ReactNode }) {
   const { charts, analytics } = useRef_();
   const active = charts.filter((c) => c.active && c.is_ranking);
   const stores = [...new Set(active.map((c) => c.store_id))];
-  const [store, setStore] = useState(stores[0] ?? "apple_app_store");
+  const [store, setStore] = useState(stores.includes("apple_app_store") ? "apple_app_store" : stores[0] ?? "apple_app_store");
   const types = [...new Set(active.filter((c) => c.store_id === store).map((c) => c.chart_type))];
   const [type, setType] = useState(types[0] ?? "top_free");
   const chartType = types.includes(type) ? type : types[0];
@@ -44,6 +63,7 @@ export default function Explorer() {
 
   return (
     <Page title="Countries" subtitle="See how the same list looks in different countries — and what kinds of games fill it.">
+      {modeChips}
       <Card>
         <div className="space-y-3">
           <Chips label="Store" value={store} onChange={setStore} options={stores.map((s) => ({ value: s, label: storeName(s) }))} />

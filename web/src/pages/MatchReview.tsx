@@ -3,7 +3,14 @@ import { Link } from "react-router-dom";
 import { api, type MatchSuggestion } from "../lib/data";
 import { useAsync } from "../lib/hooks";
 import { storeName } from "../lib/format";
-import { Badge, Card, Empty, Help, Load, Note, Page, Section } from "../components/ui";
+import { Badge, Card, Empty, GameIcon, Help, Load, Note, Page, Section } from "../components/ui";
+
+/** Confidence comes from the matching method (documented in docs/PHASE3B.md); it is a guide, never an approval. */
+const CONFIDENCE: Record<string, { label: string; tone: "ok" | "warn" | "bad"; help: string }> = {
+  high: { label: "High confidence", tone: "ok", help: "Title and publisher both agree." },
+  medium: { label: "Medium confidence", tone: "warn", help: "Same title, and no other tracked game has it. The publisher was not checked." },
+  low: { label: "Low confidence", tone: "bad", help: "Only the start of the store title matches; the rest is a subtitle. Check carefully." },
+};
 
 const METHOD: Record<string, string> = {
   exact_title: "Same title (ignoring case and punctuation)",
@@ -50,9 +57,26 @@ export default function MatchReview() {
                 <div className="space-y-3">
                   {d.rows.map((s) => (
                     <Card key={s.suggestion_id}>
-                      <p className="flex flex-wrap items-center gap-2 font-semibold">“{s.target_name}” <Badge>{s.kind === "metric" ? `${s.figures} ${s.figures === 1 ? "figure" : "figures"}` : "release"}</Badge></p>
-                      <p className="mt-1 text-sm">→ <Link to={`/game/${s.app_id}`} className="font-semibold text-accent">{s.evidence.store_title ?? `App ${s.store_app_id}`}</Link> <span className="text-muted">· {storeName(s.store_id)} ID {s.store_app_id}</span></p>
-                      <p className="text-xs text-muted">{METHOD[s.method] ?? s.method}{s.evidence.developers ? ` · developer: ${s.evidence.developers}` : ""}{s.evidence.publisher ? ` · source's publisher: ${s.evidence.publisher}` : ""}</p>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs font-semibold uppercase tracking-wide text-muted">Name in the source</span>
+                        <span className="font-semibold">“{s.target_name}”</span>
+                        <Badge>{s.kind === "metric" ? `${s.figures} ${s.figures === 1 ? "figure" : "figures"}` : "release"}</Badge>
+                        {s.confidence && <Badge tone={CONFIDENCE[s.confidence].tone}>{CONFIDENCE[s.confidence].label}</Badge>}
+                      </div>
+                      <div className="mt-3 flex min-w-0 items-center gap-3 rounded-xl bg-sunken p-3">
+                        <GameIcon src={s.icon} name={s.canonical_name ?? s.evidence.store_title ?? s.target_name} size={48} />
+                        <div className="min-w-0">
+                          <p className="text-xs text-muted">Suggested game</p>
+                          <Link to={`/game/${s.app_id}`} className="block truncate font-semibold text-accent">{s.canonical_name ?? s.evidence.store_title ?? `App ${s.store_app_id}`}</Link>
+                          <p className="truncate text-xs text-muted">{s.developer ?? s.evidence.developers ?? "Publisher unknown"} · {storeName(s.store_id)} · ID <span className="break-all">{s.store_app_id}</span></p>
+                        </div>
+                      </div>
+                      <dl className="mt-2 grid grid-cols-1 gap-x-4 gap-y-1 text-xs sm:grid-cols-2">
+                        <div><dt className="inline font-semibold">Why suggested: </dt><dd className="inline text-muted">{METHOD[s.method] ?? s.method}</dd></div>
+                        {s.confidence && <div><dt className="inline font-semibold">Confidence: </dt><dd className="inline text-muted">{CONFIDENCE[s.confidence].help}</dd></div>}
+                        {s.evidence.publisher && <div><dt className="inline font-semibold">Source's publisher: </dt><dd className="inline text-muted">{s.evidence.publisher}</dd></div>}
+                        {s.source_genres && s.source_genres.replace(/[, ]/g, "") && <div><dt className="inline font-semibold">Source's genre: </dt><dd className="inline text-muted">{s.source_genres}</dd></div>}
+                      </dl>
                       {d.access.canImport ? (
                         <div className="mt-3 flex gap-2">
                           <button className="btn-primary" disabled={busy === s.suggestion_id} onClick={() => decide(s, "confirm")}>Confirm link</button>

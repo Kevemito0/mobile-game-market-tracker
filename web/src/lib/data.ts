@@ -185,6 +185,8 @@ export interface MatchSuggestion {
   suggestion_id: number; kind: "metric" | "release"; target_name: string; app_id: number; method: string;
   evidence: { store_title?: string; developers?: string | null; publisher?: string | null };
   store_id: string; store_app_id: string; figures: number;
+  // 0012: shown on the review card
+  confidence?: "high" | "medium" | "low"; icon?: string | null; developer?: string | null; canonical_name?: string | null; source_genres?: string | null;
 }
 
 export const api = {
@@ -387,6 +389,19 @@ export const api = {
       .order("collection_position").order("position").limit(400);
     if (missing(r.error)) return [];
     return must(r);
+  },
+  /** Every Google Play collection entry of every country (latest), paged past the 1000-row limit. */
+  async playFeaturedAll(): Promise<Pick<FeaturedRow, "country" | "kind" | "collection_id" | "title" | "app_id" | "position">[]> {
+    const out: Pick<FeaturedRow, "country" | "kind" | "collection_id" | "title" | "app_id" | "position">[] = [];
+    for (let i = 0; i < 20000; i += 1000) {
+      const r = await db().from("featured_latest").select("country, kind, collection_id, title, app_id, position").eq("store_id", "google_play")
+        .order("country").order("collection_id").order("position").range(i, i + 999);
+      if (missing(r.error)) return [];
+      const rows = must(r) as typeof out;
+      out.push(...rows);
+      if (rows.length < 1000) break;
+    }
+    return out;
   },
   async playApps(appIds: number[]): Promise<Map<number, PlayApp>> {
     const out = new Map<number, PlayApp>();

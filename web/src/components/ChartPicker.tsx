@@ -4,8 +4,8 @@ import { CHART_TYPE_HELP, chartTypeName, countryName, flag, storeName } from "..
 import { Chips } from "./ui";
 
 /** Store → country → list, as chips. Only lists the collector actually runs are offered. */
-export function ChartPicker({ charts, value, onChange, rankingOnly = false }: {
-  charts: Chart[]; value: string; onChange: (chartId: string) => void; rankingOnly?: boolean;
+export function ChartPicker({ charts, value, onChange, rankingOnly = false, hideStore = false }: {
+  charts: Chart[]; value: string; onChange: (chartId: string) => void; rankingOnly?: boolean; hideStore?: boolean;
 }) {
   const active = useMemo(() => charts.filter((c) => c.active && (!rankingOnly || c.is_ranking)), [charts, rankingOnly]);
   const cur = active.find((c) => c.chart_id === value) ?? active[0];
@@ -24,8 +24,8 @@ export function ChartPicker({ charts, value, onChange, rankingOnly = false }: {
   if (!cur) return null;
   return (
     <div className="space-y-3">
-      <Chips label="Store" value={cur.store_id} onChange={(s) => pick(s)}
-        options={stores.map((s) => ({ value: s, label: storeName(s) }))} />
+      {!hideStore && <Chips label="Store" value={cur.store_id} onChange={(s) => pick(s)}
+        options={stores.map((s) => ({ value: s, label: storeName(s) }))} />}
       {countries.length > 1 && (
         <Chips label="Country" value={cur.country} onChange={(c) => pick(cur.store_id, c)}
           options={countries.map((c) => ({ value: c, label: <><span aria-hidden="true">{flag(c)}</span> {countryName(c)}</> }))} />
