@@ -5,7 +5,7 @@ import { useAsync } from "../lib/hooks";
 import { date, genreName, pct } from "../lib/format";
 import { daysAgo, foldTwins, loadCatalog } from "../lib/profile";
 import { CatalogRow, More } from "../components/CatalogRow";
-import { Badge, Card, Chips, Empty, Help, Load, Note, Page, Section, Stat } from "../components/ui";
+import { Badge, Card, Chips, Empty, Help, Load, Loading, Note, Page, Section, Stat } from "../components/ui";
 
 /** Release pace rule (documented on the page): compare the last 30 days with the 30 days before.
  *  Both periods need at least MIN_RELEASES releases, otherwise no label is given. */
@@ -67,6 +67,7 @@ export default function Genres() {
     const [catalog, stats, subs] = await Promise.all([loadCatalog(), api.genreReleaseStats(), api.subgenres()]);
     return catalog === null || stats === null ? null : { catalog, summary: summarize(catalog, stats, subs) };
   }, []);
+  if (q.data === undefined && !q.error) return <Page title={genre ? genreName(genre) : "Genres"}><Loading rows={6} retry={q.reload} /></Page>;
   return (
     <Load q={q} empty={(d) => d === null ? <Page title="Genres"><Empty icon="🧩" title="This page needs the database update 0011." /></Page> : null}>
       {(d) => genre ? <GenreDetail genre={decodeURIComponent(genre)} catalog={d!.catalog} summary={d!.summary} /> : <Overview summary={d!.summary} />}

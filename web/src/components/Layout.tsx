@@ -89,8 +89,7 @@ export function Layout({ children }: { children: ReactNode }) {
           <ThemeButton />
         </header>
 
-        <Offline />
-        <main id="main" tabIndex={-1} className="min-w-0 outline-none">{children}</main>
+        <main id="main" tabIndex={-1} className="min-w-0 outline-none"><Offline />{children}</main>
 
         {/* phone: tab bar */}
         <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-line bg-panel md:hidden" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
