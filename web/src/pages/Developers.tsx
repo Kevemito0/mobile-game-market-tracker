@@ -8,7 +8,7 @@ import { countryName, date, num, storeName } from "../lib/format";
 import { Badge, Card, Chips, Empty, ErrorBox, GameIcon, Help, Load, Note, Page, Section, Select, Stat } from "../components/ui";
 
 const n1 = (n: number, w: string) => `${num(n)} ${w}${n === 1 ? "" : "s"}`;
-const SMALL = "At most three games in our data, and one of them in the App Store top 10 or on lists in at least three countries. It says nothing about staff, money or owners: we do not know those.";
+const SMALL = "At most three games in our data, none with more than 100,000 ratings in one country, a place in an App Store top 10 (free, paid or grossing) and lists in at least three countries. It says nothing about staff, money or owners: we do not know those.";
 
 export default function Developers() {
   const [sp] = useSearchParams();

@@ -175,6 +175,17 @@ def test_a_name_becomes_a_number_without_a_second_company(d):
     assert d.db.execute("select account_id, account_key from company_accounts").fetchall() == [(before, "id:5")]
 
 
+@pytest.mark.parametrize("ratings,small", [(500, True), (200_000, False), (None, False)])
+def test_a_widely_played_game_is_not_from_a_small_company(d, ratings, small):
+    a = d.app("apple_app_store", "1", "A", "Dev")
+    d.names()
+    d.db.execute("update cache_app_profile set rating_count = %s where app_id = %s", [ratings, a])
+    d.db.execute("insert into analytics_game_stats select (jsonb_populate_record(null::analytics_game_stats, jsonb_build_object('app_id', %s::bigint, 'chart_id', chart_id, 'store_id', store_id, 'country', country, 'chart_type', chart_type, "
+                 "'best_rank', 4, 'on_chart_now', true, 'days_on_chart', 1))).* from charts where store_id = 'apple_app_store' and is_ranking and chart_type = 'top_free' and country in ('us', 'gb', 'de')", [a])
+    d.rpc("company_refresh", {})
+    assert d.db.execute("select best_rank, small_strong from company_stats").fetchone() == (4, small)
+
+
 def test_unknown_facts_about_a_company_stay_empty(d):
     d.app("google_play", "com.solo", "Solo", "Tiny", "8")
     d.names()

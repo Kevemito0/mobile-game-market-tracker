@@ -42,8 +42,9 @@ Every game has all its discovery paths with their first day (`app_cohorts`); the
 company only through a verified shared game with the same developer name, or a person's decision. Similar names, or the same name
 in two stores, are not enough. Shared games under different names and shared websites are listed as questions (Developers > Same company?).
 Publisher and parent links exist (`publisher_of`, `parent_of`) and are filled only by a person with a stated source.
-Employees, budget, ownership and "independent" are never derived. "Small with strong games": at most 3 games **in our data** and a best App Store
-rank of 10, or lists in 3 countries (`dataset_config`).
+Employees, budget, ownership and "independent" are never derived. "Small with strong games": at most 3 games **in our data**, none with
+more than 100,000 ratings in one country, a top-10 place on an App Store list and lists in 3 countries (`dataset_config`). A large company of which we know few games can
+still appear, for example when its game is new.
 
 ## 4. Traits
 
