@@ -162,6 +162,9 @@ The retry added earlier worked, but the cause is removed in 0027:
 | `gap_apply_feasibility` | 4,107 / 5,657 ms | 138 → 23 ms |
 | `intel_derive_rules` | timed out once | 17 → 12 ms |
 
+First live run after 0027 (24 Dec 13:14 UTC, one call each, whole request including network): `intel_refresh_official` 1.8 s, `mech_refresh` 3.5 s,
+`gap_apply_feasibility` 1.8 s, `intel_derive_rules` 1.5 s. No timeout.
+
 Tags are looked up instead of compared one by one, chart facts are counted once per game, and unchanged rows are no longer deleted and written again
 (before: about 90,000 deletes a day in the classification tables). Results were compared row by row on a copy of the production data: identical, except
 that 95 evidence texts now use the English genre name. No limit was raised.
