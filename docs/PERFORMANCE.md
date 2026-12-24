@@ -148,3 +148,35 @@ and would have kept growing with every collected day.
 Home and Trends now load their secondary parts (climbers, fallers, new entries, coverage, names,
 icons) independently: if one fails, the page shows the rest and names the missing part with a
 Try again link, instead of failing as a whole.
+
+## 0027 and 0028: daily rebuilds (24 Dec)
+
+`intel_derive_rules` hit the 8 s limit once (run 51569017356). It was not slow itself (12 ms): the step before it, `intel_refresh_official`, had just
+used about 7 s of CPU comparing every store tag with every rule (about 10 million comparisons), and the free plan slows down after such bursts.
+The retry added earlier worked, but the cause is removed in 0027:
+
+| Function | Live before (mean / max) | Local before → after |
+|---|---|---|
+| `intel_refresh_official` | 6,492 / 7,742 ms | 2,980 → 54 ms |
+| `mech_refresh` | 4,261 / 5,662 ms | 1,948 → 526 ms |
+| `gap_apply_feasibility` | 4,107 / 5,657 ms | 138 → 23 ms |
+| `intel_derive_rules` | timed out once | 17 → 12 ms |
+
+Tags are looked up instead of compared one by one, chart facts are counted once per game, and unchanged rows are no longer deleted and written again
+(before: about 90,000 deletes a day in the classification tables). Results were compared row by row on a copy of the production data: identical, except
+that 95 evidence texts now use the English genre name. No limit was raised.
+
+The trend job reads `trend_chart_days` (about 0.5 kB a row plus index) instead of `chart_entries`, computes in GitHub Actions, and stores finished rows.
+With 75 invented days at production size it takes about 30-45 s there, and the page reads about 240 kB before compression.
+
+### Growth
+
+Measured on 24 Dec: 160 MB. Per day: charts 0.5 MB, game snapshots 0.8, daily opportunity records 0.35, trends 0.2, other 0.2, plus about 26 kB for every
+game seen for the first time (230-260 a day so far, without the genre lists). Projection with 60 and with 200 new games a day:
+
+| | 30 days | 90 days | 180 days | 365 days |
+|---|---|---|---|---|
+| Database | 280-390 MB | 500-830 MB | 0.8-1.5 GB | 1.5-2.8 GB |
+
+The free limit of 500 MB is reached between early February and late March 2027. Nothing is deleted automatically. Before then, decide on compacting old
+`chart_entries` (already kept in short form in `trend_chart_days`), `app_snapshots` and old text classifications.

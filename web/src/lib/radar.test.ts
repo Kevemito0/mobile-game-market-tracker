@@ -33,6 +33,10 @@ test("history never joins different algorithms or weights", () => {
   const s = (d: string, a: string, c: number, cohort = "x") => ({ calc_date: d, algorithm_version: a, config_version: c, sources: { cohort } }) as Snapshot;
   const h = comparableHistory([s("1", "score1", 1), s("2", "score1", 2), s("3", "score1", 2, "y")]);
   expect([h.rows.length, h.other, h.cohortChanged]).toEqual([2, 1, true]);
+  // score2 only changed how momentum is measured: joined while neither has a momentum value, split afterwards
+  const v = (d: string, a: string, momentum: number | null) => ({ calc_date: d, algorithm_version: a, config_version: 1, momentum, sources: {} }) as Snapshot;
+  expect(comparableHistory([v("1", "score1", null), v("2", "score2", null)]).rows.length).toBe(2);
+  expect(comparableHistory([v("1", "score1", 60), v("2", "score2", 70)]).rows.length).toBe(1);
   expect(comparableHistory([]).rows).toEqual([]);
 });
 test("weights must add up to 100", () => {

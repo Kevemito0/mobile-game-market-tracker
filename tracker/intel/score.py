@@ -28,11 +28,11 @@ from collections import Counter, defaultdict
 
 import numpy as np
 
-from . import bayes, gaps
+from . import bayes, gaps, trends
 from .gaps import APPLE, LEVELS, STORE_NAMES, Games, Union, View, pct_rank
 
 log = logging.getLogger(__name__)
-ALGORITHM = "score1"
+ALGORITHM = "score2"         # score1 + momentum from the trend test (Phase 3C.6); every other component is unchanged
 COMPONENTS = ("demand", "competition", "momentum", "needs", "comparable", "novelty", "feasibility")
 NAMES = {"demand": "Market demand", "competition": "Low competition", "momentum": "Trend momentum", "needs": "Unmet player needs",
          "comparable": "Comparable games", "novelty": "Novelty", "feasibility": "Indie feasibility"}
@@ -109,8 +109,8 @@ def ewma(y: np.ndarray, span: int) -> np.ndarray:
     return out
 
 
-def momentum(member: np.ndarray, cohort: np.ndarray, days: list, p: dict) -> tuple[float | None, dict]:
-    """Change of the group's share of chart slots.
+def momentum_v1(member: np.ndarray, cohort: np.ndarray, days: list, p: dict) -> tuple[float | None, dict]:
+    """Change of the group's share of chart slots, as in score1. Kept only to compare it with trends.momentum.
 
     member, cohort: slots per collected day of the group and of all games with known traits, over one
     fixed panel of general charts. Shares are used, and today's classification is applied to every
@@ -150,6 +150,21 @@ def momentum(member: np.ndarray, cohort: np.ndarray, days: list, p: dict) -> tup
     return round(50 + 50 * math.tanh(float(np.mean(ts)) / 2), 1), {
         "changes": ch, "velocity": round(vel, 5), "acceleration": None if prev is None else round(vel - prev, 5),
         "noise": round(noise, 4), "days": n, "days_needed": need, "share_now": round(float(share[-1]), 5)}
+
+
+def trend_notes(tl: dict, items: list[str]) -> dict:
+    """What the last trend run says about the same traits. Notes only: they change no score."""
+    run, seg = tl.get("run") or {}, (tl.get("segments") or {}).get(trends.seg_key("all", items))
+    need = int((((tl.get("config") or {}).get("params") or {}).get("gates") or {}).get("lifecycle", 28))
+    if not seg or int(run.get("days") or 0) < need:
+        return {"warnings": ["insufficient_history"], "days": run.get("days"), "days_needed": need, "stage": None}
+    w = [k for k, on in (("accelerating", seg["stage"] == "accelerating"), ("declining", seg["trend"] == "down"), ("saturation", "saturation" in seg["warnings"]),
+                         ("single_game", "single_game" in seg["warnings"]), ("single_publisher", "single_publisher" in seg["warnings"]), ("collection_change", "collection_change" in seg["warnings"])) if on]
+    ms = {m: x for m, x in (seg.get("markets") or {}).items() if m.startswith("market:")}
+    up = [x["share"] for x in ms.values() if x["trend"] == "up"]
+    if up and any(x["trend"] != "up" and x["share"] <= max(up) / 2 for x in ms.values()):
+        w.append("regional")
+    return {"warnings": w, "days": run.get("days"), "days_needed": need, "stage": seg["stage"], "trend": seg["trend"], "quality": seg["quality"]}
 
 
 # --- one scope ------------------------------------------------------------------------------------
@@ -606,7 +621,7 @@ def sections_of(o: dict) -> list[str]:
     n = lambda x: -1 if o[x] is None else o[x]  # noqa: E731
     if o["status"] != "insufficient_data":
         out.append("ranked")
-        if n("momentum") >= 60:
+        if n("momentum") >= 60 and (((o.get("detail") or {}).get("components") or {}).get("momentum") or {}).get("p", 1) <= 0.1:
             out.append("emerging")
         if o["opp_type"] == "trait" and n("demand") >= 55 and n("competition") >= 50:
             out.append("underserved")
@@ -704,6 +719,8 @@ def run(store, today=None) -> dict:
     p, weights = conf["params"], conf["weights"]
     bc = store.rpc("bayes_context", {}) or {}
     bp = {**bayes.DEFAULTS, **((bc.get("config") or {}).get("params") or {})}
+    tl = store.rpc("trend_links", {}) or {}
+    tp = (tl.get("config") or {}).get("params")
     ctx = store.rpc("gap_context", {}) or {}
     cohort = store.rpc("score_cohort", {}) or {}
     rotation_done = int(cohort.get("rotations") or 0) >= 1
@@ -727,7 +744,7 @@ def run(store, today=None) -> dict:
     held_items = [(set(c["items_supported"]), {x.get("genre") for x in (c.get("per_store") or {}).values()}) for c in held]
 
     # chart history: read only when there is enough of it
-    days, S = [], np.zeros((len(G.ids), 0))
+    days, S, known = [], np.zeros((len(G.ids), 0)), np.zeros(0)
     have = ranking_days.get(APPLE, 0)
     if have > int(bp["kept_days"]):          # momentum() itself still asks for its own number of days
         ser = {int(r["concept_id"]): r["days"] for r in gaps._paged(store, "score_series")}
@@ -737,6 +754,11 @@ def run(store, today=None) -> dict:
         for i, cid in enumerate(G.ids):
             for d, n in (ser.get(cid) or {}).items():
                 S[i, di[d]] = n
+        every = np.zeros(len(days))
+        for x in ser.values():
+            for d, n in x.items():
+                every[di[d]] += n
+        known = S.sum(axis=0) / np.maximum(every, 1)      # share of the positions held by games with known traits
 
     total = Counter({"all": len(concepts)})
     for c in concepts:
@@ -805,7 +827,11 @@ def run(store, today=None) -> dict:
                 sco["momentum"], det["momentum"] = None, {"reason": f"{have} of {int(p['momentum_min_days'])} collected chart days.", "days": have,
                                                          "days_needed": int(p["momentum_min_days"])}
             else:
-                sco["momentum"], det["momentum"] = momentum(S[sel].sum(axis=0), cohort_slots, days, p)
+                if tp is None:
+                    sco["momentum"], det["momentum"] = None, {"reason": "The trend settings are missing."}
+                else:
+                    sco["momentum"], det["momentum"] = trends.momentum(S[sel], cohort_slots, days, [v.dev[i] for i in sel], known, tp)
+                    det["momentum"]["previous_method"] = momentum_v1(S[sel].sum(axis=0), cohort_slots, days, p)[0]
                 if sco["momentum"] is not None:
                     first = np.array([np.flatnonzero(S[i])[0] if S[i].any() else -1 for i in sel])
                     # new on the charts and also newly released: not just newly noticed by us
@@ -847,6 +873,7 @@ def run(store, today=None) -> dict:
                            "supply": {k: s.get(k) for k in ("developers", "hhi", "top_developer_share", "rel_30", "rel_90", "rel_365", "rel_known", "ranked", "top10")},
                            "cross_store": s.get("cross_store"),
                            "data_until": {"charts": (sc.get("rank_days") or {}).get(v.ev), "ratings": (sc.get("rating_days") or {}).get(v.ev)}}
+            o["detail"]["trend"] = trend_notes(tl, items) if scope == "all" else None
             o["sections"] = sections_of(o)
             part.append(o)
         group_opportunities(part, fam, float(p["group_overlap"]))

@@ -6,6 +6,7 @@ import { useAuth, useTheme } from "../lib/hooks";
 const ICONS: Record<string, string> = {
   overview: "M3 12l9-8 9 8M5 10v10h5v-6h4v6h5V10",
   rankings: "M4 19h4V9H4zm6 0h4V5h-4zm6 0h4v-7h-4z",
+  trendradar: "M3 19c4 0 5-9 9-9s4 4 9-6M17 4h4v4M3 5v14h18",
   trends: "M3 17l6-6 4 4 8-8M15 7h6v6",
   explorer: "M12 21a9 9 0 100-18 9 9 0 000 18zM3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 010 18M12 3a14 14 0 000 18",
   watchlist: "M12 17.3l-6.2 3.7 1.6-7L2 9.2l7.1-.6L12 2l2.9 6.6 7.1.6-5.4 4.8 1.6 7z",
@@ -33,6 +34,7 @@ const NAV = [
   { to: "/rankings", key: "rankings", label: "Rankings" },
   { to: "/analytics", key: "analytics", label: "Analytics" },
   { to: "/radar", key: "radar", label: "Opportunity Radar" },
+  { to: "/trend-radar", key: "trendradar", label: "Trend Radar" },
   { to: "/trends", key: "trends", label: "Trends" },
   { to: "/explorer", key: "explorer", label: "Countries" },
   { to: "/watchlist", key: "watchlist", label: "Watchlist" },

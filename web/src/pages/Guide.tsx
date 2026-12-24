@@ -38,6 +38,7 @@ export default function Guide() {
           {[
             ["/", "🏠 Home", "Today's number ones, the biggest movers and new arrivals."],
             ["/rankings", "📊 Rankings", "Any full list. Tap a game for its details."],
+            ["/trend-radar", "🛰️ Trend Radar", "Which kinds of games are growing, slowing or filling up, and how sure we can be."],
             ["/trends", "📈 Trends", "Patterns over a week or a month, each with a reason."],
             ["/explorer", "🌍 Countries", "The same list side by side in different countries."],
             ["/watchlist", "⭐ Watchlist", "Games you save, with their position today."],

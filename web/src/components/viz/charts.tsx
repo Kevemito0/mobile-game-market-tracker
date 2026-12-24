@@ -153,9 +153,11 @@ function TreeCell({ x = 0, y = 0, width = 0, height = 0, name = "", depth = 0, p
 }
 
 /** Rows × columns of cells on one sequential ramp; tap a cell to drill down. */
-export function Heatmap({ rows, cols, value, label, onPick, fmt = (v) => String(v) }: {
+export function Heatmap({ rows, cols, value, label, onPick, fmt = (v) => String(v), paint }: {
   rows: string[]; cols: string[]; value: (r: string, c: string) => number | null; label: (c: string) => string;
   onPick?: (r: string, c: string) => void; fmt?: (v: number) => string;
+  /** other colours than the one-hue ramp, e.g. two hues around zero */
+  paint?: (v: number) => { background: string; color: string };
 }) {
   const all = rows.flatMap((r) => cols.map((c) => value(r, c) ?? 0));
   const max = Math.max(0, ...all);
@@ -174,7 +176,7 @@ export function Heatmap({ rows, cols, value, label, onPick, fmt = (v) => String(
                     <button type="button" disabled={!onPick || v === null} onClick={() => onPick?.(r, c)}
                       title={`${r} · ${label(c)}: ${v === null ? "no data" : fmt(v)}`} aria-label={`${r} in ${label(c)}: ${v === null ? "no data" : fmt(v)}`}
                       className="block h-8 w-full min-w-10 rounded-md text-[11px] tabular-nums"
-                      style={{ background: v === null ? "transparent" : seqColor(v, max), color: v === null ? "var(--muted)" : seqText(v, max),
+                      style={{ background: v === null ? "transparent" : paint ? paint(v).background : seqColor(v, max), color: v === null ? "var(--muted)" : paint ? paint(v).color : seqText(v, max),
                         border: v === null ? "1px dashed var(--line)" : undefined }}>
                       {v === null ? "·" : fmt(v)}
                     </button>

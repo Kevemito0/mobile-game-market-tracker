@@ -13,6 +13,7 @@ import {
 } from "../lib/radar";
 import { Badge, Card, Chips, Empty, GameIcon, Help, Load, Note, Page, Progress, Section, Select } from "../components/ui";
 import { BayesPanel, Compare, DataStatus, EstimateLine, MAX_COMPARE, RangeHistory, ReliabilityMap, ResearchNext, SampleNote } from "../components/RadarStats";
+import { WARNING_LABEL } from "../lib/trends";
 import { ORDERS, bayesApi, fits, positionOf, sortBy, type Bayes, type Order } from "../lib/bayes";
 import { HBars, Heatmap, Lines, tooltipStyle } from "../components/viz/charts";
 import { AXIS, GRID } from "../components/viz/palette";
@@ -301,6 +302,8 @@ function OppCard({ o, d, tax, games, mine, reload, open, b, order, cmp, toggle }
           </div>
         </>
       ) : <div className="mt-3 h-24 animate-pulse rounded-xl bg-sunken" />}
+      {d?.trend && d.trend.warnings.length > 0 && <div className="mt-3 flex flex-wrap items-center gap-1.5 text-sm"><span className="text-muted">Trend:</span>{d.trend.warnings.map((w) => <Badge key={w} tone={w === "accelerating" || w === "regional" ? "info" : w === "insufficient_history" ? "neutral" : "warn"}>{WARNING_LABEL[w] ?? w}</Badge>)}
+        <Help>{d.trend.warnings.includes("insufficient_history") ? `Trend notes need ${d.trend.days_needed} complete chart days; we have ${d.trend.days ?? 0}.` : "From the Trend Radar, App Store in all countries. These notes do not change the score."}</Help></div>}
       {o.missing.length > 0 && <p className="mt-3 text-sm text-muted"><b className="font-semibold text-fg">Not measured:</b> {o.missing.map((k) => COMPONENTS.find((c) => c.key === k)!.label.toLowerCase()).join(", ")}</p>}
       <div className="mt-3 flex gap-2">
         {!open && <button className="btn flex-1" aria-expanded={more} onClick={() => setMore(!more)}>{more ? "Show less" : "Show all the evidence"}</button>}

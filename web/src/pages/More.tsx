@@ -4,6 +4,7 @@ import { Page } from "../components/ui";
 
 const ITEMS = [
   { to: "/radar", icon: "radar", title: "Opportunity Radar", text: "Game ideas worth a closer look: what supports them, what speaks against them, and what is still unknown." },
+  { to: "/trend-radar", icon: "trendradar", title: "Trend Radar", text: "Genres, mechanics and themes that gain or lose room on the charts, with alerts and data readiness." },
   { to: "/trends", icon: "trends", title: "Trends", text: "Games rising, falling or staying on the charts, with the evidence for each." },
   { to: "/new", icon: "newgames", title: "New games", text: "Recently released games, and older games we only just spotted." },
   { to: "/calendar", icon: "calendar", title: "Release calendar", text: "Release dates by day or month, with what each date is based on." },

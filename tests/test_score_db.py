@@ -287,7 +287,7 @@ def test_personal_rows_belong_to_one_user(scored):
     db.execute("insert into opportunity_feedback (opp_key, kind) values (%s, 'interested')", [key])
     db.execute("insert into opportunity_feedback (opp_key, kind) values (%s, 'too_expensive')", [key])
     got = db.execute("select kind, context->>'algorithm', context ? 'coverage' from opportunity_feedback order by event_id").fetchall()
-    assert got == [("interested", "score1", True), ("too_expensive", "score1", True)]
+    assert got == [("interested", score.ALGORITHM, True), ("too_expensive", score.ALGORITHM, True)]
     with pytest.raises(errors.InsufficientPrivilege):                                   # events are append-only
         with db.transaction():
             db.execute("update opportunity_feedback set kind = 'interested'")

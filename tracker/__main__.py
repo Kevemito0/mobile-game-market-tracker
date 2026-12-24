@@ -50,6 +50,7 @@ def main(argv=None) -> int:
     g.add_argument("--no-clusters", action="store_true")
     sub.add_parser("mechanics", help="mechanic intelligence: transactions, association rules, rare combinations")
     sub.add_parser("gaps", help="market gap detection: supply, demand indicators, findings (after mechanics)")
+    sub.add_parser("trends", help="trend intelligence from the daily charts (after gaps, before scores)")
     sub.add_parser("scores", help="opportunity scores (after gaps)")
     sub.add_parser("training", help="weekly training observation and labels whose day has passed (after scores; trains nothing)")
     h = sub.add_parser("health", help="how fresh every step of the daily pipeline is")
@@ -94,6 +95,14 @@ def main(argv=None) -> int:
         except StorageError as e:
             p.error(str(e))
         print(json.dumps(gaps.run(store), ensure_ascii=False, indent=1, default=str))
+        return 0
+    if args.cmd == "trends":
+        from .intel import trends
+        try:
+            store = SupabaseStore(settings.supabase_url, settings.supabase_key)
+        except StorageError as e:
+            p.error(str(e))
+        print(json.dumps(trends.run(store), ensure_ascii=False, indent=1, default=str))
         return 0
     if args.cmd == "scores":
         from .intel import score

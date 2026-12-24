@@ -100,3 +100,4 @@ Embeddings, attribute suggestions with provenance, manual review and game groups
 
 Mechanic intelligence (FP-Growth rules, rare combinations, Combination Explorer): [docs/MECHANICS.md](docs/MECHANICS.md).
 Market gap detection (Market opportunities page): [docs/MARKET_GAPS.md](docs/MARKET_GAPS.md).
+Trend intelligence (Trend Radar page): [docs/TRENDS.md](docs/TRENDS.md).

@@ -26,6 +26,7 @@ const MarketGaps = lazyPage(() => import("./pages/MarketGaps"));
 const Radar = lazyPage(() => import("./pages/Radar"));
 const Analytics = lazyPage(() => import("./pages/Analytics"));
 const Trends = lazyPage(() => import("./pages/Trends"));
+const TrendRadar = lazyPage(() => import("./pages/TrendRadar"));
 const Explorer = lazyPage(() => import("./pages/Explorer"));
 const Watchlist = lazyPage(() => import("./pages/Watchlist"));
 const DataStatus = lazyPage(() => import("./pages/DataStatus"));
@@ -65,6 +66,7 @@ function Gate() {
             <Route path="/rankings" element={<Rankings />} />
             <Route path="/game/:appId" element={<GameDetails />} />
             <Route path="/trends" element={<Trends />} />
+            <Route path="/trend-radar" element={<TrendRadar />} />
             <Route path="/explorer" element={<Explorer />} />
             <Route path="/watchlist" element={<Watchlist />} />
             <Route path="/status" element={<DataStatus />} />

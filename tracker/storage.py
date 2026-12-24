@@ -169,7 +169,7 @@ class RpcStore:
 
 # Steps that rebuild their own tables in one transaction, so a second attempt is safe. The free database slows
 # down by up to 100 times when its CPU allowance is used up, and then recovers.
-REPEATABLE = {"intel_derive_rules", "mech_refresh", "training_step"}
+REPEATABLE = {"intel_derive_rules", "mech_refresh", "training_step", "trend_ingest"}
 RETRY_PAUSE = 90
 
 

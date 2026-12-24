@@ -73,7 +73,7 @@ def series(n, f, start=dt.date(2026, 12, 1)):
 def test_momentum_needs_two_weeks_of_history():
     for n in (2, 3, 13):
         m, days = series(n, lambda i: 10 + 10 * i)
-        s, d = score.momentum(m, np.full(n, 1000.0), days, P)
+        s, d = score.momentum_v1(m, np.full(n, 1000.0), days, P)
         assert s is None and d["days"] == n and d["days_needed"] == 14
 
 
@@ -84,8 +84,8 @@ def test_momentum_direction_and_noise():
     down, _ = series(40, lambda i: 170 - 3 * i + noise[i])
     flat, _ = series(40, lambda i: 100 + noise[i])
     c = np.full(40, 2000.0)
-    su, d = score.momentum(up, c, days, P)
-    assert su > 75 and score.momentum(down, c, days, P)[0] < 25 and 35 < score.momentum(flat, c, days, P)[0] < 65
+    su, d = score.momentum_v1(up, c, days, P)
+    assert su > 75 and score.momentum_v1(down, c, days, P)[0] < 25 and 35 < score.momentum_v1(flat, c, days, P)[0] < 65
     assert set(d["changes"]) == {"7", "14", "30"} and d["changes"]["7"] > 0
 
 
@@ -93,14 +93,14 @@ def test_more_collection_is_not_growth():
     """Everything doubles because more is collected: the group's share, and so momentum, stays."""
     m, days = series(20, lambda i: 50 if i < 10 else 100)
     c, _ = series(20, lambda i: 1000 if i < 10 else 2000)
-    s, _ = score.momentum(m, c, days, P)
+    s, _ = score.momentum_v1(m, c, days, P)
     assert s == pytest.approx(50, abs=3)
 
 
 def test_momentum_with_holes_in_the_history():
     m, days = series(14, lambda i: 50.0)
     sparse = [days[0] + dt.timedelta(days=3 * i) for i in range(14)]
-    s, d = score.momentum(m, np.full(14, 900.0), sparse, P)
+    s, d = score.momentum_v1(m, np.full(14, 900.0), sparse, P)
     assert s is None and "calendar days" in d["reason"]
 
 

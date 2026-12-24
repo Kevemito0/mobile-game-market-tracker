@@ -33,9 +33,9 @@ Not started, needs approval: prediction models, preference learning, idea genera
 docs/BAYESIAN.md, docs/TRAINING_DATA.md, docs/REVIEW_SOURCES.md, migration 0026. Estimates stand beside the 3C.4 score. No
 prediction model, no review collection.
 
-## Phase 3C.6 Trend detection
-- Emerging mechanics, settings and groups from daily chart history (needs ≥ 30 days; the
-  insufficient-history rule of Phase 3 applies).
+## Phase 3C.6 Trend intelligence (built, waiting for review)
+
+docs/TRENDS.md, migrations 0027 and 0028, page Trend Radar. Directions from 14 complete chart days, stages from 28, forecast tests from 60.
 
 ## Phase 3C.7 Prediction infrastructure
 - Feature store from collected data, time-based train/test splits, baseline models, back-testing

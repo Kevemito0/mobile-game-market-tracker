@@ -7,7 +7,7 @@ export type CompKey = "demand" | "competition" | "momentum" | "needs" | "compara
 export const COMPONENTS: { key: CompKey; label: string; short: string; help: string }[] = [
   { key: "demand", label: "Market demand", short: "Demand", help: "Chart positions, top-10 share and rating counts of its own games, compared with similar groups. Not downloads or revenue." },
   { key: "competition", label: "Low competition", short: "Low competition", help: "Higher = fewer, less alike and less dominated competitors. Pulled towards 50 when few games are seen or much of the market is unknown." },
-  { key: "momentum", label: "Trend momentum", short: "Momentum", help: "Change of its share of chart positions over 7, 14 and 30 days. 50 = no change. Needs 14 collected days." },
+  { key: "momentum", label: "Trend momentum", short: "Momentum", help: "Whether its share of chart positions is clearly rising or falling, also without its strongest game. 50 = no clear change. Needs 14 collected days." },
   { key: "needs", label: "Unmet player needs", short: "Player needs", help: "What players ask for or complain about in reviews. We collect no reviews yet." },
   { key: "comparable", label: "Comparable games", short: "Similar games", help: "How well the most similar games outside this group do. Its own games are never counted here." },
   { key: "novelty", label: "Novelty", short: "Novelty", help: "How unusual the mix is, reduced when the ingredients do not seem to fit together. Only for combinations and country differences." },
@@ -35,6 +35,7 @@ export interface CompDetail { reason?: string; [k: string]: unknown }
 export interface Similar { game: number; similarity: number; text: number; shared: string[]; same_genre: boolean; performance: number; best_position: number | null; large_publisher: boolean }
 export interface Detail {
   components: Record<CompKey, CompDetail>; checks: { status: Status; text: string; ok: boolean }[]; why: string[]; fail: string[]; examples: number[];
+  trend?: { warnings: string[]; days: number | null; days_needed: number; stage: string | null } | null;
   related?: { key: string; name: string; games: number }[]; supply: Record<string, number | null>;
   cross_store: Record<string, { games: number; ranked: number; top10: number }> | null; data_until: { charts: string | null; ratings: string | null };
 }
@@ -192,7 +193,9 @@ export const measured = (o: Scores) => COMPONENTS.filter((c) => o[c.key] !== nul
 export function comparableHistory(s: Snapshot[]): { rows: Snapshot[]; other: number; cohortChanged: boolean } {
   const last = s[s.length - 1];
   if (!last) return { rows: [], other: 0, cohortChanged: false };
-  const rows = s.filter((x) => x.algorithm_version === last.algorithm_version && x.config_version === last.config_version);
+  // score2 differs from score1 only in how momentum is measured: without a momentum value both give the same number
+  const key = (x: Snapshot) => (x.momentum === null && (x.algorithm_version === "score1" || x.algorithm_version === "score2") ? "score1-2" : x.algorithm_version);
+  const rows = s.filter((x) => key(x) === key(last) && x.config_version === last.config_version);
   return { rows, other: s.length - rows.length, cohortChanged: new Set(rows.map((x) => x.sources?.cohort ?? "")).size > 1 };
 }
 export const weightsOk = (w: Record<CompKey, number>) =>

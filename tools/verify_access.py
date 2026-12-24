@@ -57,6 +57,8 @@ RELATIONS = ["stores", "sources", "charts", "collection_runs", "chart_snapshots"
              "gap_runs_valid", "intel_verification_queue",
              # 0025 opportunity scores and personal rows
              "genre_list_rotation",
+             "trend_configs", "trend_chart_days", "trend_runs", "trend_runs_valid", "trend_segments", "trend_segments_latest", "trend_games", "trend_games_latest", "trend_ids",
+             "trend_days", "trend_state", "trend_events", "trend_forecasts", "trend_forecast_errors", "trend_alerts", "trend_alert_state",
              "score_configs", "score_runs", "score_runs_valid", "opportunities", "opportunities_latest", "opportunity_history",
              "opportunity_snapshots", "opportunity_watch", "opportunity_notes", "opportunity_feedback",
              # 0026 estimates, snapshots, training data, review gate
@@ -65,7 +67,8 @@ RELATIONS = ["stores", "sources", "charts", "collection_runs", "chart_snapshots"
              "review_sources", "review_labels",
              # 0024 genre lists
              "genre_lists", "genre_list_snapshots", "genre_list_entries"]
-FUNCTIONS = ["start_collection_run", "finish_collection_run", "ingest_chart_snapshot", "ingest_app_snapshots",
+FUNCTIONS = ["trend_ingest", "trend_panel", "trend_context", "trend_links", "trend_store", "trend_integrity",
+             "start_collection_run", "finish_collection_run", "ingest_chart_snapshot", "ingest_app_snapshots",
              "storage_report", "refresh_analytics", "dashboard_status", "is_dashboard_user",
              "can_import_external", "import_external_report", "delete_external_report", "record_game_mechanic",
              "delete_game_mechanic", "opportunity_genre_inputs",

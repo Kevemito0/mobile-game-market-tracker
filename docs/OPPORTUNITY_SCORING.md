@@ -1,7 +1,7 @@
 # Opportunity scoring (Phase 3C.4)
 
 `python -m tracker scores` runs once a day after the gap job and writes precomputed results. The page
-**Opportunity Radar** only reads them. Code: `tracker/intel/score.py` (algorithm `score1`), database: migration 0025.
+**Opportunity Radar** only reads them. Code: `tracker/intel/score.py` (algorithm `score2`; `score1` until 24 Dec 2026), database: migration 0025.
 
 A score describes evidence. **It is not a probability of success**, and chart positions are not downloads or revenue.
 
@@ -63,7 +63,7 @@ Google Play and any store without a ranking: null. App Store data is never used 
 At least 3 groups including crowding. Then shrink by games. A result above 50 is also multiplied towards 50 by the share of the market
 whose traits are known: unknown games can only add competitors. Fewer than 5 observed games, including zero, is missing data.
 
-**Trend momentum.** Needs 14 collected chart days on at least 70 % of the calendar days. The panel is fixed: only charts that were complete on every used
+**Trend momentum.** Since `score2` it comes from the trend test, see TRENDS.md section 7. The `score1` method below is still computed for comparison (`previous_method`). Needs 14 collected chart days on at least 70 % of the calendar days. The panel is fixed: only charts that were complete on every used
 day, and only days on which at least 80 % of the charts were complete. y = log of the group's share of the chart positions of all games
 with known traits (+0.5 / +1), smoothed with an EWMA (span 7).
 

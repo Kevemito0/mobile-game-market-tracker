@@ -95,3 +95,10 @@ longest unread first (all 16 in about four days). Decision D1a.
 - `opportunity_snapshots`: `eligible` empty = unknown (first run), not "no". `b_*` arrays: games, effective n, raw, prior mean, baseline, baseline n, prior strength, low 90, high 90.
 - `training_outcomes`: empty = unknown, with the reason in `censored`. "Left the charts" is not a failure.
 - `review_sources`: reviews are refused unless their source is `approved`.
+
+## Trends (0028)
+
+- `trend_segments_latest`, `trend_games_latest`, `trend_runs_valid`: last published run. `trend = 'unknown'` = not tested, `'unclear'` = tested, nothing stands out. Never show either as 0 or "stable".
+- `growth` is a change per week of the share (0.1 = +10 %), `change_pp` is in percentage points. Values of different scopes must not be compared across stores.
+- `trend_days`, `trend_forecasts`: written once, never changed. `trend_events`: changes of our collection, never market changes.
+- `trend_alert_state`: personal rows. Everything else is read-only; written by `python -m tracker trends`.
