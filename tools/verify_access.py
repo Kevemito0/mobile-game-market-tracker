@@ -59,6 +59,10 @@ RELATIONS = ["stores", "sources", "charts", "collection_runs", "chart_snapshots"
              "genre_list_rotation",
              "score_configs", "score_runs", "score_runs_valid", "opportunities", "opportunities_latest", "opportunity_history",
              "opportunity_snapshots", "opportunity_watch", "opportunity_notes", "opportunity_feedback",
+             # 0026 estimates, snapshots, training data, review gate
+             "bayes_configs", "opportunity_bayes", "opportunity_bayes_latest", "opportunity_ids", "opportunity_days", "opportunity_outcomes",
+             "training_fields", "training_labels", "training_games", "training_horizons", "training_outcomes", "training_readiness",
+             "review_sources", "review_labels",
              # 0024 genre lists
              "genre_lists", "genre_list_snapshots", "genre_list_entries"]
 FUNCTIONS = ["start_collection_run", "finish_collection_run", "ingest_chart_snapshot", "ingest_app_snapshots",
@@ -79,6 +83,7 @@ FUNCTIONS = ["start_collection_run", "finish_collection_run", "ingest_chart_snap
              "intel_snapshot_quality", "mech_refresh", "mech_transactions", "mech_store_results", "mech_combo",
              "intel_derive_rules", "gap_concepts", "gap_slots", "gap_context", "gap_store_results", "gap_apply_feasibility",
              "score_context", "score_cohort", "score_series", "score_rating_growth", "score_integrity", "score_store", "score_config_add",
+             "bayes_context", "bayes_integrity", "training_step",
              "gap_edit", "ingest_reviews", "gap_integrity", "gap_store_queue", "pipeline_health", "store_description_queue",
              "ingest_genre_list", "genre_list_queue"]
 # real argument names, so a refused call is refused for permission, not for a wrong signature

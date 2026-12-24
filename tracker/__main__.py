@@ -51,6 +51,7 @@ def main(argv=None) -> int:
     sub.add_parser("mechanics", help="mechanic intelligence: transactions, association rules, rare combinations")
     sub.add_parser("gaps", help="market gap detection: supply, demand indicators, findings (after mechanics)")
     sub.add_parser("scores", help="opportunity scores (after gaps)")
+    sub.add_parser("training", help="weekly training observation and labels whose day has passed (after scores; trains nothing)")
     h = sub.add_parser("health", help="how fresh every step of the daily pipeline is")
     h.add_argument("--max-age", type=int, default=36, help="hours after which a step counts as stale")
     h.add_argument("--step", default=None, help="only this step; exit code 1 when it is stale")
@@ -101,6 +102,13 @@ def main(argv=None) -> int:
         except StorageError as e:
             p.error(str(e))
         print(json.dumps(score.run(store), ensure_ascii=False, indent=1, default=str))
+        return 0
+    if args.cmd == "training":
+        try:
+            store = SupabaseStore(settings.supabase_url, settings.supabase_key)
+        except StorageError as e:
+            p.error(str(e))
+        print(json.dumps(store.rpc("training_step", {}), ensure_ascii=False, indent=1, default=str))
         return 0
     if args.cmd == "health":
         try:

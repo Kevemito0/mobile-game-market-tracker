@@ -88,3 +88,10 @@ longest unread first (all 16 in about four days). Decision D1a.
   Read-only; written by `python -m tracker scores`. A null component is *not measured* and must never be shown as 0. `position` is only
   comparable inside one `scope` and `band`. `provisional` must be labelled provisional. Formulas: OPPORTUNITY_SCORING.md.
 - `opportunity_watch`, `opportunity_notes`, `opportunity_feedback`: personal rows, own rows only; feedback is append-only.
+
+## Estimates, history and training data (0026)
+
+- `opportunity_bayes`: posterior of a share among charted games, never a chance of success. Prior, data and posterior are stored together.
+- `opportunity_snapshots`: `eligible` empty = unknown (first run), not "no". `b_*` arrays: games, effective n, raw, prior mean, baseline, baseline n, prior strength, low 90, high 90.
+- `training_outcomes`: empty = unknown, with the reason in `censored`. "Left the charts" is not a failure.
+- `review_sources`: reviews are refused unless their source is `approved`.

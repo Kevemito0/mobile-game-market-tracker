@@ -134,7 +134,7 @@ and Mechanics jobs include these games as supply at once.
 
 - `score_configs`: weights and every parameter; append-only. Reviewers add versions on the page (`score_config_add`). A run stores config version, algorithm version and
   `input_version` (hash of everything read). Same inputs and versions give the same scores.
-- `opportunity_history` (read through `opportunity_snapshots`): one row per idea, day, algorithm and configuration, about 0.2-0.3 MB a day.
+- `opportunity_days` (since 3C.5, read through `opportunity_snapshots`): every idea of every day with its exclusion reasons, about 0.3 MB a day. `opportunity_history` holds the first run (670 of 1,088 ideas) and is frozen. See BAYESIAN.md.
   Ideas without enough data are not kept, except experimental ones, which matters for backtesting (selection).
 - A snapshot can only be written on its own day; past days cannot be changed or deleted (trigger). The job refuses any day but today, because games, traits
   and ratings exist only in their current state. Backtests must use these snapshots, not recomputed scores.

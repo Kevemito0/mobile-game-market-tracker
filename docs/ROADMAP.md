@@ -26,11 +26,12 @@ database requests; RLS and private sign-in stay as they are.
 ## Phase 3C.4 - Opportunity scoring (done, waiting for review)
 
 Seven weighted components with explicit missing data, statuses, daily frozen snapshots and the Opportunity Radar page: `docs/OPPORTUNITY_SCORING.md`.
-Not started, needs approval: 3C.5, prediction models, preference learning, idea generation, review collection.
+Not started, needs approval: prediction models, preference learning, idea generation, review collection.
 
-## Phase 3C.5 Bayesian estimates
-- Beta-Binomial rates (e.g. share of games with a mechanic that reach the top 50), with credible
-  intervals and the prior stated; small samples visibly wide.
+## Phase 3C.5 Bayesian estimates (built, waiting for review)
+
+docs/BAYESIAN.md, docs/TRAINING_DATA.md, docs/REVIEW_SOURCES.md, migration 0026. Estimates stand beside the 3C.4 score. No
+prediction model, no review collection.
 
 ## Phase 3C.6 Trend detection
 - Emerging mechanics, settings and groups from daily chart history (needs ≥ 30 days; the

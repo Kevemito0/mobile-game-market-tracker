@@ -3,9 +3,9 @@
 Collecting reviews needs a source decision first: Apple's customer-review RSS feed is public and
 technically reachable, but it falls outside decision D1 (which caps Apple requests for charts and
 lookups at under 50 a day) and its terms for analytical use have not been verified. Google Play
-reviews have no official public API for third-party apps. Until a decision is recorded, `collect`
-refuses to run unless ENABLE_APPLE_REVIEWS=1, and the dashboard marks "unmet player needs" as
-unavailable.
+reviews have no official public API for third-party apps. The database refuses reviews from any source
+that is not approved in review_sources (docs/REVIEW_SOURCES.md), and the dashboard marks "unmet player
+needs" as unavailable.
 
 Analysis (aspect-based, explainable, no paid service):
   1. split each review into sentences;
@@ -56,6 +56,21 @@ def _negative(sentence: str, rating: int | None) -> bool:
     neg = any(w in s for w in NEGATIVE)
     pos = any(w in s for w in POSITIVE)
     return neg and not pos
+
+
+def labels(review: dict, aspects: list[dict]) -> list[dict]:
+    """Rows for review_labels: one per gameplay aspect the review mentions (first sentence that does)."""
+    text, out, seen = "\n".join(x for x in (review.get("title"), review.get("body")) if x), [], set()
+    for sent in [s.strip() for s in SENT.split(text) if s.strip()]:
+        for a in aspects:
+            if a["aspect_key"] in seen or not keyword_hits(sent, a["keywords"]):
+                continue
+            seen.add(a["aspect_key"])
+            pos = any(w in sent.lower() for w in POSITIVE)
+            out.append({"aspect_key": a["aspect_key"], "sentiment": -1 if _negative(sent, review.get("rating")) else 1 if pos else 0,
+                        "requested_feature": sent[:160] if a["kind"] == "request" else None,
+                        "complaint_category": a["aspect_key"] if a["kind"] == "complaint" else None, "method": "keywords1"})
+    return out
 
 
 def analyze(reviews: list[dict], aspects: list[dict]) -> dict[str, dict]:

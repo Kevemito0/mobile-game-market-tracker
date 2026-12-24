@@ -96,6 +96,8 @@ RPC_FUNCTIONS = {"start_collection_run", "finish_collection_run", "ingest_chart_
                  "intel_derive_rules", "gap_store_results", "gap_apply_feasibility", "ingest_reviews",
                  # 0022: verification queue (service role)
                  "gap_store_queue", "score_context", "score_cohort", "score_series", "score_rating_growth", "score_store", "score_integrity",
+                 # 0026: estimates and training data (service role)
+                 "bayes_context", "training_step",
                  # 0024: genre lists (service role)
                  "ingest_genre_list", "genre_list_queue"}
 

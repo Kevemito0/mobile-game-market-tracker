@@ -102,6 +102,12 @@ jobs:
           set -euo pipefail
           python -m tracker scores | tee scores.json
           { echo '### Opportunity scores'; echo '```json'; head -c 6000 scores.json; echo; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Training data (observation and due labels, no model)
+        if: steps.need.outputs.run == 'true'
+        run: |
+          set -euo pipefail
+          python -m tracker training | tee training.json
+          { echo '### Training data'; echo '```json'; cat training.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Pipeline freshness
         if: always() && steps.need.outputs.run == 'true'
         run: |

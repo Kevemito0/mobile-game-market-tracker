@@ -28,7 +28,7 @@ from collections import Counter, defaultdict
 
 import numpy as np
 
-from . import gaps
+from . import bayes, gaps
 from .gaps import APPLE, LEVELS, STORE_NAMES, Games, Union, View, pct_rank
 
 log = logging.getLogger(__name__)
@@ -702,6 +702,8 @@ def run(store, today=None) -> dict:
     today = now
     conf = sc["config"]
     p, weights = conf["params"], conf["weights"]
+    bc = store.rpc("bayes_context", {}) or {}
+    bp = {**bayes.DEFAULTS, **((bc.get("config") or {}).get("params") or {})}
     ctx = store.rpc("gap_context", {}) or {}
     cohort = store.rpc("score_cohort", {}) or {}
     rotation_done = int(cohort.get("rotations") or 0) >= 1
@@ -727,7 +729,7 @@ def run(store, today=None) -> dict:
     # chart history: read only when there is enough of it
     days, S = [], np.zeros((len(G.ids), 0))
     have = ranking_days.get(APPLE, 0)
-    if have >= int(p["momentum_min_days"]):
+    if have > int(bp["kept_days"]):          # momentum() itself still asks for its own number of days
         ser = {int(r["concept_id"]): r["days"] for r in gaps._paged(store, "score_series")}
         days = sorted({dt.date.fromisoformat(d) for x in ser.values() for d in x})
         di = {str(d): j for j, d in enumerate(days)}
@@ -832,7 +834,7 @@ def run(store, today=None) -> dict:
                  **sco, **combine(sco, weights), "demand_low": s.get("_low"), "demand_high": s.get("_high"),
                  "confidence": confidence, "quality": q, "feas_scope": det["feasibility"].get("scope"), "feas_team": det["feasibility"].get("team"),
                  "genre_list_extra": extra, "provisional_comparison": not rotation_done and v.ev == APPLE and not v.market,
-                 "comparables": [app(x) for x in s.get("_comparables", [])], "_games": ids}
+                 "comparables": [app(x) for x in s.get("_comparables", [])], "_games": ids, "_sel": sel}
             if len(items) == 1:
                 single[items[0]] = sco["demand"]
             ps = [single.get(t) for t in traits]
@@ -850,6 +852,15 @@ def run(store, today=None) -> dict:
         group_opportunities(part, fam, float(p["group_overlap"]))
         rows += part
     rank(rows)
+
+    # estimates beside the scores (Phase 3C.5); they change no score, status or original position
+    t1 = time.time()
+    week = None
+    if len(days):
+        j = next((k for k in range(len(days)) if 0 <= (days[-1] - dt.timedelta(days=int(bp["kept_days"])) - days[k]).days <= 1), None)
+        week = None if j is None else (S[:, j], S[:, -1])
+    est, checks = bayes.run(rows, scorers, by_market, bp, week, app)
+    bayes_s = round(time.time() - t1, 1)
 
     # how alike the demand signals are (they are grouped because of this)
     corr = {}
@@ -875,9 +886,17 @@ def run(store, today=None) -> dict:
         for cid in sorted(vecs[st]):
             digest.update(np.round(vecs[st][cid], 5).tobytes())
     input_version = digest.hexdigest()[:16]
-    rid = store.rpc("score_store", {"algorithm_version": ALGORITHM, "config_version": conf["version"], "input_version": input_version, "sources": sources})["run_id"]
+    rid = store.rpc("score_store", {"algorithm_version": ALGORITHM, "config_version": conf["version"], "input_version": input_version, "sources": sources,
+                                    "bayes_version": bayes.MODEL, "bayes_config": (bc.get("config") or {}).get("version"), "bayes_checks": checks,
+                                    "classification_version": bc.get("classification_version"), "data_until": bc.get("data_until")})["run_id"]
     for i in range(0, len(clean), 200):
         store.rpc("score_store", {"run_id": rid, "rows": clean[i:i + 200]})
+    keep = [{k: x for k, x in r.items() if not k.startswith("_") and k != "primary"} for r in est]
+    for i in range(0, len(keep), 200):
+        store.rpc("score_store", {"run_id": rid, "bayes": keep[i:i + 200]})
+    stats["bayes"] = {"seconds": bayes_s, "estimated": {k: sum(k in r["estimates"] for r in est) for k in bayes.OUTCOMES},
+                      "prior_led": sum(r["primary"] is not None and r["primary"]["own"] < 0.5 for r in est), "careful": sum(r["careful_position"] is not None for r in est),
+                      "explore": sum(r["explore_position"] is not None for r in est)}
     stats["duration_s"] = round(time.time() - t0, 1)
     res = store.rpc("score_store", {"run_id": rid, "stats": stats})
     if not res["published"]:

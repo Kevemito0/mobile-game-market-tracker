@@ -39,15 +39,19 @@ export interface Detail {
   cross_store: Record<string, { games: number; ranked: number; top10: number }> | null; data_until: { charts: string | null; ratings: string | null };
 }
 export interface ScoreConfig { version: number; created_at: string; note: string; weights: Record<CompKey, number>; params: Record<string, unknown> }
+/** How the 3C.5 estimates behave in one market and outcome. */
+export interface ModelCheck { games: number; baseline?: number; publisher_correlation?: number; groups: number; strength?: [number, number, number]; prior_predictive_90?: number; posterior_predictive_90?: number }
 export interface ScoreRun {
   run_id: number; calc_date: string; published_at: string; algorithm_version: string; config_version: number; input_version: string;
   sources: { genre_lists?: { genres: number; genres_read: number; rotations: number }; genre_only_games?: number; games?: number; games_scored?: number;
     ranking_history_days?: Record<string, number> };
+  bayes_version?: string | null; bayes_config?: number | null; bayes_checks?: Record<string, Record<string, ModelCheck>> | null; data_until?: string | null;
   stats: { status?: Record<string, number>; available?: Record<CompKey, number>; primary?: number };
 }
 export interface Snapshot extends Scores {
   calc_date: string; algorithm_version: string; config_version: number; contribution: number; coverage: number; provisional: number | null; status: Status;
   n_games: number; sources: ScoreRun["sources"] & { cohort?: string };
+  eligible?: boolean | null; exclusion_reasons?: string[] | null; bayes_version?: string | null; b_top?: (number | null)[] | null;
 }
 export interface Rotation { list_id: string; genre_name: string; first_collected: string | null; last_collected: string | null; readings: number; new_games: number; failures: number }
 export type FeedbackKind = "interested" | "not_interested" | "worth_researching" | "prototype_candidate" | "too_expensive" | "too_complicated" | "already_explored";

@@ -16,6 +16,8 @@ from tracker.storage import RpcStore
 DASHBOARD_FUNCTIONS = {"is_dashboard_user", "dashboard_status", "analytics_cfg",
                        # 0025: checks can_review_intel() itself
                        "score_config_add",
+                       # 0026: pure helper of the view opportunity_snapshots
+                       "bayes_unpack",
                        # 0007: each checks can_import_external() itself; tables stay read-only
                        "can_import_external", "import_external_report", "delete_external_report",
                        "record_game_mechanic", "delete_game_mechanic", "opportunity_genre_inputs",

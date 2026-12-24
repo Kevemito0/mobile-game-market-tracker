@@ -12,9 +12,12 @@ import {
   type CompKey, type Detail, type Filters, type Mine, type Opp, type Profile, type ScoreConfig, type ScoreRun, type Similar,
 } from "../lib/radar";
 import { Badge, Card, Chips, Empty, GameIcon, Help, Load, Note, Page, Progress, Section, Select } from "../components/ui";
+import { BayesPanel, Compare, DataStatus, EstimateLine, MAX_COMPARE, RangeHistory, ReliabilityMap, ResearchNext } from "../components/RadarStats";
+import { ORDERS, bayesApi, fits, positionOf, sortBy, type Bayes, type Order } from "../lib/bayes";
 import { HBars, Heatmap, Lines, tooltipStyle } from "../components/viz/charts";
 import { AXIS, GRID } from "../components/viz/palette";
 
+type Tab = "ideas" | "map" | "compare" | "research" | "data";
 type View = "ranked" | "emerging" | "underserved" | "hybrid" | "regional" | "indie" | "experimental" | "saved" | "every";
 const VIEWS: { value: View; label: string; hint: string; none: string }[] = [
   { value: "ranked", label: "Ranked", hint: "Everything with enough data for at least an early signal. Ideas are only ranked against others with similar evidence.", none: "Nothing here has enough data for an early signal." },
@@ -59,7 +62,11 @@ export default function Radar() {
   const scope = country ? `market:${store || "apple_app_store"}:${country}` : store ? `store:${store}` : "all";
   const f: Filters = { genre: g("genre"), subgenre: g("subgenre"), mechanic: g("mechanic"), theme: g("theme"), loop: g("loop"), difficulty: g("difficulty"), team: g("team"),
     coverage: g("coverage"), confidence: g("confidence"), competition: g("competition"), status: g("status") };
-  const nFilters = Object.values(f).filter(Boolean).length;
+  const bf = { size: g("size"), width: g("width") };
+  const nFilters = [...Object.values(f), ...Object.values(bf)].filter(Boolean).length;
+  const tab = (["map", "compare", "research", "data"].includes(g("tab")) ? g("tab") : "ideas") as Tab;
+  const cmp = g("cmp").split("~").filter(Boolean).slice(0, MAX_COMPARE);
+  const toggle = (k: string) => set({ cmp: (cmp.includes(k) ? cmp.filter((x) => x !== k) : [...cmp, k].slice(0, MAX_COMPARE)).join("~") });
   const everywhere = view === "regional" && !country && (!store || store === "apple_app_store");
   const run = useAsync(() => radarApi.run(), []);
   const mine = useAsync(() => radarApi.mine(), []);
@@ -67,8 +74,14 @@ export default function Radar() {
   const rows = useAsync(() => (view === "saved" ? radarApi.byKeys(savedKeys) : everywhere ? radarApi.regional() : radarApi.scope(scope)), [view === "saved", everywhere, scope, savedKeys.join()]);
   const tax = useTaxonomy();
   const all = rows.data ?? [];
-  const shown = all.filter((o) => (view === "saved" || view === "every" || o.sections.includes(view)) && matches(o, f));
-  const plotted = all.filter((o) => matches(o, f));
+  // one market at a time: places in different markets cannot be compared
+  const single = view !== "saved" && !everywhere;
+  const est = useAsync(() => (single ? bayesApi.scope(scope) : Promise.resolve([] as Bayes[])), [single, scope]);
+  const by = useMemo(() => new Map((est.stale ? [] : est.data ?? []).map((b) => [b.opp_key, b])), [est.data, est.stale]);
+  const order = (single && ORDERS.some((x) => x.value === g("order")) ? g("order") : "original") as Order;
+  const plotted = all.filter((o) => matches(o, f) && fits(o, by.get(o.opp_key), bf));
+  const inView = plotted.filter((o) => view === "saved" || view === "every" || o.sections.includes(view) || (order === "explore" && view === "ranked"));
+  const shown = order === "original" ? inView : inView.filter((o) => positionOf(o, by.get(o.opp_key), order) !== null);
   const [picked, setPicked] = useState<string | null>(null);
   const pick = (k: string) => { setPicked(k); setTimeout(() => document.getElementById("picked")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50); };
   const sel = all.find((o) => o.opp_key === picked);
@@ -87,8 +100,10 @@ export default function Radar() {
       <Load q={run} rows={2}>
         {(r) => !r ? <Empty title="No scores yet.">They are calculated once a day, after the game analysis.</Empty> : <RunNote r={r} />}
       </Load>
-      <Chips label="Section" value={view} onChange={(v) => set({ view: v === "ranked" ? "" : v })} options={VIEWS.map(({ value, label }) => ({ value, label }))} />
-      <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+      <Chips<Tab> label="Radar pages" value={tab} onChange={(v) => { set({ tab: v === "ideas" ? "" : v }); setPicked(null); }}
+        options={[{ value: "ideas", label: "Ideas" }, { value: "map", label: "Map" }, { value: "compare", label: "Compare", count: cmp.length || undefined }, { value: "research", label: "Research" }, { value: "data", label: "Data" }]} />
+      {tab === "ideas" && <Chips label="Section" value={view} onChange={(v) => set({ view: v === "ranked" ? "" : v })} options={VIEWS.map(({ value, label }) => ({ value, label }))} />}
+      {tab !== "compare" && <><div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
         <Select label="Store" value={store} onChange={(v) => { set({ store: v, country: "" }); setPicked(null); }}>
           <option value="">All games</option>
           {["apple_app_store", "google_play", "taptap_cn", "xiaomi_cn", "9game_cn"].map((s) => <option key={s} value={s}>{storeName(s)}</option>)}
@@ -97,10 +112,10 @@ export default function Radar() {
           <option value="">All countries</option>
           {["tr", "us", "gb", "de", "fr", "es", "it", "jp", "kr", "cn"].map((c) => <option key={c} value={c}>{countryName(c)}</option>)}
         </Select>
-        {S({ k: "genre", label: "Genre", any: "Any genre", options: genres.map((x) => ({ value: x, label: tax.label(x) })) })}
-        {S({ k: "mechanic", label: "Mechanic", any: "Any mechanic", options: traitOpts("mechanic") })}
+        {tab !== "data" && <>{S({ k: "genre", label: "Genre", any: "Any genre", options: genres.map((x) => ({ value: x, label: tax.label(x) })) })}
+        {S({ k: "mechanic", label: "Mechanic", any: "Any mechanic", options: traitOpts("mechanic") })}</>}
       </div>
-      <details open={nFilters > Number(!!f.genre) + Number(!!f.mechanic)}>
+      {tab !== "data" && <details open={nFilters > Number(!!f.genre) + Number(!!f.mechanic)}>
         <summary className="cursor-pointer text-sm font-semibold text-accent">More filters{nFilters ? ` (${nFilters} on)` : ""}</summary>
         <div className="mt-2 grid grid-cols-2 gap-2 lg:grid-cols-4">
           {S({ k: "subgenre", label: "Subgenre", any: "Any subgenre", options: traitOpts("subgenre") })}
@@ -112,22 +127,38 @@ export default function Radar() {
           {S({ k: "confidence", label: "Confidence", any: "Any", options: [{ value: "low", label: "Low or better" }, { value: "medium", label: "Medium or better" }, { value: "high", label: "High" }] })}
           {S({ k: "competition", label: "Competition", any: "Any", options: [{ value: "low", label: "Low" }, { value: "medium", label: "Medium" }, { value: "high", label: "High" }] })}
           {S({ k: "status", label: "Status", any: "Any status", options: STATUS_ORDER.map((s) => ({ value: s, label: STATUS[s].label })) })}
+          {S({ k: "size", label: "Sample size", any: "Any", options: ["5", "10", "20", "50"].map((c) => ({ value: c, label: `${c} games or more` })) })}
+          {S({ k: "width", label: "Uncertainty", any: "Any", options: ["20", "30", "40"].map((c) => ({ value: c, label: `Range up to ${c} points` })) })}
         </div>
-        {nFilters > 0 && <button className="btn mt-2" onClick={() => set(Object.fromEntries(Object.keys(f).map((k) => [k, ""])))}>Clear filters</button>}
-      </details>
+        {nFilters > 0 && <button className="btn mt-2" onClick={() => set(Object.fromEntries([...Object.keys(f), ...Object.keys(bf)].map((k) => [k, ""])))}>Clear filters</button>}
+      </details>}</>}
 
       {sel && run.data && (
         <div id="picked" className="scroll-mt-20">
           <Section title="Selected" action={<button className="btn" onClick={() => setPicked(null)}>Close</button>}>
-            <Cards rows={[sel]} run={run.data} tax={tax} mine={mine.data} reload={mine.reload} open />
+            <Cards rows={[sel]} run={run.data} tax={tax} mine={mine.data} reload={mine.reload} cmp={cmp} toggle={toggle} open />
           </Section>
         </div>
       )}
 
-      <Section title={meta.label} hint={meta.hint}>
-        <Load q={rows} rows={4}>
+      {tab === "map" && <Section title="Reliability map" hint="Good chart positions, and how far we can trust them. Tap a dot or a name to open it.">
+        <Load q={rows} rows={4}>{() => <Load q={est} rows={4}>{() => <ReliabilityMap rows={plotted} by={by} onPick={pick} picked={picked} />}</Load>}</Load></Section>}
+      {tab === "compare" && run.data && <Section title="Compare ideas" hint={`Up to ${MAX_COMPARE} side by side.`}>
+        <Compare keys={cmp} run={run.data} scopeLabel={scopeLabel} chip={(ids) => <GameChips ids={ids} />} onRemove={toggle} onPick={(k) => { set({ tab: "" }); pick(k); }} /></Section>}
+      {tab === "research" && <Load q={rows} rows={4}>{() => <ResearchNext scope={scope} rows={plotted} onPick={pick} />}</Load>}
+      {tab === "data" && run.data && <DataStatus run={run.data} scope={scope} scopeLabel={scopeLabel} />}
+      {tab === "ideas" && cmp.length > 0 && <div className="sticky top-16 z-10 flex items-center justify-between gap-3 rounded-xl border border-line bg-panel px-3 py-2 text-sm shadow-sm"><span>{cmp.length} of {MAX_COMPARE} chosen to compare</span>
+        <span className="flex gap-2"><button className="btn" onClick={() => set({ cmp: "" })}>Clear</button><button className="btn" onClick={() => set({ tab: "compare" })}>Compare</button></span></div>}
+
+      {tab === "ideas" && <><Section title={meta.label} hint={meta.hint}>
+        {single && <div className="mb-4">
+          <p className="mb-1.5 text-sm text-muted">Order</p>
+          <Chips label="Order" value={order} onChange={(v) => set({ order: v === "original" ? "" : v })} options={ORDERS.map(({ value, label }) => ({ value, label }))} />
+          <p className="mt-1.5 text-sm text-muted">{ORDERS.find((x) => x.value === order)!.hint}</p>
+        </div>}
+        <Load q={order === "original" ? rows : est.data && !est.stale ? rows : { ...rows, loading: est.loading, error: est.error, data: undefined, reload: est.reload }} rows={4}>
           {() => !run.data ? null : shown.length === 0 ? (
-            <Empty title={nFilters && view !== "saved" ? "Nothing matches these filters." : meta.none}>
+            <Empty title={nFilters && view !== "saved" ? "Nothing matches these filters." : order === "original" ? meta.none : "No idea here has an estimate for this order."}>
               {store === "google_play" && !country ? "Google Play publishes no ranking we can use, so demand cannot be measured there. We never fill it in from the App Store. Choose Everything to see what is on offer." : null}
               {view === "saved" && (mine.data?.saved.size ?? 0) > 0 ? "Your saved ideas are not in the latest calculation." : null}
             </Empty>
@@ -135,7 +166,7 @@ export default function Radar() {
             <div key={band} className="mb-6">
               <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold text-muted">{bandLabel(band)} · {num(rs.length)} ideas
                 <Help>Share of the score's weight that could be measured. Ideas with very different shares are listed apart, because their points are not comparable.</Help></h3>
-              <Cards key={`${view}|${scope}|${JSON.stringify(f)}`} rows={rs} run={run.data!} tax={tax} mine={mine.data} reload={mine.reload} />
+              <Cards key={`${view}|${scope}|${order}|${JSON.stringify([f, bf])}`} rows={sortBy(rs, by, order)} run={run.data!} tax={tax} mine={mine.data} reload={mine.reload} by={by} order={order} cmp={cmp} toggle={toggle} />
             </div>
           ))}
         </Load>
@@ -159,7 +190,7 @@ export default function Radar() {
       <Section title="App Store genre lists" hint="A one-week trial reads the US Top Free list of each game genre, five a day.">
         <Pilot />
       </Section>
-      {run.data && <Section title="How the score works"><Method version={run.data.config_version} tax={tax} /></Section>}
+      {run.data && <Section title="How the score works"><Method version={run.data.config_version} tax={tax} /></Section>}</>}
     </Page>
   );
 }
@@ -170,7 +201,7 @@ function RunNote({ r }: { r: ScoreRun }) {
   return (
     <div className="space-y-3">
       <Note tone="warn">
-        <b>Best status today: {best ? STATUS[best].label : "none"}.</b> We have {days} days of chart history and no player reviews, so trend and player needs are missing.
+        <b>Best status today: {best ? STATUS[best].label : "none"}.</b> We have {days} days of chart history{r.stats.available?.needs === 0 ? " and no player reviews" : ""}. {[r.stats.available?.momentum === 0 && "Trend", r.stats.available?.needs === 0 && "Player needs"].filter(Boolean).join(" and ") || "Nothing"} cannot be measured yet.
         {best === "early_signal" && " Nothing is ready to act on yet."} Scores describe evidence. They are not a chance of success.
       </Note>
       <p className="text-sm text-muted">{num(r.stats.primary)} ideas from {num(r.sources.games_scored)} of {num(r.sources.games)} games with known traits · calculated {date(r.calc_date)}
@@ -179,20 +210,24 @@ function RunNote({ r }: { r: ScoreRun }) {
   );
 }
 
-function Cards({ rows, run, tax, mine, reload, open }: { rows: Opp[]; run: ScoreRun; tax: Tax; mine?: Mine; reload: () => void; open?: boolean }) {
+interface CardExtras { by?: Map<string, Bayes>; order?: Order; cmp: string[]; toggle: (k: string) => void }
+function Cards({ rows, run, tax, mine, reload, open, by, order = "original", cmp, toggle }: { rows: Opp[]; run: ScoreRun; tax: Tax; mine?: Mine; reload: () => void; open?: boolean } & CardExtras) {
   const [n, setN] = useState(PAGE);
   const vis = rows.slice(0, n), keys = vis.map((o) => o.opp_key).join("\n");
   const det = useAsync(() => radarApi.details(vis[0]?.run_id ?? run.run_id, vis.map((o) => o.opp_key)), [keys]);
   // details already shown stay while the next page loads
   const [seen, setSeen] = useState<Map<string, Detail>>(new Map());
   useEffect(() => { if (det.data) setSeen((m) => new Map([...m, ...det.data!])); }, [det.data]);
+  const lack = vis.map((o) => o.opp_key).filter((k) => !by?.has(k));
+  const own = useAsync(() => bayesApi.byKeys(lack), [lack.join("\n")]);
+  const est = new Map([...(own.stale ? [] : own.data ?? []).map((b) => [b.opp_key, b] as const), ...(by ?? [])]);
   const ids = [...new Set(vis.flatMap((o) => [...(seen.get(o.opp_key)?.examples.slice(0, 6) ?? []), ...o.comparables.slice(0, 6)]))];
   const games = useGames(ids);
   return (
     <div className="space-y-3">
       {det.error && <Note tone="warn">Some details could not be loaded. <button className="font-semibold text-accent" onClick={det.reload}>Try again</button></Note>}
       <div className="grid gap-3 lg:grid-cols-2">
-        {vis.map((o) => <OppCard key={o.opp_key} o={o} d={seen.get(o.opp_key)} tax={tax} games={games} mine={mine} reload={reload} open={open} />)}
+        {vis.map((o) => <OppCard key={o.opp_key} o={o} d={seen.get(o.opp_key)} tax={tax} games={games} mine={mine} reload={reload} open={open} b={est.get(o.opp_key)} order={order} cmp={cmp} toggle={toggle} />)}
       </div>
       {rows.length > n && <button className="btn w-full" onClick={() => setN(n + PAGE)}>Show more ({num(rows.length - n)} left)</button>}
     </div>
@@ -219,7 +254,13 @@ function GameChip({ id, games, extra }: { id: number; games: Games; extra?: stri
   );
 }
 
-function OppCard({ o, d, tax, games, mine, reload, open }: { o: Opp; d?: Detail; tax: Tax; games: Games; mine?: Mine; reload: () => void; open?: boolean }) {
+function GameChips({ ids }: { ids: number[] }) {
+  const games = useGames(ids);
+  return <div className="flex flex-wrap gap-2">{ids.map((i) => <GameChip key={i} id={i} games={games} />)}</div>;
+}
+
+function OppCard({ o, d, tax, games, mine, reload, open, b, order, cmp, toggle }: { o: Opp; d?: Detail; tax: Tax; games: Games; mine?: Mine; reload: () => void; open?: boolean; b?: Bayes; order: Order; cmp: string[]; toggle: (k: string) => void }) {
+  const pos = positionOf(o, b, order), chosen = cmp.includes(o.opp_key);
   const [more, setMore] = useState(!!open);
   const mech = [...new Set([...o.items, ...o.traits])].filter((t) => tax.dim(t) === "mechanic" || tax.dim(t) === "subgenre")
     .map(tax.label).filter((l, i, a) => a.findIndex((x) => x.toLowerCase().replace(/s$/, "") === l.toLowerCase().replace(/s$/, "")) === i).slice(0, 4);
@@ -227,14 +268,15 @@ function OppCard({ o, d, tax, games, mine, reload, open }: { o: Opp; d?: Detail;
     <Card className={open ? "lg:col-span-2" : ""}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h4 className="text-lg font-semibold leading-snug">{o.position ? <span className="text-muted">{o.position}. </span> : null}{o.name}</h4>
-          <p className="text-sm text-muted">{TYPE[o.opp_type]} · {scopeLabel(o.scope)} · {num(o.n_games)} games</p>
+          <h4 className="text-lg font-semibold leading-snug">{pos ? <span className="text-muted">{pos}. </span> : null}{o.name}</h4>
+          <p className="text-sm text-muted">{TYPE[o.opp_type]} · {scopeLabel(o.scope)} · {num(o.n_games)} games{order !== "original" ? ` · ${o.position ? `${o.position}. by points found` : "not ranked by points found"}` : ""}</p>
         </div>
         <SaveButton o={o} mine={mine} reload={reload} />
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-1.5">
         <Badge tone={STATUS[o.status].tone}>{STATUS[o.status].label}</Badge>
         <Badge tone={LEVEL[o.confidence].tone}>{LEVEL[o.confidence].label} confidence</Badge>
+        {order === "explore" && <Badge tone="warn">Open question, not a finding</Badge>}
         {o.group_size > 1 && <Badge>{o.group_size} similar ideas in one</Badge>}
         {o.provisional_comparison && <Badge tone="warn">Collection still growing</Badge>}
       </div>
@@ -244,6 +286,7 @@ function OppCard({ o, d, tax, games, mine, reload, open }: { o: Opp; d?: Detail;
         {o.core_loop && <Fact k="Core loop" v={tax.label(o.core_loop)} />}
       </dl>
       <Score o={o} />
+      {b?.top && <EstimateLine e={b.top} />}
       <div className="mt-3 grid grid-cols-2 gap-x-5 gap-y-2 sm:grid-cols-3">
         {(["demand", "competition", "momentum", "novelty", "feasibility"] as CompKey[]).map((k) => <Mini key={k} k={k} v={o[k]} />)}
       </div>
@@ -258,7 +301,10 @@ function OppCard({ o, d, tax, games, mine, reload, open }: { o: Opp; d?: Detail;
         </>
       ) : <div className="mt-3 h-24 animate-pulse rounded-xl bg-sunken" />}
       {o.missing.length > 0 && <p className="mt-3 text-sm text-muted"><b className="font-semibold text-fg">Not measured:</b> {o.missing.map((k) => COMPONENTS.find((c) => c.key === k)!.label.toLowerCase()).join(", ")}</p>}
-      {!open && <button className="btn mt-3 w-full" aria-expanded={more} onClick={() => setMore(!more)}>{more ? "Show less" : "Show all the evidence"}</button>}
+      <div className="mt-3 flex gap-2">
+        {!open && <button className="btn flex-1" aria-expanded={more} onClick={() => setMore(!more)}>{more ? "Show less" : "Show all the evidence"}</button>}
+        <button className="btn" aria-pressed={chosen} disabled={!chosen && cmp.length >= MAX_COMPARE} title={!chosen && cmp.length >= MAX_COMPARE ? `At most ${MAX_COMPARE} ideas` : undefined} onClick={() => toggle(o.opp_key)}>{chosen ? "Added ✓" : "Compare"}</button>
+      </div>
       {more && d && <Evidence o={o} d={d} games={games} mine={mine} reload={reload} />}
     </Card>
   );
@@ -313,6 +359,7 @@ function Evidence({ o, d, games, mine, reload }: { o: Opp; d: Detail; games: Gam
         <h5 className="mb-2 font-semibold">Where the points come from</h5>
         <Load q={cfg} rows={2}>{(c) => c ? <Breakdown o={o} d={d} c={c} /> : null}</Load>
       </div>
+      <BayesPanel o={o} />
       {axes.length >= 3 && (
         <div>
           <h5 className="font-semibold">Shape of the evidence</h5>
@@ -422,12 +469,13 @@ function History({ o }: { o: Opp }) {
       <Load q={q} rows={2}>
         {(s) => {
           const h = comparableHistory(s);
-          if (h.rows.length < 2) return <p className="text-sm text-muted">{h.rows.length ? `One snapshot so far (${date(h.rows[0].calc_date)}). A line appears after the second day.` : "No snapshot is kept for ideas without enough data."}</p>;
+          if (h.rows.length < 2) return <p className="text-sm text-muted">{h.rows.length ? `One snapshot so far (${date(h.rows[0].calc_date)}). A line appears after the second day.` : "No snapshot yet."}</p>;
           return <>
             <Lines data={h.rows.map((r) => ({ date: r.calc_date, points: r.contribution, coverage: r.coverage }))} domain={[0, 100]}
               series={[{ key: "points", name: "Points found", color: "var(--s1)" }, { key: "coverage", name: "Evidence measured (%)", color: "var(--s2)" }]} />
             <p className="flex flex-wrap gap-x-4 text-xs text-muted">{[["var(--s1)", "Points found"], ["var(--s2)", "Evidence measured (%)"]].map(([c, l]) => <span key={l} className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full" style={{ background: c }} />{l}</span>)}</p>
             <p className="mt-1 text-xs text-muted">Points can rise only because more could be measured: compare both lines.{h.cohortChanged ? " The set of observed games was extended during this period." : ""}{h.other ? ` ${h.other} older snapshots used other rules or weights and are not drawn.` : ""}</p>
+            <RangeHistory s={s} />
           </>;
         }}
       </Load>

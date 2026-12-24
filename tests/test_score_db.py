@@ -16,7 +16,7 @@ TABLES = ("score_configs", "score_runs", "score_runs_valid", "opportunities", "o
 
 
 def clear(db):
-    db.execute("truncate score_runs, opportunities, opportunity_history, opportunity_watch, opportunity_notes, opportunity_feedback cascade")
+    db.execute("truncate score_runs, opportunities, opportunity_days, opportunity_ids, opportunity_history, opportunity_watch, opportunity_notes, opportunity_feedback cascade")
     db.execute("truncate genre_list_snapshots cascade")
     db.execute("delete from score_configs where version > 1")
 
@@ -93,22 +93,49 @@ def test_history_survives_new_algorithms_and_configurations(plain):
     assert db.execute("select count(distinct run_id) from opportunities").fetchone()[0] == 2          # detail of the last runs only
 
 
-def test_past_snapshots_are_frozen(plain):
+def test_snapshots_are_frozen(plain):
     db, rpc = plain
+    rid = save(rpc, opp())["run_id"]
+    for sql in ("update opportunity_days set demand = 99", "delete from opportunity_days"):            # not even on the same day
+        with pytest.raises(errors.CheckViolation):
+            with db.transaction():
+                db.execute(sql)
+    db.execute("update score_runs set calc_date = calc_date - 1")
+    with pytest.raises(errors.CheckViolation):
+        with db.transaction():
+            db.execute("insert into opportunity_days (opp_id, run_id, contribution, coverage, n_games, status, confidence, is_primary) "
+                       "select opp_id + 1000, run_id, 1, 1, 1, 0, 0, true from opportunity_days")
     save(rpc, opp())
-    for sql in ("insert into opportunity_history select calc_date - 1, algorithm_version, config_version, opp_key, run_id, demand, competition, momentum, needs, "
-                "comparable, novelty, feasibility, contribution, coverage, status, confidence, n_games from opportunity_history",):
-        with pytest.raises(errors.CheckViolation):
-            with db.transaction():
-                db.execute(sql)
-    db.execute("alter table opportunity_history disable trigger score_history_guard")
-    db.execute("update opportunity_history set calc_date = calc_date - 1")
-    db.execute("alter table opportunity_history enable trigger score_history_guard")
-    for sql in ("update opportunity_history set demand = 99", "delete from opportunity_history"):
-        with pytest.raises(errors.CheckViolation):
-            with db.transaction():
-                db.execute(sql)
-    assert save(rpc, opp())["published"] and db.execute("select count(*) from opportunity_history").fetchone()[0] == 2
+    assert db.execute("select count(*), count(distinct calc_date) from opportunity_snapshots").fetchone() == (2, 2) and rid
+
+
+def test_snapshots_of_the_first_day_stay_as_they_were(plain):
+    """opportunity_history (without the opportunities that had too little data) is kept, shown, and not filled up."""
+    db, rpc = plain
+    rid = save(rpc, opp())["run_id"]
+    db.execute("alter table opportunity_days disable trigger snapshot_guard")
+    db.execute("delete from opportunity_days")
+    db.execute("alter table opportunity_days enable trigger snapshot_guard")
+    db.execute("insert into opportunity_history (calc_date, algorithm_version, config_version, opp_key, run_id, demand, contribution, coverage, status, confidence, n_games) "
+               "select calc_date, 'score1', 1, 'all|trait|x', run_id, 70, 17.5, 25, 'early_signal', 'low', 20 from score_runs where run_id = %s", [rid])
+    one = db.execute("select demand, eligible, exclusion_reasons, b_top from opportunity_snapshots").fetchall()
+    assert one == [(70, None, None, None)]                                          # unknown stays unknown
+    save(rpc, opp(s={"demand": 80}))                                                  # a later run of that day speaks for the day
+    assert db.execute("select demand from opportunity_snapshots").fetchall() == [(80,)]
+    assert db.execute("select demand from opportunity_history").fetchall() == [(70,)]
+
+
+def test_every_opportunity_gets_a_snapshot_with_its_reasons(plain):
+    db, rpc = plain
+    save(rpc, opp(), opp("all|trait|few", s={"demand": None, "competition": None}, n_games=2, status="insufficient_data", confidence="none", position=None, band=None),
+         opp("all|trait|twin", is_primary=False, group_key="all|trait|x", position=None),
+         opp("store:google_play|trait|g", scope="store:google_play", s={"demand": None}, status="insufficient_data", position=None, band=None))
+    got = {r[0]: r[1:] for r in db.execute("select opp_key, eligible, exclusion_reasons, status, confidence, provisional, contribution from opportunity_snapshots").fetchall()}
+    assert len(got) == 4 and got["all|trait|x"][:3] == (True, [], "early_signal")
+    assert got["all|trait|few"][:4] == (False, ["few_games", "no_demand_measured", "low_evidence_coverage"], "insufficient_data", "none")
+    assert got["all|trait|twin"][1] == ["duplicate_of_larger_idea"] and "store_without_ranking" in got["store:google_play|trait|g"][1]
+    o = db.execute("select provisional, contribution from opportunities_latest where opp_key = 'all|trait|x'").fetchone()
+    assert (float(got["all|trait|x"][4]), round(got["all|trait|x"][5], 2)) == (float(o[0]), float(o[1]))
 
 
 @pytest.mark.parametrize("bad, check", [
@@ -121,7 +148,7 @@ def test_a_run_that_breaks_a_rule_is_not_shown(plain, bad, check):
     r = save(rpc, opp(**bad))
     assert r["published"] is False and r["integrity"][check] == 1
     assert db.execute("select max(run_id) from score_runs_valid").fetchone()[0] == good
-    assert db.execute("select count(*) from opportunity_history").fetchone()[0] == 1
+    assert db.execute("select count(*) from opportunity_days").fetchone()[0] == 1
 
 
 def test_invented_momentum_needs_and_foreign_demand_are_refused(plain):
