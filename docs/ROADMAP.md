@@ -37,13 +37,15 @@ prediction model, no review collection.
 
 docs/TRENDS.md, migrations 0027 and 0028, page Trend Radar. Directions from 14 complete chart days, stages from 28, forecast tests from 60.
 
-## Phase 3C.7 Prediction infrastructure
+## Phase 3C.7 Prediction infrastructure (postponed until results are known)
 - Feature store from collected data, time-based train/test splits, baseline models, back-testing
   and calibration reports. No prediction is shown until its back-test is documented.
 
-## Phase 3C.8 Collection improvements
-- More descriptions (currently ≈ half of the games have one), Xiaomi / 9Game text where permitted,
-  refresh of changed descriptions, more store tags.
+## Phase 3C.8 Data set, storage and training integrity (built, waiting for review)
+
+docs/DATASET.md, docs/STORAGE.md, docs/SOURCE_MATRIX.md, migrations 0029 to 0031. Pages Data health, Developers, Quick review, Import center.
+Phase 3C.7 (prediction) waits for enough observed results on purpose. Open decisions: developer catalogues, Wikidata, a comparison
+sample of Google Play, one more country after the genre test.
 
 ## Phase 3C.9 Visual analytics
 - Embedding map (2-D projection) of games and groups, mechanic network, gap heatmap; mobile-first.

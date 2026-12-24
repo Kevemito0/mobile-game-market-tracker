@@ -18,7 +18,7 @@ OTHER = "00000000-0000-0000-0000-0000000000d9"
 
 @pytest.fixture
 def d(db, pg_rpc):
-    db.execute("truncate trend_runs, trend_chart_days, score_runs, training_games, training_horizons, training_outcomes, mech_items, mech_concepts, intel_reviews, intel_verified_games cascade")
+    db.execute("truncate analytics_game_stats, trend_runs, trend_chart_days, score_runs, training_games, training_horizons, training_outcomes, mech_items, mech_concepts, intel_reviews, intel_verified_games cascade")
     for u in (UID, OTHER):
         db.execute("insert into auth.users (id, email) values (%s, %s) on conflict do nothing", [u, f"{u[-4:]}@test.invalid"])
         db.execute("insert into dashboard_users (user_id, can_import_external, can_review_intel) values (%s, %s, %s) on conflict do nothing", [u, u == UID, u == UID])

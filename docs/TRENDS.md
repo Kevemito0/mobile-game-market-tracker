@@ -103,6 +103,8 @@ Seven models: last value, same weekday, drift, exponential smoothing, Holt, damp
 only earlier days. The model is chosen on the earlier start days and judged on later ones whose outcomes do not overlap. Errors: MAE, RMSE, MASE,
 right direction, share inside the 80 % range. No MAPE. A forecast is shown only if it beats "nothing changes" by 5 %, in 55 % of the groups, with
 70-90 % inside its range. Every forecast is stored before its day and cannot be changed; `trend_forecast_errors` compares it with what happened.
+Since Phase 3C.8 the tests use only the daily shares that were recorded on the day itself (`trend_days`), not shares worked out again with today's
+traits, so that later knowledge cannot improve the test. Until enough recorded days exist the state is "not enough history".
 **No predictive accuracy is claimed: no stored forecast has an outcome yet.**
 
 ## 7. Opportunity score (`score2`)

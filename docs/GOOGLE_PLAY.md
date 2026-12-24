@@ -56,6 +56,9 @@ What would change this: a free official Google endpoint, or a licensed provider 
 3. **iOS to Android lookups** (at most 130 a run, best-charting iOS games first): the iOS bundle id
    is looked up as a Play package name, in the storefront where the iOS game charts.
 
+4. **Similar games** (only with requests left over, same limit): pages we open anyway name other games. Up to 25 unknown ones a day are drawn at
+   random and opened later. They stay out of market numbers until a list shows them. See [DATASET.md](DATASET.md) and [SOURCE_MATRIX.md](SOURCE_MATRIX.md).
+
 ## Verified matching
 
 A Play listing is linked to an iOS game as `verified` only when:
@@ -70,6 +73,7 @@ example when the two stores use different ids. Not-found lookups are retried aft
 
 ## Limits
 
+- **No Play ranking of any kind.** A daily check reports it as a problem if a Google Play list is ever marked as a ranking.
 - No Play rank, download count or revenue. Install ranges are Google's published lower bounds.
 - Android vs iOS comparisons compare what exists on both stores (coverage, Play installs and
   ratings of games that chart on iOS, genre labels), never ranks.
