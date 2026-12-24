@@ -96,7 +96,7 @@ jobs:
           set -euo pipefail
           python -m tracker gaps | tee gaps.json
           { echo '### Market gaps'; echo '```json'; head -c 6000 gaps.json; echo; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-      - name: Trends (before the scores: they read its notes)
+      - name: Trends (before the scores, which read its notes)
         if: steps.need.outputs.run == 'true'
         run: |
           set -euo pipefail
