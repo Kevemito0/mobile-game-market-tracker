@@ -172,7 +172,8 @@ def test_authenticated_privileges_are_exactly_the_dashboard_set(market):
         "where n.nspname = 'public' and c.relkind in ('r', 'v', 'm', 'p') "
         "and has_table_privilege('authenticated', c.oid, 'insert,update,delete,truncate')").fetchall()
     # personal rows only (own-row policies: test_watchlist_is_private_per_user, test_score_db.test_personal_rows_belong_to_one_user, test_trends_db.test_access)
-    assert {w[0] for w in writes} == {"watchlist", "opportunity_watch", "opportunity_notes", "opportunity_feedback", "trend_alert_state"}
+    assert {w[0] for w in writes} == {"watchlist", "opportunity_watch", "opportunity_notes", "opportunity_feedback", "trend_alert_state",
+                                       "user_prefs", "research_folders", "research_items"}   # 0035: tests/test_views_db.py
     funcs = {r[0] for r in market.execute(
         "select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace "
         "where n.nspname = 'public' and has_function_privilege('authenticated', p.oid, 'execute')").fetchall()}

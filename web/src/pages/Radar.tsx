@@ -1,9 +1,11 @@
+import { SourceButton } from "../components/SourceInspector";
+import { useTaxonomy, type Tax } from "../lib/taxonomy";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { CartesianGrid, PolarAngleAxis, PolarGrid, PolarRadiusAxis, Radar as RadarShape, RadarChart, ReferenceLine, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis, ZAxis } from "recharts";
 import { api } from "../lib/data";
 import { useAsync } from "../lib/hooks";
-import { intelApi, type TaxAttr } from "../lib/intel";
+import { intelApi } from "../lib/intel";
 import { FEAS_LABEL, QUALITY_PARTS, qualityFact, type Level } from "../lib/gaps";
 import { splitMarket } from "../lib/mechanics";
 import { countryName, date, num, storeName } from "../lib/format";
@@ -35,7 +37,7 @@ const TYPE: Record<Opp["opp_type"], string> = { trait: "Mechanic or genre trait"
 const LEVEL: Record<Level, { label: string; tone: "ok" | "info" | "warn" | "neutral" }> = {
   high: { label: "High", tone: "ok" }, medium: { label: "Medium", tone: "info" }, low: { label: "Low", tone: "warn" }, none: { label: "None", tone: "neutral" } };
 const SAMPLE_COLOR: Record<string, string> = { high: "var(--s1)", medium: "var(--s2)", low: "var(--s3)" };
-const PAGE = 8;
+const PAGE = typeof window !== "undefined" && window.innerWidth < 700 ? 4 : 8;   // cards are long on a phone
 const n0 = (v: number | null | undefined) => (v === null || v === undefined ? "–" : String(Math.round(v)));
 const scopeLabel = (s: string) => {
   if (s === "all") return "All tracked games";
@@ -45,14 +47,6 @@ const scopeLabel = (s: string) => {
 };
 const bandLabel = (b: string) => (b === "none" ? "Too little evidence to rank" : `Evidence ${b.replace("-", "–")}%`);
 
-function useTaxonomy() {
-  const q = useAsync(() => intelApi.taxonomy(), []);
-  return useMemo(() => {
-    const m = new Map<string, TaxAttr>((q.data ?? []).map((t) => [t.attr_key, t]));
-    return { label: (k: string) => m.get(k)?.label ?? k.replace(/^genre_/, "").replace(/_/g, " "), dim: (k: string) => m.get(k)?.dimension };
-  }, [q.data]);
-}
-type Tax = ReturnType<typeof useTaxonomy>;
 
 export default function Radar() {
   const [sp, setSp] = useSearchParams();
@@ -84,8 +78,11 @@ export default function Radar() {
   const inView = plotted.filter((o) => view === "saved" || view === "every" || o.sections.includes(view) || (order === "explore" && view === "ranked"));
   const shown = order === "original" ? inView : inView.filter((o) => positionOf(o, by.get(o.opp_key), order) !== null);
   const [picked, setPicked] = useState<string | null>(null);
+  // a link to one idea (search, briefing, home) opens it, wherever it was calculated
+  const linked = g("opp");
+  const one = useAsync(() => (linked ? radarApi.byKeys([linked]) : Promise.resolve([] as Opp[])), [linked]);
   const pick = (k: string) => { setPicked(k); setTimeout(() => document.getElementById("picked")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50); };
-  const sel = all.find((o) => o.opp_key === picked);
+  const sel = picked ? all.find((o) => o.opp_key === picked) : linked ? one.data?.find((o) => o.opp_key === linked) : undefined;
   const meta = VIEWS.find((v) => v.value === view)!;
   const opts = (dim: string) => [...new Set(all.flatMap((o) => [...o.items, ...o.traits]).filter((t) => tax.dim(t) === dim))].sort((a, b) => tax.label(a).localeCompare(tax.label(b)));
   const genres = [...new Set(all.flatMap((o) => o.genres))].sort((a, b) => tax.label(a).localeCompare(tax.label(b)));
@@ -136,7 +133,7 @@ export default function Radar() {
 
       {sel && run.data && (
         <div id="picked" className="scroll-mt-20">
-          <Section title="Selected" action={<button className="btn" onClick={() => setPicked(null)}>Close</button>}>
+          <Section title="Selected" action={<button className="btn" onClick={() => { setPicked(null); set({ opp: "" }); }}>Close</button>}>
             <Cards rows={[sel]} run={run.data} tax={tax} mine={mine.data} reload={mine.reload} cmp={cmp} toggle={toggle} open />
           </Section>
         </div>
@@ -229,7 +226,7 @@ function Cards({ rows, run, tax, mine, reload, open, by, order = "original", cmp
     <div className="space-y-3">
       {det.error && <Note tone="warn">Some details could not be loaded. <button className="font-semibold text-accent" onClick={det.reload}>Try again</button></Note>}
       <div className="grid gap-3 lg:grid-cols-2">
-        {vis.map((o) => <OppCard key={o.opp_key} o={o} d={seen.get(o.opp_key)} tax={tax} games={games} mine={mine} reload={reload} open={open} b={est.get(o.opp_key)} order={order} cmp={cmp} toggle={toggle} />)}
+        {vis.map((o) => <OppCard run={run} key={o.opp_key} o={o} d={seen.get(o.opp_key)} tax={tax} games={games} mine={mine} reload={reload} open={open} b={est.get(o.opp_key)} order={order} cmp={cmp} toggle={toggle} />)}
       </div>
       {rows.length > n && <button className="btn w-full" onClick={() => setN(n + PAGE)}>Show more ({num(rows.length - n)} left)</button>}
     </div>
@@ -261,7 +258,7 @@ function GameChips({ ids }: { ids: number[] }) {
   return <div className="flex flex-wrap gap-2">{ids.map((i) => <GameChip key={i} id={i} games={games} />)}</div>;
 }
 
-function OppCard({ o, d, tax, games, mine, reload, open, b, order, cmp, toggle }: { o: Opp; d?: Detail; tax: Tax; games: Games; mine?: Mine; reload: () => void; open?: boolean; b?: Bayes; order: Order; cmp: string[]; toggle: (k: string) => void }) {
+function OppCard({ run, o, d, tax, games, mine, reload, open, b, order, cmp, toggle }: { run: ScoreRun; o: Opp; d?: Detail; tax: Tax; games: Games; mine?: Mine; reload: () => void; open?: boolean; b?: Bayes; order: Order; cmp: string[]; toggle: (k: string) => void }) {
   const pos = positionOf(o, b, order), chosen = cmp.includes(o.opp_key);
   const [more, setMore] = useState(!!open);
   const mech = [...new Set([...o.items, ...o.traits])].filter((t) => tax.dim(t) === "mechanic" || tax.dim(t) === "subgenre")
@@ -273,7 +270,7 @@ function OppCard({ o, d, tax, games, mine, reload, open, b, order, cmp, toggle }
           <h4 className="text-lg font-semibold leading-snug">{pos ? <span className="text-muted">{pos}. </span> : null}{o.name}</h4>
           <p className="text-sm text-muted">{TYPE[o.opp_type]} · {scopeLabel(o.scope)} · {num(o.n_games)} games{order !== "original" ? ` · ${o.position ? `${o.position}. by points found` : "not ranked by points found"}` : ""}</p>
         </div>
-        <SaveButton o={o} mine={mine} reload={reload} />
+        <div className="flex shrink-0 items-center gap-1"><SourceButton compact target={{ kind: "calc", topic: "opportunity", title: o.name, at: run.published_at, version: `${run.algorithm_version}, settings ${run.config_version}`, facts: [["Based on", `${num(o.n_games)} games in ${scopeLabel(o.scope)}`], ["Evidence found", `${Math.round(o.coverage * 100)}% of what we look for`], ["Not measured", o.missing.length ? o.missing.map((k) => COMPONENTS.find((c) => c.key === k)!.label.toLowerCase()).join(", ") : "nothing"]] }} /><SaveButton o={o} mine={mine} reload={reload} /></div>
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-1.5">
         <Badge tone={STATUS[o.status].tone}>{STATUS[o.status].label}</Badge>

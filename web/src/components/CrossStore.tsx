@@ -56,7 +56,7 @@ export function CrossStore({ appId, store }: { appId: number; store: string }) {
         )}
         {d.featured.length > 0 && (
           <div className="mt-3 border-t border-line pt-3 text-sm">
-            <p className="mb-1.5 font-medium">In Google's lists today</p>
+            <p className="mb-1.5 font-medium">In Google's lists at our last reading</p>
             <ul className="space-y-1">
               {d.featured.map((f) => (
                 <li key={`${f.country}-${f.collection_id}`} className="flex flex-wrap items-center gap-2">

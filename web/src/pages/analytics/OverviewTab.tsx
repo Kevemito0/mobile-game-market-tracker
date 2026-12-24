@@ -90,7 +90,7 @@ function Movements({ f }: { f: Filters }) {
       table={{ columns: [{ key: "chart_id", label: "Chart" }, { key: "last_date", label: "Day" }, { key: "up", label: "Up", num: true }, { key: "down", label: "Down", num: true }, { key: "same", label: "Same", num: true }, { key: "new_entries", label: "New", num: true }],
         rows: rows as unknown as Record<string, unknown>[] }}
       explain={{
-        shows: "How many games on today's ranking charts moved up, down, stayed, or were new compared with the previous collected day.",
+        shows: "How many games on the newest ranking charts moved up, down, stayed, or were new compared with the previous collected day.",
         how: "For every ranking chart, each game's latest position is compared with its position on the previous collected day. Only days with a complete snapshot count; a failed collection is never read as a game leaving the chart.",
         why: "Lots of movement means a chart is open to newcomers; little movement means the top is settled.",
         interpret: "Compare the bars: more “moved up” than “moved down” is normal when games drop out below the chart limit.",
@@ -120,7 +120,7 @@ function ExternalHeadline() {
         why: "Gives a sense of the market size around the rankings we collect.",
         interpret: "Read as a rough scale, not an exact number.",
         limits: "These are third-party estimates with their own methods; they are kept separate from our own ranking data and never mixed into it.",
-        sources: "Imported public reports (see External estimates tab and Market reports page for every source link).",
+        sources: "Imported public reports (see External estimates tab and External Reports page for every source link).",
       }}>
       {() => <Q q={q} h={120}>{() => (
         <div className="grid grid-cols-2 gap-3">

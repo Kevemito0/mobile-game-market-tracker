@@ -1,3 +1,4 @@
+import { SourceButton } from "../components/SourceInspector";
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { api, type AppMeta, type CrossStoreGame, type FeaturedRow, type PlayApp } from "../lib/data";
@@ -11,7 +12,7 @@ export const PLAY_COUNTRIES = ["tr", "us", "gb", "de", "fr", "es", "it", "jp", "
 export const KIND_LABEL: Record<FeaturedRow["kind"], { label: string; tone: "info" | "ok" | "warn" | "neutral"; help: string }> = {
   pre_registration: { label: "Not released yet", tone: "warn", help: "Google's pre-registration list: games you can sign up for before they launch." },
   early_access: { label: "Open beta", tone: "info", help: "Games in early access or open beta on Google Play." },
-  live_events: { label: "Live events", tone: "ok", help: "Games running an in-game event right now, picked by Google." },
+  live_events: { label: "Live events", tone: "ok", help: "Games running an in-game event, picked by Google." },
   made_in_country: { label: "Google's local pick", tone: "info", help: "Google's own 'Made in…' or 'Homegrown' collection. This is Google's label; we do not check or infer where a studio is based." },
   new: { label: "New", tone: "ok", help: "A collection of new games picked by Google." },
   editorial: { label: "Editors' list", tone: "neutral", help: "A list chosen by Google's editors or its store algorithms." },
@@ -50,7 +51,7 @@ export default function GooglePlay() {
       <Card>
         <div className="space-y-3">
           <Chips label="Section" value={tab} onChange={(v) => set("tab", v)} options={[
-            { value: "lists", label: "📋 Google's lists" }, { value: "compare", label: "⚖️ Android vs iOS" }]} />
+            { value: "lists", label: "Google's lists" }, { value: "compare", label: "Android vs iOS" }]} />
           <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1" role="group" aria-label="Country">
             {PLAY_COUNTRIES.map((c) => (
               <button key={c} onClick={() => set("country", c)} aria-pressed={c === country}
@@ -87,7 +88,7 @@ export function Lists({ country, kinds }: { country: string; kinds?: FeaturedRow
           <>
             <div className="flex items-center justify-between gap-2 px-1 text-xs text-muted">
               <span>Lists seen {dateTime(d.rows[0].collected_at)} · {cols.length} lists</span>
-              <Chips label="View" value={view} onChange={setView} options={[{ value: "list", label: "☰ List" }, { value: "grid", label: "▦ Grid" }]} />
+              <Chips label="View" value={view} onChange={setView} options={[{ value: "list", label: "List" }, { value: "grid", label: "Grid" }]} />
             </div>
             {cols.map((c) => {
               const items = d.rows.filter((r) => r.collection_id === c.collection_id);
@@ -96,6 +97,7 @@ export function Lists({ country, kinds }: { country: string; kinds?: FeaturedRow
                 <Card key={c.collection_id} pad={false} title={
                   <span className="flex flex-wrap items-center gap-2">
                     <span>{c.title}</span><Badge tone={k.tone}>{k.label}</Badge><Help>{k.help} The order is the store's display order, not a ranking.</Help>
+                    <span className="ml-auto"><SourceButton target={{ kind: "editorial", title: c.title, country: countryName(c.country), url: `https://play.google.com/store/apps/category/GAME?gl=${c.country.toUpperCase()}`, collectedAt: c.collected_at }} /></span>
                   </span>}
                   footer={c.subtitle ?? undefined}>
                   {view === "grid" ? (
@@ -164,7 +166,7 @@ function CoverageCard({ d, country, types }: { d: CmpData; country: string; type
   const rows = d.coverage.filter((c) => c.country !== "cn" && (c.chart_type === "top_free" || c.chart_type === "top_grossing"))
     .sort((a, b) => Number(b.country === country) - Number(a.country === country) || a.country.localeCompare(b.country) || a.chart_type.localeCompare(b.chart_type));
   return (
-    <Section title={<span className="flex items-center gap-2">Which iOS hits are also on Google Play <Help>For today's App Store lists: how many games we have looked up on Google Play so far, and how many have a verified Android version (same app id on both stores plus a matching developer, title or website). Games not looked up yet are not counted as missing. This compares availability, not rankings.</Help></span>}
+    <Section title={<span className="flex items-center gap-2">Which iOS hits are also on Google Play <Help>For our newest App Store lists: how many games we have looked up on Google Play so far, and how many have a verified Android version (same app id on both stores plus a matching developer, title or website). Games not looked up yet are not counted as missing. This compares availability, not rankings.</Help></span>}
       hint="App Store lists only: Google Play has no collectable rankings.">
       <Card pad={false}>
         {rows.length === 0 ? <div className="p-4"><Empty icon="⏳" title="No lookups yet">Android versions are looked up a little every day, best-ranked iOS games first.</Empty></div> : (
@@ -202,7 +204,7 @@ function TopWithPlay({ d, country, types }: { d: CmpData; country: string; types
             const p = d.byApple.get(e.app_id);
             const sub = p ? `On Google Play · ${installsShort(p.installs)} installs${p.play_rating ? ` · ★ ${p.play_rating.toFixed(1)}` : ""}${p.play_genre ? ` · ${p.play_genre}` : ""}`
               : "No verified Google Play version (yet)";
-            return <GameRow key={e.rank} appId={e.app_id} rank={e.rank} name={e.name ?? e.store_app_id} meta={d.meta.get(e.app_id)} sub={sub}
+            return <GameRow key={e.rank} appId={e.app_id} rank={e.rank} name={e.name ?? e.store_app_id} meta={d.meta.get(e.app_id)} sub={sub} source={{ kind: "rank", chartId: e.chart_id, appId: e.app_id, name: e.name ?? undefined, rank: e.rank }}
               right={p ? <Badge tone="ok">Android</Badge> : undefined} />;
           })}
         </ul>

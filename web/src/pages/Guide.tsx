@@ -1,4 +1,8 @@
-import { Link } from "react-router-dom";
+import { useEffect } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { Icon } from "../components/Icon";
+import { GLOSSARY } from "../lib/glossary";
+import { NAV } from "../lib/nav";
 import { Card, Page, Section } from "../components/ui";
 
 const TERMS: [string, string][] = [
@@ -14,66 +18,56 @@ const TERMS: [string, string][] = [
   ["Quick fade", "A game that appeared for a few days and then disappeared from the list."],
   ["Game type (genre)", "The kind of game — puzzle, strategy, role-playing… — as the store itself labels it."],
   ["Rating", "The average score players give in the store. App Store uses 5 stars, TapTap and 9Game use 10 points, so they can't be compared directly."],
-  ["Up to date / stale", "A list is up to date when we read it fully in the last 36 hours."],
-  ["Market reports", "Numbers from other companies' public reports or from Google Trends files you uploaded. Always shown apart from our own data, with a link to where they came from."],
+  ["Up to date / stale", "A list is up to date when we read it fully in the last 36 hours. Even then it is the order we saw at that time, not a live chart."],
+  ["External reports", "Numbers from other companies' public reports or from Google Trends files you uploaded. Always shown apart from our own data, with a link to where they came from."],
   ["Actual / Estimate / Derived", "Actual = measured by the source. Estimate = the source's own model or guess (real numbers can be quite different). Derived = calculated from other data, like a 0–100 index."],
-  ["Opportunity Explorer", "Puts everything we know about a kind of game side by side: where it ranks, whether it is moving, outside growth and interest figures, and hand-checked gameplay. It shows no score until all of that has real data."],
+  ["Genre Evidence", "Puts everything we know about a kind of game side by side: where it ranks, whether it is moving, outside growth and interest figures, and hand-checked gameplay. It shows no score until all of that has real data."],
 ];
 
 export default function Guide() {
+  const [sp] = useSearchParams();
+  const open = sp.get("term");
+  useEffect(() => { if (open) document.getElementById(`t-${open}`)?.scrollIntoView({ block: "center" }); }, [open]);
   return (
-    <Page title="Guide" subtitle="How to read this dashboard — no data background needed.">
+    <Page title="Guide" subtitle="How to read this dashboard. No data background needed.">
       <Section title="What this dashboard does">
         <Card>
           <div className="space-y-2 text-[15px]">
-            <p>Every day it reads the public game charts of the <b>App Store</b> in 7 countries (US, China, UK, Germany, France, Spain, Italy) and of three Android stores in China (<b>TapTap</b>, <b>Xiaomi</b>, <b>9Game</b>).</p>
-            <p>It keeps every day's lists, so you can see which games are climbing, falling or new, and how a game has done over time.</p>
-            <p>It shows <b>positions on lists</b> only. It does not know download numbers or revenue, and it never guesses missing data.</p>
+            <p>Once or twice a day it reads the public game charts of the <b>App Store</b> in ten countries (US, China, UK, Germany, France, Spain, Italy, Türkiye, Japan, South Korea) and of three Android stores in China (<b>TapTap</b>, <b>Xiaomi</b>, <b>9Game</b>).</p>
+            <p>It keeps every day's lists, so you can see which games climb, fall or are new, and which kinds of games they are.</p>
+            <p>It knows <b>positions on lists</b>. It does not know downloads or revenue, and it never fills in missing data.</p>
           </div>
         </Card>
       </Section>
-
-      <Section title="Where to start">
-        <div className="grid gap-3 sm:grid-cols-2">
-          {[
-            ["/", "🏠 Home", "Today's number ones, the biggest movers and new arrivals."],
-            ["/rankings", "📊 Rankings", "Any full list. Tap a game for its details."],
-            ["/trend-radar", "🛰️ Trend Radar", "Which kinds of games are growing, slowing or filling up, and how sure we can be."],
-            ["/trends", "📈 Trends", "Patterns over a week or a month, each with a reason."],
-            ["/explorer", "🌍 Countries", "The same list side by side in different countries."],
-            ["/watchlist", "⭐ Watchlist", "Games you save, with their position today."],
-            ["/reports", "📄 Market reports", "Outside estimates and benchmarks, kept apart from our data."],
-            ["/opportunities", "🧭 Opportunities", "What we know about each kind of game — and what's missing."],
-            ["/status", "🩺 Data status", "Whether today's collection worked."],
-          ].map(([to, title, text]) => (
-            <Link key={to} to={to} className="rounded-2xl border border-line bg-panel p-4 hover:border-accent/60">
-              <p className="font-semibold">{title}</p>
-              <p className="mt-0.5 text-sm text-muted">{text}</p>
-            </Link>
-          ))}
-        </div>
+      <Section title="Finding an idea in four steps">
+        <ol className="grid gap-3 sm:grid-cols-2">{([["Look at what changed", "/briefing", "Daily Briefing", "Read the day in a minute."], ["Pick a lead", "/radar", "Opportunity Radar", "Kinds of games with signs of demand and not too much competition."],
+          ["Look for reasons against it", "/market-gaps", "Market Gaps", "Every finding lists its risks and what is missing."], ["Play the games behind it", "/games", "Games", "Open three to five of them. No number replaces that."]] as const).map(([t, to, l, d], i) => (
+          <li key={to} className="rounded-2xl border border-line bg-panel p-4"><p className="font-semibold"><span className="mr-2 text-accent tabular-nums">{i + 1}</span>{t}</p><p className="mt-0.5 text-sm text-muted">{d}</p><Link className="link text-sm" to={to}>{l}</Link></li>))}</ol>
       </Section>
-
-      <Section title="Words you'll see">
-        <Card pad={false}>
-          <dl className="divide-y divide-line">
-            {TERMS.map(([t, d]) => (
-              <div key={t} className="px-4 py-3">
-                <dt className="font-semibold">{t}</dt>
-                <dd className="mt-0.5 text-sm text-muted">{d}</dd>
-              </div>
-            ))}
-          </dl>
-        </Card>
+      <Section title="Technical words, in plain language" hint="Tap one to see how it is calculated and where it can mislead you.">
+        <Card pad={false}><div className="divide-y divide-line">{GLOSSARY.map((g) => (
+          <details key={g.key} id={`t-${g.key}`} open={open === g.key} className="scroll-mt-20">
+            <summary className="min-h-11 cursor-pointer px-4 py-3"><b>{g.name}</b><span className="block text-sm text-muted sm:ml-2 sm:inline">{g.short}</span></summary>
+            <dl className="space-y-2 px-4 pb-4 text-sm">{([["How it is calculated", g.how], ["Why it matters", g.why], ["What can mislead you", g.careful]] as const).map(([k, v]) => <div key={k}><dt className="font-semibold">{k}</dt><dd className="text-muted">{v}</dd></div>)}
+              {g.to && <div><Link className="link" to={g.to}>See it in the data</Link></div>}</dl>
+          </details>))}</div></Card>
       </Section>
-
+      <Section title="Words on the lists">
+        <Card pad={false}><dl className="divide-y divide-line">{TERMS.map(([t, d]) => <div key={t} className="px-4 py-3"><dt className="font-semibold">{t}</dt><dd className="mt-0.5 text-sm text-muted">{d}</dd></div>)}</dl></Card>
+      </Section>
+      <Section title="Every page">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{NAV.map((g) => (
+          <div key={g.key} className="rounded-2xl border border-line bg-panel p-4"><p className="mb-1.5 text-sm font-semibold text-muted">{g.label}</p>
+            <ul className="space-y-2">{g.items.map((i) => <li key={i.to} className="flex gap-2"><Icon name={i.icon} className="mt-0.5 h-4 w-4 shrink-0 text-accent" /><span className="min-w-0 text-sm"><Link to={i.to} className="font-semibold hover:text-accent">{i.label}</Link><span className="block text-xs text-muted">{i.text}</span></span></li>)}</ul></div>))}</div>
+      </Section>
       <Section title="Good to know">
         <Card>
           <ul className="list-disc space-y-1.5 pl-5 text-[15px]">
             <li>TapTap, Xiaomi and 9Game are separate stores. Each list only reflects that store's users, not all of China.</li>
-            <li>Trends need time: about a week of data for weekly patterns and a month for monthly ones.</li>
-            <li>If a store can't be read on some day, that day is simply skipped — it is never counted as a game leaving the list.</li>
-            <li>Google Play's own charts aren't included because the site doesn't allow automated reading of them.</li>
+            <li>Your phone can show another position than ours. Tap the small i next to a position to see the country, list and time, and to compare on Apple's own page.</li>
+            <li>Directions need time: about two weeks of lists for a first direction, four or more for a steady one.</li>
+            <li>If a list can't be read on some day, that day is left out. It never counts as a game leaving the list.</li>
+            <li>Google Play's own charts aren't included because Google doesn't allow automatic reading of them.</li>
           </ul>
         </Card>
       </Section>

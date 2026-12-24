@@ -5,7 +5,7 @@ import { useQuery } from "../lib/query";
 import { resolveRange } from "../lib/dates";
 import { date, genreName, storeName } from "../lib/format";
 import { DATE_BASIS, RELEASE_STATUS } from "./MarketIntel";
-import { Badge, Card, Chips, Empty, ErrorBox, Help, Load, Loading, Note, Page, Section, Select } from "../components/ui";
+import { Badge, Card, Chips, Empty, ErrorBox, GameIcon, Help, Load, Loading, Note, Page, Section, Select } from "../components/ui";
 
 const RANGES = [
   { value: "7", label: "Last 7 days" }, { value: "30", label: "Last 30 days" }, { value: "90", label: "Last 90 days" },
@@ -30,7 +30,7 @@ export default function Calendar() {
   const undated = useQuery("calendar:undated", () => api.undated(), { ttlMs: 10 * 60_000 });
 
   return (
-    <Page title="Release calendar" subtitle="When games came out or are due, with what each date is based on.">
+    <Page title="Release Calendar" subtitle="When games came out or are due, with what each date is based on.">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Select label="Dates" value={r} onChange={(v) => set("range", v === "30" ? "" : v)}>
           {RANGES.map((x) => <option key={x.value} value={x.value}>{x.label}</option>)}
@@ -63,8 +63,11 @@ function Body({ rows, truncated, from, to, view, kind, charted, genre, set, refr
     && (!genre || (r.normalized_genre ?? "Unknown") === genre));
   const byDay = new Map<string, CalendarRow[]>();
   for (const r of list) byDay.set(r.calendar_date!, [...(byDay.get(r.calendar_date!) ?? []), r]);
-  const [days, setDays] = useState(20);
+  const [days, setDays] = useState(10);
   const dayList = [...byDay.entries()].sort((a, b) => b[0].localeCompare(a[0]));
+  // the pictures of all days on screen in one request
+  const ids = dayList.slice(0, days).flatMap(([, x]) => preview(x)).map((r) => r.app_id).filter((x): x is number => x != null);
+  const icons = useQuery(`cal-icons:${ids.join()}`, () => api.meta(ids), { ttlMs: 10 * 60_000, enabled: ids.length > 0 }).data;
 
   return (
     <>
@@ -85,16 +88,32 @@ function Body({ rows, truncated, from, to, view, kind, charted, genre, set, refr
         {list.length ? (
           <div className="space-y-3">
             {dayList.slice(0, days).map(([day, items]) => (
-              <Card key={day} pad={false}>
-                <h3 id={`d-${day}`} className="border-b border-line px-4 py-2 text-sm font-semibold">{date(day)} <span className="font-normal text-muted">· {items.length}</span></h3>
-                <ul className="divide-y divide-line">{items.map((r, i) => <Item key={`${r.kind}-${r.app_id ?? r.release_id}-${i}`} r={r} />)}</ul>
-              </Card>
+              <Day key={day} day={day} items={items} icons={icons} />
             ))}
-            {dayList.length > days && <div className="text-center"><button type="button" className="btn" onClick={() => setDays(days + 20)}>Show more days ({dayList.length - days} left)</button></div>}
+            {dayList.length > days && <div className="text-center"><button type="button" className="btn" onClick={() => setDays(days + 10)}>Show more days ({dayList.length - days} left)</button></div>}
           </div>
         ) : <Card><Empty icon="📅" title="No releases in these dates">Try a longer period, or remove a filter.</Empty></Card>}
       </Section>
     </>
+  );
+}
+
+type Icons = Awaited<ReturnType<typeof api.meta>> | undefined;
+const ranked = (items: CalendarRow[]) => [...items].sort((a, b) => (a.best_rank ?? 9999) - (b.best_rank ?? 9999));
+const preview = (items: CalendarRow[]) => ranked(items).slice(0, items.length <= 8 ? 8 : 6);
+/** One day: games that reached a chart first, the rest behind a button. */
+function Day({ day, items, icons }: { day: string; items: CalendarRow[]; icons: Icons }) {
+  const [all, setAll] = useState(false);
+  const vis = all ? ranked(items) : preview(items);
+  const ids = vis.map((r) => r.app_id).filter((x): x is number => x != null);
+  const own = useQuery(`cal-meta:${ids.join()}`, () => api.meta(ids), { ttlMs: 10 * 60_000, enabled: all });
+  const icon = (id: number) => (own.data?.get(id) ?? icons?.get(id))?.icon ?? null;
+  return (
+    <Card pad={false}>
+      <h3 id={`d-${day}`} className="border-b border-line px-4 py-2 text-sm font-semibold">{date(day)} <span className="font-normal text-muted">· {items.length}</span></h3>
+      <ul className="divide-y divide-line">{vis.map((r, i) => <Item key={`${r.kind}-${r.app_id ?? r.release_id}-${i}`} r={r} icon={r.app_id ? icon(r.app_id) : undefined} />)}</ul>
+      {vis.length < items.length && <button type="button" className="min-h-11 w-full border-t border-line text-sm font-semibold text-accent" onClick={() => setAll(true)}>Show all {items.length}</button>}
+    </Card>
   );
 }
 
@@ -120,11 +139,12 @@ function Undated({ q }: { q: ReturnType<typeof useQuery<CalendarRow[]>> }) {
   );
 }
 
-function Item({ r }: { r: CalendarRow }) {
+function Item({ r, icon }: { r: CalendarRow; icon?: string | null }) {
   const st = r.kind === "external_report" ? RELEASE_STATUS[r.status] : null;
   const name = r.app_id ? <Link to={`/game/${r.app_id}`} className="font-semibold hover:text-accent">{r.title}</Link> : <span className="font-semibold">{r.title}</span>;
   return (
-    <li className="px-4 py-2.5">
+    <li className="flex items-center gap-3 px-4 py-2.5">
+      {icon !== undefined && <GameIcon src={icon} name={r.title ?? "?"} size={36} />}<div className="min-w-0 flex-1">
       <div className="flex flex-wrap items-center gap-1.5">
         {name}
         {r.status === "scheduled" && <Badge tone="info">Scheduled</Badge>}
@@ -136,7 +156,7 @@ function Item({ r }: { r: CalendarRow }) {
           r.kind === "external_report" && r.date_basis ? DATE_BASIS[r.date_basis] : null,
           r.region && r.kind === "external_report" ? r.region : null].filter(Boolean).join(" · ")}
         {r.kind === "store_listing" && r.first_observed && r.calendar_date && r.first_observed > r.calendar_date ? ` · first seen by us ${date(r.first_observed)}` : ""}
-      </p>
+      </p></div>
     </li>
   );
 }

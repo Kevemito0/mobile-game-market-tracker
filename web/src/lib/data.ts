@@ -1,3 +1,5 @@
+import { Batch } from "./batch";
+import { onClear } from "./query";
 // Every read the dashboard makes, against docs/DATA_CONTRACT.md.
 import { db } from "./supabase";
 
@@ -185,6 +187,37 @@ export interface MatchSuggestion {
   confidence?: "high" | "medium" | "low"; icon?: string | null; developer?: string | null; canonical_name?: string | null; source_genres?: string | null;
 }
 
+async function loadMeta(ids: number[]): Promise<Map<number, AppMeta>> {
+  const out = new Map<number, AppMeta>();
+  if (!ids.length) return out;
+  const [rows, names, media] = await Promise.all([
+    db().from("app_snapshots").select("app_id, developer, icon:raw->>icon_url")
+      .in("app_id", ids).order("collected_at", { ascending: false }).limit(3000),
+    db().from("app_names_en").select("*").in("app_id", ids),
+    db().from("app_media").select("app_id, kind, url").in("app_id", ids).in("kind", ["icon", "icon_large"]).limit(1000),
+  ]);
+  for (const r of must(rows) as { app_id: number; developer: string | null; icon: string | null }[]) {
+    const m = out.get(r.app_id) ?? { icon: null, developer: null, en: null };
+    m.icon ??= r.icon; m.developer ??= r.developer;
+    out.set(r.app_id, m);
+  }
+  // 0008 not applied yet: icons from snapshots only, no English names
+  if (!missing(media.error)) for (const r of must(media) as { app_id: number; url: string }[]) {
+    const m = out.get(r.app_id) ?? { icon: null, developer: null, en: null };
+    m.icon ??= r.url;
+    out.set(r.app_id, m);
+  }
+  if (!missing(names.error)) for (const n of must(names) as EnName[]) {
+    const m = out.get(n.app_id) ?? { icon: null, developer: null, en: null };
+    m.en = n;
+    out.set(n.app_id, m);
+  }
+  return out;
+}
+/** Shared by all pages, emptied when the account changes. */
+export const metaBatch = new Batch<AppMeta>(loadMeta);
+onClear.add(() => metaBatch.clear());
+
 export const api = {
   async isAuthorized(): Promise<boolean> {
     const r = await db().rpc("is_dashboard_user");
@@ -307,34 +340,7 @@ export const api = {
     if (r.error) throw new Error(r.error.message);
   },
   /** Icon, developer and English name per app. Icons come from store metadata only. */
-  async meta(appIds: number[]): Promise<Map<number, AppMeta>> {
-    const out = new Map<number, AppMeta>();
-    const ids = [...new Set(appIds)].slice(0, 300);
-    if (!ids.length) return out;
-    const [rows, names, media] = await Promise.all([
-      db().from("app_snapshots").select("app_id, developer, icon:raw->>icon_url")
-        .in("app_id", ids).order("collected_at", { ascending: false }).limit(3000),
-      db().from("app_names_en").select("*").in("app_id", ids),
-      db().from("app_media").select("app_id, kind, url").in("app_id", ids).in("kind", ["icon", "icon_large"]).limit(1000),
-    ]);
-    for (const r of must(rows) as { app_id: number; developer: string | null; icon: string | null }[]) {
-      const m = out.get(r.app_id) ?? { icon: null, developer: null, en: null };
-      m.icon ??= r.icon; m.developer ??= r.developer;
-      out.set(r.app_id, m);
-    }
-    // 0008 not applied yet: icons from snapshots only, no English names
-    if (!missing(media.error)) for (const r of must(media) as { app_id: number; url: string }[]) {
-      const m = out.get(r.app_id) ?? { icon: null, developer: null, en: null };
-      m.icon ??= r.url;
-      out.set(r.app_id, m);
-    }
-    if (!missing(names.error)) for (const n of must(names) as EnName[]) {
-      const m = out.get(n.app_id) ?? { icon: null, developer: null, en: null };
-      m.en = n;
-      out.set(n.app_id, m);
-    }
-    return out;
-  },
+  meta: (appIds: number[]): Promise<Map<number, AppMeta>> => metaBatch.get(appIds.slice(0, 600)),
   async media(appId: number): Promise<Media[]> {
     const r = await db().from("app_media").select("kind, url, position, source_id, country, last_seen_at").eq("app_id", appId)
       .order("position").limit(60);

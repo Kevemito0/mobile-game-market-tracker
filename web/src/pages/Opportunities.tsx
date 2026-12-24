@@ -6,7 +6,7 @@ import { ClassBadge, metricValue, period } from "../components/External";
 import { Badge, Card, Empty, Help, Load, Note, Page, Progress } from "../components/ui";
 
 const PARTS: { key: keyof Pick<OpportunityRow, "coverage" | "momentum" | "external_growth" | "external_interest" | "mechanics">; label: string; help: string }[] = [
-  { key: "coverage", label: "Where it shows up", help: "How many of our ranking lists have games of this kind today. From our own collected charts." },
+  { key: "coverage", label: "Where it shows up", help: "How many of our ranking lists have games of this kind. From our own collected charts." },
   { key: "momentum", label: "Moving up or down", help: "Whether games of this kind are taking more or fewer places on the lists than a week ago. From our own charts; needs at least a week of data." },
   { key: "external_growth", label: "Growth (outside source)", help: "A growth figure for this kind of game from an outside report you imported. Usually an estimate." },
   { key: "external_interest", label: "Interest (outside source)", help: "Search or video interest for this kind of game, from data you imported (e.g. Google Trends)." },
@@ -21,7 +21,7 @@ export default function Opportunities() {
   }, []);
 
   return (
-    <Page title={<span className="flex flex-wrap items-center gap-2">Opportunity Explorer <Badge tone="info">preview</Badge></span>}
+    <Page title={<span className="flex flex-wrap items-center gap-2">Genre Evidence <Badge tone="info">preview</Badge></span>}
       subtitle="Everything we know about each kind of game, side by side — with what's still missing.">
       <Load q={q}>
         {(rows) => rows === null ? (
@@ -100,7 +100,7 @@ function describe(kind: string, c: Component): React.ReactNode {
     <>
       <b>{metricValue(m)}</b> — {String(c.metric_name)}{c.keyword ? ` (“${String(c.keyword)}”)` : ""}, {period(String(c.period_start), String(c.period_end))}, {String(c.market_scope)}.{" "}
       <a href={String(c.source_url)} target="_blank" rel="noopener noreferrer" className="text-accent">{String(c.source_name)}, {date(String(c.publication_date))} ↗</a>
-      {Number(c.other_figures) > 0 && <span className="text-muted"> · {String(c.other_figures)} more in Market reports</span>}
+      {Number(c.other_figures) > 0 && <span className="text-muted"> · {String(c.other_figures)} more in External Reports</span>}
     </>
   );
 }

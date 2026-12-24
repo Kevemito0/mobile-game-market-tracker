@@ -1,3 +1,4 @@
+import { SourceButton } from "../components/SourceInspector";
 import { useMemo, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { api } from "../lib/data";
@@ -103,7 +104,7 @@ function TrendsTab({ run, scope, all, rows, games, q, set }: T) {
           {!g.ready && <div className="mb-3"><Waiting run={run} scope={gscope} method={sec.gate}>No game can be called a breakout yet. These are the strongest new games so far, to keep an eye on.</Waiting></div>}
           {gm.length ? <div className="grid gap-3 md:grid-cols-2">{gm.slice(0, n).map((x) => <GameCard key={x.app_id} g={x} names={names} label={label} scope={gscope} />)}</div> : <Empty title="No game matches">{on ? "Try fewer filters." : "No new or fast rising game is on these charts."}</Empty>}
         </> : !g.ready ? <Waiting run={run} scope={gscope} method={sec.gate}>{sec.label} cannot be judged yet. {sec.rule}</Waiting>
-          : !hits.length ? <Empty title="Nothing meets the rule today">{on ? "Try fewer filters. " : ""}{sec.rule}</Empty>
+          : !hits.length ? <Empty title="Nothing meets the rule yet">{on ? "Try fewer filters. " : ""}{sec.rule}</Empty>
           : <div className="grid gap-3 lg:grid-cols-2">{vis.map((s) => <SegCard key={s.seg_key} s={s} names={names} label={label} win={W} open={() => set({ tab: "charts", seg: s.seg_key, scope: s.scope === "all" ? "" : s.scope })} />)}</div>}
         {(isGame ? gm.length : g.ready ? hits.length : 0) > n && <button className="btn mt-3 w-full" onClick={() => setN(n + 8)}>Show more</button>}
       </Section>
@@ -116,7 +117,7 @@ function TrendsTab({ run, scope, all, rows, games, q, set }: T) {
 function Now({ rows, f, days, open }: { rows: Seg[]; f: TrendFilters; days: number; open: (k: string) => void }) {
   const [t, setT] = useState<Seg["seg_type"]>("genre"), R = rows.filter((r) => r.seg_type === t && segMatches(r, { ...f, stage: "", quality: "" })).slice(0, 10);
   return (
-    <Section title="What the charts look like today" hint={`Sizes, not trends. ${days > 1 ? "The change since our first day is shown only for information; it is well within normal day-to-day movement." : ""}`}>
+    <Section title="What the charts look like now, in our newest lists" hint={`Sizes, not trends. ${days > 1 ? "The change since our first day is shown only for information; it is well within normal day-to-day movement." : ""}`}>
       <Chips label="Groups" value={t} onChange={setT} options={(["genre", "mechanic", "setting", "core_loop", "hybrid", "developer"] as const).map((k) => ({ value: k, label: TYPE_LABEL[k] === "Core loop" ? "Core loops" : `${TYPE_LABEL[k]}s` }))} />
       <Card className="mt-3" pad={false}>
         {R.length ? <ul className="divide-y divide-line">{R.map((r) => (
@@ -137,7 +138,7 @@ function SegCard({ s, names, label, win, open }: { s: Seg; names: Names; label: 
   return (
     <Card>
       <div className="flex items-start justify-between gap-3"><div className="min-w-0"><h3 className="text-lg font-semibold leading-snug">{s.name}</h3><p className="text-sm text-muted">{TYPE_LABEL[s.seg_type]} · {scopeName(s.scope)}{s.items.length > 1 ? ` · ${s.items.map(label).join(" and ")}` : ""}</p></div></div>
-      <div className="mt-2 flex flex-wrap items-center gap-1.5"><Badge tone={st.tone}>{st.label}</Badge><Badge tone={QUALITY[s.quality].tone}>{QUALITY[s.quality].label}</Badge>{(s.driver === "single_game" || s.driver === "single_publisher") && <Badge tone="warn">{s.driver === "single_game" ? "One game drives this" : "One publisher drives this"}</Badge>}{s.warnings.includes("collection_change") && <Badge tone="warn">Our collection changed</Badge>}</div>
+      <div className="mt-2 flex flex-wrap items-center gap-1.5"><SourceButton target={{ kind: "calc", topic: "trend", title: s.name, facts: [["Days used", `${s.days}`], ["Until", date(s.last_day)], ["Games", num(s.games)], ["Market", scopeName(s.scope)]] }} /><Badge tone={st.tone}>{st.label}</Badge><Badge tone={QUALITY[s.quality].tone}>{QUALITY[s.quality].label}</Badge>{(s.driver === "single_game" || s.driver === "single_publisher") && <Badge tone="warn">{s.driver === "single_game" ? "One game drives this" : "One publisher drives this"}</Badge>}{s.warnings.includes("collection_change") && <Badge tone="warn">Our collection changed</Badge>}</div>
       <dl className="mt-3 grid grid-cols-3 gap-x-4 gap-y-3 text-sm">
         <Fact k="Change a week" v={<>{signed(w)}{win === 28 && s.growth_lo !== null && s.growth_hi !== null && <span className="block text-xs font-normal text-muted">{signed(s.growth_lo)} to {signed(s.growth_hi)}</span>}</>} />
         <Fact k="Change in share" v={points(win === 28 ? s.change_pp : s.windows?.[String(win)]?.points)} />

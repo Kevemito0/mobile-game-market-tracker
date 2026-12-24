@@ -1,15 +1,18 @@
-import { StrictMode, Suspense, type ReactNode } from "react";
+import { StrictMode, Suspense, useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { HashRouter, Route, Routes, useLocation } from "react-router-dom";
+import { HashRouter, Route, Routes, useLocation, Navigate } from "react-router-dom";
 import "./index.css";
 import { configError } from "./lib/supabase";
 import { AuthProvider, FullPage, RefProvider, useAsync, useAuth } from "./lib/hooks";
 import { api } from "./lib/data";
+import { ALL_PAGES } from "./lib/nav";
 import { Layout } from "./components/Layout";
 import { Login, NotAuthorized } from "./pages/Login";
 import { Overview } from "./pages/Overview";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { installPreloadRecovery, lazyPage } from "./lib/lazy";
+import { leavePage } from "./lib/query";
+import { Empty, Page, PageSkeleton } from "./components/ui";
 
 installPreloadRecovery();
 
@@ -41,29 +44,36 @@ const More = lazyPage(() => import("./pages/More"));
 const MarketIntel = lazyPage(() => import("./pages/MarketIntel"));
 const Turkiye = lazyPage(() => import("./pages/Turkiye"));
 const GooglePlay = lazyPage(() => import("./pages/GooglePlay"));
+const Briefing = lazyPage(() => import("./pages/Briefing"));
+const Sources = lazyPage(() => import("./pages/Sources"));
+const Settings = lazyPage(() => import("./pages/Settings"));
 
 /** One boundary per route: a failing page shows a message inside the layout, navigation still works. */
 function RouteBoundary({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
+  // a layout effect runs before the next page starts its own reads
+  const last = useRef(pathname);
+  useLayoutEffect(() => { if (last.current !== pathname) { last.current = pathname; leavePage(); } }, [pathname]);
+  useEffect(() => { document.title = `${ALL_PAGES.find((p) => p.to === pathname)?.label ?? "Game"} · Market Tracker`; }, [pathname]);
   return <ErrorBoundary resetKey={pathname}>{children}</ErrorBoundary>;
 }
 
 function Gate() {
-  const { session, ready } = useAuth();
+  const { session, ready, error, expired, retry } = useAuth();
   const userId = session?.user.id;
   const authz = useAsync(async () => (userId ? api.isAuthorized() : false), [userId]);
   if (configError) return <FullPage text={configError} />;
-  if (!ready) return <FullPage text="Loading…" />;
-  if (!session) return <Login />;
+  if (!ready) return error ? <FullPage text={error} retry={retry} /> : <FullPage text="Loading…" waiting />;
+  if (!session) return <Login expired={expired} />;
   // never show "no access" from an answer that belongs to an earlier (signed-out) state
-  if (authz.stale || (authz.loading && authz.data === undefined)) return <FullPage text="Checking access…" />;
+  if (authz.stale || (authz.loading && authz.data === undefined)) return <FullPage text="Checking access…" waiting />;
   if (authz.error) return <FullPage text={`Could not check access: ${authz.error}`} retry={authz.reload} />;
   if (!authz.data) return <NotAuthorized email={session.user.email} />;
   return (
     <RefProvider>
       <Layout>
         <RouteBoundary>
-        <Suspense fallback={<FullPage text="Loading…" />}>
+        <Suspense fallback={<PageSkeleton />}>
           <Routes>
             <Route path="/" element={<Overview />} />
             <Route path="/rankings" element={<Rankings />} />
@@ -96,7 +106,14 @@ function Gate() {
             <Route path="/radar" element={<Radar />} />
             <Route path="/analytics" element={<Analytics />} />
             <Route path="/analytics/:tab" element={<Analytics />} />
-            <Route path="*" element={<FullPage text="Page not found." />} />
+            <Route path="/briefing" element={<Briefing />} />
+            <Route path="/sources" element={<Sources />} />
+            <Route path="/settings" element={<Settings />} />
+            {/* pages that arrive with the next checkpoints */}
+            <Route path="/universe" element={<Navigate to="/intelligence" replace />} />
+            <Route path="/regions" element={<Navigate to="/turkiye" replace />} />
+            <Route path="/replay" element={<Navigate to="/trends" replace />} />
+            <Route path="*" element={<Page title="Page not found"><Empty icon="search" title="This address does not exist."><a className="link" href="#/">Go to the dashboard</a></Empty></Page>} />
           </Routes>
         </Suspense>
         </RouteBoundary>

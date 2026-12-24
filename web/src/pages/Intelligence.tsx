@@ -23,7 +23,7 @@ export default function Intelligence() {
   const cov = useAsync(() => intelApi.coverage(), []);
   const current = TABS.find((t) => t.value === tab)!;
   return (
-    <Page title="Game intelligence" subtitle="What games are about, read from their store descriptions — with the source of every answer.">
+    <Page title="Similar Games" subtitle="What games are about, read from their store descriptions — with the source of every answer.">
       <Load q={cov} rows={1}>
         {(c) => !c ? <Empty title="Game intelligence is not set up yet." /> : c.embedded === 0 ? (
           <Note>The first analysis has not finished yet. It runs automatically after the daily collection.</Note>
@@ -180,7 +180,7 @@ function ReviewTab() {
   const q = useAsync(async () => {
     const [can, first] = await Promise.all([intelApi.canReview(), intelApi.verifyQueue(30)]);
     const rows = first.length ? first.map((r) => ({ app_id: r.app_id, why: r.reasons.join(" · "), n: r.candidates.length + r.unconfirmed.length }))
-      : (await intelApi.queue(30)).map((r) => ({ app_id: r.app_id, why: r.best_rank ? `Best rank today #${r.best_rank}` : "", n: r.suggestions }));
+      : (await intelApi.queue(30)).map((r) => ({ app_id: r.app_id, why: r.best_rank ? `Best rank at our last reading #${r.best_rank}` : "", n: r.suggestions }));
     const cat = await api.catalogFor(rows.map((r) => r.app_id));
     return { can, rows, cat: new Map(cat.map((c) => [c.app_id, c])) };
   }, []);

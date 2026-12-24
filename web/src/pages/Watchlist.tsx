@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { api } from "../lib/data";
 import { useAsync, useRef_ } from "../lib/hooks";
 import { chartShort, date } from "../lib/format";
+import { SourceButton } from "../components/SourceInspector";
 import { Card, Empty, GameIcon, Load, Move, Page } from "../components/ui";
 
 export default function Watchlist() {
@@ -41,11 +42,11 @@ export default function Watchlist() {
                       {stats.slice(0, 4).map((s) => (
                         <li key={s.chart_id} className="flex items-center justify-between gap-3">
                           <span className="truncate text-muted">{chartById.get(s.chart_id) ? chartShort(chartById.get(s.chart_id)!) : s.chart_id}</span>
-                          <span className="flex shrink-0 items-center gap-2"><b className="tabular-nums">#{s.current_rank}</b><Move value={s.change_1d} /></span>
+                          <span className="flex shrink-0 items-center gap-2"><b className="tabular-nums">#{s.current_rank}</b><Move value={s.change_1d} /><SourceButton compact target={{ kind: "rank", chartId: s.chart_id, appId: w.app_id, name, rank: s.current_rank }} /></span>
                         </li>
                       ))}
                     </ul>
-                  ) : <p className="mt-3 border-t border-line pt-3 text-sm text-muted">Not on any list we track today.</p>)}
+                  ) : <p className="mt-3 border-t border-line pt-3 text-sm text-muted">On none of the lists we track at our last reading.</p>)}
                 </Card>
               );
             })}

@@ -71,7 +71,7 @@ export default function MarketIntel() {
   }, []);
 
   return (
-    <Page title="Market intelligence" subtitle="Downloads, spending and genre growth as other sources estimate them, plus release news."
+    <Page title="Market Estimates" subtitle="Downloads, spending and genre growth as other sources estimate them, plus release news."
       actions={q.data?.access.canImport ? <Link to="/reports/import" className="btn-primary">+ Import</Link> : undefined}>
       <Load q={q}>
         {(d) => !d.access.installed

@@ -28,16 +28,24 @@ export function reloadOnce(): boolean {
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+/** Resolves when the device is online again (at once when it already is). Reloading while offline would lose the whole app. */
+function online(): Promise<void> {
+  if (typeof navigator === "undefined" || navigator.onLine !== false) return Promise.resolve();
+  return new Promise((r) => window.addEventListener("online", () => r(), { once: true }));
+}
+
 export function lazyPage<T extends ComponentType<object>>(load: () => Promise<{ default: T }>) {
   return lazy(async () => {
     try {
       return await load();
     } catch (e) {
       if (!isChunkError(e)) throw e;
+      await online();
       await wait(600);
       try {
         return await load();
       } catch (e2) {
+        await online();
         if (isChunkError(e2) && reloadOnce()) {
           // keep Suspense showing "Loading…" while the page reloads
           return new Promise<{ default: T }>(() => {});
@@ -51,6 +59,6 @@ export function lazyPage<T extends ComponentType<object>>(load: () => Promise<{ 
 /** Vite fires this when a preload (CSS or a shared chunk) fails. */
 export function installPreloadRecovery() {
   window.addEventListener("vite:preloadError", (ev) => {
-    if (reloadOnce()) ev.preventDefault();
+    if (navigator.onLine !== false && reloadOnce()) ev.preventDefault();
   });
 }

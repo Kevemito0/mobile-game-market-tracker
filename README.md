@@ -99,6 +99,7 @@ Embeddings, attribute suggestions with provenance, manual review and game groups
 [docs/INTELLIGENCE.md](docs/INTELLIGENCE.md). Next phases: [docs/ROADMAP.md](docs/ROADMAP.md).
 
 Mechanic intelligence (FP-Growth rules, rare combinations, Combination Explorer): [docs/MECHANICS.md](docs/MECHANICS.md).
-Market gap detection (Market opportunities page): [docs/MARKET_GAPS.md](docs/MARKET_GAPS.md).
+Market gap detection (Market Gaps page): [docs/MARKET_GAPS.md](docs/MARKET_GAPS.md).
+Pages, design system, source inspector, briefing rules and mobile reliability: [docs/UX.md](docs/UX.md).
 Trend intelligence (Trend Radar page): [docs/TRENDS.md](docs/TRENDS.md).
 Data set, companies, point in time, quick review, imports and checks: [docs/DATASET.md](docs/DATASET.md). Storage budget and archive: [docs/STORAGE.md](docs/STORAGE.md). Sources and countries: [docs/SOURCE_MATRIX.md](docs/SOURCE_MATRIX.md).

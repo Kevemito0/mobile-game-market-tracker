@@ -14,6 +14,7 @@ import { StoreButtons } from "../components/StoreButtons";
 import { GameProfile, LocalizedTitles, ReleaseCheck, SimilarGames } from "../components/GameProfile";
 import { DescriptionTwins, GameDNA } from "../components/Intel";
 import { displayName, MachineTag } from "../components/GameRow";
+import { SourceButton } from "../components/SourceInspector";
 import type { Description, Media } from "../lib/data";
 import { lazy, Suspense, useState } from "react";
 
@@ -115,11 +116,11 @@ export default function GameDetails() {
               <h2 className="mb-2 font-semibold">In short</h2>
               <ul className="space-y-1.5 text-[15px]">
                 {analytics && (onNow.length
-                  ? <li>📋 Right now it is on <b>{onNow.length} {onNow.length === 1 ? "list" : "lists"}</b>, highest at <b>#{onNow[0].current_rank}</b> ({chartShort(chartById.get(onNow[0].chart_id)!)}).</li>
-                  : <li>📋 It is not on any list we track today.</li>)}
-                {best && <li>🏆 Its best position so far is <b>#{best.best_rank}</b> ({chartShort(chartById.get(best.chart_id)!)}, {date(best.best_rank_date)}).</li>}
-                <li>📅 {g.verification?.store_date ? <>Released on <b>{date(g.verification.store_date)}</b> (store listing).</> : p?.release_date ? <>Released on <b>{date(p.release_date)}</b>.</> : snap?.release_date ? <>Released on <b>{date(String(snap.release_date))}</b>.</> : "The store does not give a release date."}</li>
-                <li>👀 We first saw it on {dateTime(g.app.first_seen_at)}.</li>
+                  ? <li>At our last reading it was on <b>{onNow.length} {onNow.length === 1 ? "list" : "lists"}</b>, highest at <b>#{onNow[0].current_rank}</b> ({chartShort(chartById.get(onNow[0].chart_id)!)}).</li>
+                  : <li>At our last reading it was on none of the lists we track.</li>)}
+                {best && <li>Its best position so far is <b>#{best.best_rank}</b> ({chartShort(chartById.get(best.chart_id)!)}, {date(best.best_rank_date)}). <SourceButton target={{ kind: "rank", chartId: best.chart_id, appId, name, rank: best.best_rank, day: best.best_rank_date, mode: "best" }} /></li>}
+                <li>{g.verification?.store_date ? <>Released on <b>{date(g.verification.store_date)}</b> (store listing).</> : p?.release_date ? <>Released on <b>{date(p.release_date)}</b>.</> : snap?.release_date ? <>Released on <b>{date(String(snap.release_date))}</b>.</> : "The store does not give a release date."}</li>
+                <li>We first saw it on {dateTime(g.app.first_seen_at)}.</li>
               </ul>
             </Card>
 
@@ -134,14 +135,14 @@ export default function GameDetails() {
             </Section>
 
             {onNow.length > 0 && (
-              <Section title="Lists it's on today">
+              <Section title="Lists it was on at our last reading" hint="Tap the i for the exact time and source of each position.">
                 <Card pad={false}>
                   <ul className="divide-y divide-line">
                     {onNow.map((s) => {
                       const c = chartById.get(s.chart_id);
                       return (
-                        <li key={s.chart_id}>
-                          <Link to={`/rankings?chart=${encodeURIComponent(s.chart_id)}`} className="flex items-center gap-3 px-4 py-3 hover:bg-sunken">
+                        <li key={s.chart_id} className="flex items-center pr-2 hover:bg-sunken">
+                          <Link to={`/rankings?chart=${encodeURIComponent(s.chart_id)}`} className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3">
                             <span className="w-12 shrink-0 text-xl font-bold tabular-nums">#{s.current_rank}</span>
                             <span className="min-w-0 flex-1">
                               <span className="block truncate font-medium">{c ? <>{CHINA_STORES.has(c.store_id) ? "" : <span aria-hidden="true">{flag(c.country)} </span>}{chartShort(c)}</> : s.chart_id}</span>
@@ -149,6 +150,7 @@ export default function GameDetails() {
                             </span>
                             <Move value={s.change_1d} />
                           </Link>
+                          <SourceButton compact target={{ kind: "rank", chartId: s.chart_id, appId, name, rank: s.current_rank }} />
                         </li>
                       );
                     })}
@@ -174,7 +176,7 @@ export default function GameDetails() {
                               {` · from ${SOURCE_NAMES[pr.primary_source] ?? pr.primary_source}`}
                             </span>
                           </span>
-                          <span className="text-lg font-bold tabular-nums">{pr.rating != null ? <>⭐ {rating(pr.rating, pr.rating_scale_max)}</> : <span className="text-sm font-normal text-muted">no rating</span>}</span>
+                          <span className="text-lg font-bold tabular-nums">{pr.rating != null ? <>★ {rating(pr.rating, pr.rating_scale_max)}</> : <span className="text-sm font-normal text-muted">no rating</span>}</span>
                         </li>
                       );
                     })}

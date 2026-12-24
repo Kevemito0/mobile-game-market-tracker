@@ -98,7 +98,7 @@ function RankingCountries({ modeChips }: { modeChips: React.ReactNode }) {
             </Section>
 
             {multiCountry && (
-              <Section title="🌍 Popular in many countries" hint="Games on this list in at least 3 countries at once.">
+              <Section title="Popular in many countries" hint="Games on this list in at least 3 countries at once.">
                 <Card pad={false}>
                   {overlap.length ? (
                     <ul className="divide-y divide-line">
@@ -121,7 +121,7 @@ function RankingCountries({ modeChips }: { modeChips: React.ReactNode }) {
             )}
 
             {analytics && d.mix.length > 0 && (
-              <Section title="🎭 What kinds of games are on the list"
+              <Section title="What kinds of games are on the list"
                 hint={<>Share of the list taken by each type of game. <Help>We use the store's own category for each game. Some stores don't give a category — those are counted as “No genre info”, never guessed.</Help></>}>
                 <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                   {selected.map((c) => {

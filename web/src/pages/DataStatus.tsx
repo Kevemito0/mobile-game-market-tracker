@@ -13,7 +13,7 @@ export default function DataStatus() {
   }, []);
 
   return (
-    <Page title="Data status" subtitle="Is the data fresh and complete? Everything about the daily collection, in one place.">
+    <Page title="Collection Status" subtitle="Is the data fresh and complete? Everything about the daily collection, in one place.">
       <Load q={q}>
         {(d) => {
           const act = d.fresh.filter((f) => f.active);
@@ -25,7 +25,7 @@ export default function DataStatus() {
           return (
             <>
               <div className={`rounded-2xl border p-5 ${allGood ? "border-up/30 bg-up/8" : "border-warn/40 bg-warn/10"}`}>
-                <p className="text-lg font-semibold">{allGood ? "✅ Everything is working" : "⚠️ Some lists need attention"}</p>
+                <p className="text-lg font-semibold">{allGood ? "Everything is working" : "Some lists need attention"}</p>
                 <p className="mt-1 text-[15px] text-muted">
                   {last ? <>The last collection ran {ago(last.started_at)} ({dateTime(last.started_at)}). </> : "No collection has run yet. "}
                   {allGood ? `All ${act.length} lists were read completely.` : `${act.length - stale.length} of ${act.length} lists are up to date.`}
@@ -63,7 +63,7 @@ export default function DataStatus() {
               )}
 
               <Card>
-                <h2 className="mb-1 font-semibold">💾 Storage</h2>
+                <h2 className="mb-1 font-semibold">Storage</h2>
                 <p className="mb-3 text-sm text-muted">The free database plan holds 500 MB. We use about {bytes(d.status.database_bytes)} now.</p>
                 <Progress value={usedMb} max={500} label="MB used" />
               </Card>

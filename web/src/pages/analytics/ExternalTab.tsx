@@ -27,7 +27,7 @@ export default function ExternalTab({ f }: TabProps) {
   const rows = (q.data as unknown as ExtRow[]).filter((r) => r.value !== null || r.metric_type === "industry_benchmark")
     .filter((r) => !f.genre || !r.genre_label || r.genre_label.toLowerCase().includes(f.genre.toLowerCase()) || genreName(f.genre).toLowerCase().includes(r.genre_label.toLowerCase()));
   const groups = externalGroups(rows).sort((a, b) => ORDER.indexOf(a.rows[0].metric_type) - ORDER.indexOf(b.rows[0].metric_type));
-  if (!groups.length) return <Empty icon="📊" title="No outside estimates imported yet">Import a public report on the <Link className="text-accent" to="/reports/import">Market reports</Link> page.</Empty>;
+  if (!groups.length) return <Empty icon="📊" title="No outside estimates imported yet">Import a public report on the <Link className="text-accent" to="/reports/import">External Reports</Link> page.</Empty>;
   return (
     <div className="space-y-4">
       <p className="rounded-xl border border-warn/40 bg-warn/10 px-3 py-2 text-sm">
@@ -37,7 +37,7 @@ export default function ExternalTab({ f }: TabProps) {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 [&>*]:min-w-0">
         {groups.map((g) => <InView key={g.key}><Group rows={g.rows} /></InView>)}
       </div>
-      <p className="text-xs text-muted">See every source, its terms and methodology on <Link className="text-accent" to="/reports">Market reports</Link>. Figures for named games are matched to our games only after a person confirms them (<Link className="text-accent" to="/reports/matches">review matches</Link>).</p>
+      <p className="text-xs text-muted">See every source, its terms and methodology on <Link className="text-accent" to="/reports">External Reports</Link>. Figures for named games are matched to our games only after a person confirms them (<Link className="text-accent" to="/reports/matches">review matches</Link>).</p>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { Icon } from "../components/Icon";
 import { useMemo, useState } from "react";
 import { api, type AppMeta, type Trend } from "../lib/data";
 import { useAsync, useRef_ } from "../lib/hooks";
@@ -7,14 +8,14 @@ import { GameRow } from "../components/GameRow";
 import { Badge, Card, Chips, Empty, GameIcon, Load, Note, Page, Progress } from "../components/ui";
 
 const TABS = [
-  { value: "rising", label: "📈 Climbing", help: "Games that moved clearly up a list over the last week, and stayed on it." },
-  { value: "declining", label: "📉 Falling", help: "Games that dropped clearly over the last week, or fell off the list." },
+  { value: "rising", label: "Climbing", help: "Games that moved clearly up a list over the last week, and stayed on it." },
+  { value: "declining", label: "Falling", help: "Games that dropped clearly over the last week, or fell off the list." },
   { value: "new", label: "🆕 New on lists", help: "Games we saw on a list for the first time. Not always a new release — we tell you when the store says it is." },
-  { value: "emerging", label: "🌱 Rising stars", help: "Games that recently appeared on a list and are holding their place." },
-  { value: "consistently_popular", label: "🏆 Always popular", help: "Games that stayed near the top almost every day for a month." },
-  { value: "short_lived", label: "💨 Quick fades", help: "Games that appeared briefly and then disappeared from the list." },
-  { value: "multi_country_rising", label: "🌍 Rising in many countries", help: "The same game climbing in several countries at once." },
-  { value: "genres", label: "🎭 Game types", help: "Kinds of games (puzzle, strategy…) that are taking up more of a list, or that always fill a large part of it." },
+  { value: "emerging", label: "Rising stars", help: "Games that recently appeared on a list and are holding their place." },
+  { value: "consistently_popular", label: "Always popular", help: "Games that stayed near the top almost every day for a month." },
+  { value: "short_lived", label: "Quick fades", help: "Games that appeared briefly and then disappeared from the list." },
+  { value: "multi_country_rising", label: "Rising in many countries", help: "The same game climbing in several countries at once." },
+  { value: "genres", label: "Game types", help: "Kinds of games (puzzle, strategy…) that are taking up more of a list, or that always fill a large part of it." },
 ] as const;
 type Tab = typeof TABS[number]["value"];
 
@@ -68,12 +69,12 @@ export default function Trends() {
   }, [q.data]);
 
   if (!analytics) {
-    return <Page title="Trends"><Empty title="Trends are not switched on yet." /></Page>;
+    return <Page title="Game Trends"><Empty title="Trends are not switched on yet." /></Page>;
   }
   const current = TABS.find((t) => t.value === tab)!;
 
   return (
-    <Page title="Trends" subtitle="Patterns we found in the lists. Every result says why it was picked.">
+    <Page title="Game Trends" subtitle="Patterns we found in the lists. Every result says why it was picked.">
       <Chips label="Kind of trend" value={tab} onChange={setTab}
         options={TABS.map((t) => ({ value: t.value, label: t.label, count: q.data ? counts.get(t.value) ?? 0 : undefined }))} />
       <p className="text-[15px] text-muted">{current.help}</p>
@@ -99,11 +100,11 @@ export default function Trends() {
             const ready = d.coverage.filter((c) => (win === "long" ? c.long_window_ready : c.short_window_ready)).length;
             const have = Math.max(0, ...d.coverage.map((c) => c.observed_days));
             return ready ? (
-              <Empty icon="🙂" title="Nothing stands out right now">We checked {ready} lists and no game matched this pattern today. That's normal — check back tomorrow.</Empty>
+              <Empty icon="🙂" title="Nothing stands out">We checked {ready} lists and no game matched this pattern on the newest day. That's normal — check back tomorrow.</Empty>
             ) : (
               <Card>
                 <div className="space-y-3">
-                  <h2 className="font-semibold">⏳ Not enough days yet</h2>
+                  <h2 className="font-semibold">Not enough days yet</h2>
                   <p className="text-sm text-muted">To call something a trend, we need to watch the lists for {need} days. Results will show up here on their own once we have enough.</p>
                   <Progress value={Math.min(have, need)} max={need} label="Days collected" />
                 </div>
@@ -127,7 +128,7 @@ function TrendCard({ t, name, icon, chartById }: { t: Trend; name?: string; icon
   const inner = (
     <>
       <div className="flex items-center gap-3">
-        {t.app_id ? <GameIcon src={icon} name={title} /> : <span className="grid h-11 w-11 place-items-center rounded-xl bg-accent/12 text-xl" aria-hidden="true">🎭</span>}
+        {t.app_id ? <GameIcon src={icon} name={title} /> : <span className="grid h-11 w-11 place-items-center rounded-xl bg-accent/12 text-accent"><Icon name="genres" /></span>}
         <div className="min-w-0">
           <p className="truncate font-semibold">{title}</p>
           <p className="truncate text-xs text-muted">{where}</p>
@@ -164,7 +165,7 @@ function NewlyObserved({ rows, meta, chartById }: {
             : r.release_status === "older_game_newly_observed" ? <Badge>older game</Badge> : <Badge>release date unknown</Badge>;
           return (
             <GameRow key={`${r.chart_id}-${r.app_id}`} appId={r.app_id} rank={r.rank} name={r.name ?? `App ${r.app_id}`} meta={meta.get(r.app_id)}
-              sub={`${c ? chartShort(c) : storeName(r.store_id)} · first seen ${shortDate(r.first_observed)}`} right={badge} />
+              sub={`${c ? chartShort(c) : storeName(r.store_id)} · first seen ${shortDate(r.first_observed)}`} right={badge} source={{ kind: "rank", chartId: r.chart_id, appId: r.app_id, name: r.name ?? undefined, rank: r.rank }} />
           );
         })}
       </ul>

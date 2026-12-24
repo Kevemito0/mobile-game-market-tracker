@@ -18,7 +18,7 @@ const SORTS = [
 export default function GameExplorer() {
   const q = useAsync(loadCatalog, []);
   return (
-    <Page title="Game explorer" subtitle="Browse every game we track by store, genre, tag and release year.">
+    <Page title="Games" subtitle="Browse every game we track by store, genre, tag and release year.">
       <Load q={q} empty={(d) => d === null ? <Empty icon="🧩" title="This page needs the database update 0011." /> : null}>
         {(all) => <Body all={all!} />}
       </Load>
@@ -89,7 +89,7 @@ function Body({ all }: { all: CatalogGame[] }) {
           {SORTS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
         </Select>
       </div>
-      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={now} onChange={(e) => set("now", e.target.checked ? "1" : "")} /> Only games on a ranking chart today</label>
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={now} onChange={(e) => set("now", e.target.checked ? "1" : "")} /> Only games on a ranking chart at our last reading</label>
       <Section title={`${list.length} ${list.length === 1 ? "game" : "games"}`} hint="A game on both App Store and Google Play (verified match) is shown once.">
         <Card pad={false}>
           {list.length ? (

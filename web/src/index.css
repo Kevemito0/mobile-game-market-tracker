@@ -1,11 +1,15 @@
 @import "tailwindcss";
+@import "@fontsource-variable/inter/wght.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Palette: neutral slate surfaces, teal accent; up/down use green/red with text labels too (not colour alone). */
+/* Neutral slate surfaces, teal accent. Meaning colours always come with a word or a sign, never alone:
+   up / down (movement), warn (check this), opp (opportunity), risk, nodata (cannot be judged),
+   ver (checked or from the store), ai (AI suggestion). All reach 4.5:1 as text, also on their own 14% tint. */
 :root {
   --bg: #f6f7f9; --panel: #ffffff; --sunken: #eef0f3; --line: #e2e5ea;
-  --fg: #111827; --muted: #5b6475; --accent: #0f766e; --up: #15803d; --down: #b91c1c; --warn: #a16207;
+  --fg: #111827; --muted: #525b6b; --accent: #0b6b63; --up: #166534; --down: #b01c1c; --warn: #854d0e;
+  --opp: #6d28d9; --risk: #a23407; --nodata: #525b6b; --ver: #1d5fa8; --ai: #7a3e9d;
   --c1: #0f766e; --c2: #6d28d9; --c3: #c2410c; --c4: #0369a1; --c5: #be185d; --c6: #4d7c0f;
   /* chart series: validated categorical order (CVD-safe adjacent pairs), light steps */
   --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647;
@@ -15,7 +19,8 @@
 }
 .dark {
   --bg: #0b1120; --panel: #111a2e; --sunken: #1a2540; --line: #24314f;
-  --fg: #e5e9f2; --muted: #93a0b8; --accent: #2dd4bf; --up: #4ade80; --down: #f87171; --warn: #fbbf24;
+  --fg: #e5e9f2; --muted: #9aa7bf; --accent: #2dd4bf; --up: #4ade80; --down: #fb8585; --warn: #fbbf24;
+  --opp: #b79bfb; --risk: #fb923c; --nodata: #9aa7bf; --ver: #7cc0ff; --ai: #d8a5f5;
   --c1: #2dd4bf; --c2: #a78bfa; --c3: #fb923c; --c4: #38bdf8; --c5: #f472b6; --c6: #a3e635;
   /* same hues stepped for the dark surface (validated against #111a2e) */
   --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263;
@@ -35,7 +40,12 @@
   --color-up: var(--up);
   --color-down: var(--down);
   --color-warn: var(--warn);
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Noto Sans SC", sans-serif;
+  --color-opp: var(--opp);
+  --color-risk: var(--risk);
+  --color-nodata: var(--nodata);
+  --color-ver: var(--ver);
+  --color-ai: var(--ai);
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Noto Sans SC", sans-serif;
 }
 
 html { background: var(--bg); color: var(--fg); -webkit-text-size-adjust: 100%; }
@@ -58,3 +68,9 @@ body { font-family: var(--font-sans); overflow-x: hidden; }
 
 :focus-visible { outline-color: var(--accent); }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* "Cannot be judged" is a pattern, not a colour: it must never look like a low or an empty value. */
+.hatch { background-image: repeating-linear-gradient(135deg, transparent 0 4px, color-mix(in srgb, var(--nodata) 32%, transparent) 4px 5px); }
+.link { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
+dialog::backdrop { background: rgb(0 0 0 / .5); }
+@layer base { .grid > * { min-width: 0; } main a.text-accent:not(.btn) { text-decoration: underline; text-decoration-color: color-mix(in oklab, currentColor 45%, transparent); text-underline-offset: 3px; } dialog:modal { max-width: none; max-height: none; } input[type="search"]::-webkit-search-cancel-button { display: none; } }

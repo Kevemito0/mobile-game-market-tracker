@@ -1,9 +1,10 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { SourceButton } from "../components/SourceInspector";
+import { useTaxonomy, type Tax } from "../lib/taxonomy";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { CartesianGrid, ReferenceLine, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis, ZAxis } from "recharts";
 import { api } from "../lib/data";
 import { useAsync } from "../lib/hooks";
-import { intelApi, type TaxAttr } from "../lib/intel";
 import { splitMarket, type Mode } from "../lib/mechanics";
 import {
   COMP_LABEL, DEMAND_LABEL, FEAS_LABEL, GAP_TYPES, QUALITY_PARTS, SCOPE_ORDER, atLeast, f2, gapApi, qualityFact,
@@ -14,15 +15,6 @@ import { Badge, Card, Chips, Empty, GameIcon, Help, Load, Note, Page, Section } 
 import { Heatmap } from "../components/viz/charts";
 import { AXIS, GRID } from "../components/viz/palette";
 
-function useTaxonomy() {
-  const q = useAsync(() => intelApi.taxonomy(), []);
-  return useMemo(() => {
-    const m = new Map<string, TaxAttr>();
-    for (const t of q.data ?? []) m.set(t.attr_key, t);
-    return { ready: !!q.data, get: (k: string) => m.get(k), label: (k: string) => m.get(k)?.label ?? k.replace(/^genre_/, "").replace(/_/g, " "), all: q.data ?? [] };
-  }, [q.data]);
-}
-type Tax = ReturnType<typeof useTaxonomy>;
 
 const scopeLabel = (s: string) => {
   if (s === "all") return "All tracked games";
@@ -84,7 +76,7 @@ export default function MarketGaps() {
   const sel = shown.find((s) => s.items.join("|") === picked) ?? null;
 
   return (
-    <Page title="Market opportunities" subtitle="Where tracked games are few but well placed, which traits are missing from related genres, and how markets differ — with the evidence and the reasons to be careful.">
+    <Page title="Market Gaps" subtitle="Where tracked games are few but well placed, which traits are missing from related genres, and how markets differ — with the evidence and the reasons to be careful.">
       <Load q={run} rows={1}>
         {(r) => !r ? <Empty title="Market gap analysis has not run yet.">It runs automatically after the daily game analysis.</Empty> : <RunLine r={r} mode={mode} />}
       </Load>
@@ -97,7 +89,7 @@ export default function MarketGaps() {
         <Chips label="Evidence" value={mode} onChange={(v) => set("mode", v)} options={[
           { value: "supported", label: "Store + well-supported AI" }, { value: "confirmed", label: "Store & checked only" }]} />
       </div>
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
         <Select label="Market or store" value={scope} onChange={(v) => { set("scope", v === "all" ? "" : v); setPicked(null); }}
           options={["all", ...(scopes.data ?? []).filter((s) => s !== "all").sort()].map((s) => ({ value: s, label: scopeLabel(s) }))} />
         <Select label="Compare" value={effectiveType} disabled={scope !== "all"} onChange={(v) => { set("type", v === "trait" ? "" : v); setPicked(null); }}
@@ -273,17 +265,26 @@ function MapChart({ segs, tax, picked, onPick }: { segs: Segment[]; tax: Tax; pi
   );
 }
 
-function Games({ ids }: { ids: number[] }) {
+type Names = Map<number, { icon: string | null; name: string }>;
+/** Names and icons of several cards in one request; the old ones stay while more load. */
+function useNames(ids: number[]): Names {
+  const [all, setAll] = useState<Names>(new Map());
+  const need = ids.filter((i) => !all.has(i));
   const q = useAsync(async () => {
-    if (!ids.length) return [];
-    const [meta, cat] = await Promise.all([api.meta(ids), api.catalogFor(ids)]);
+    if (!need.length) return null;
+    const [meta, cat] = await Promise.all([api.meta(need), api.catalogFor(need)]);
     const name = new Map(cat.map((c) => [c.app_id, c.en_name ?? c.canonical_name]));
-    return ids.map((id) => ({ id, icon: meta.get(id)?.icon ?? null, name: name.get(id) ?? `Game ${id}` }));
-  }, [ids.join(",")]);
+    return new Map(need.map((id) => [id, { icon: meta.get(id)?.icon ?? null, name: name.get(id) ?? `Game ${id}` }]));
+  }, [need.join(",")]);
+  useEffect(() => { if (q.data) setAll((m) => new Map([...m, ...q.data!])); }, [q.data]);
+  return all;
+}
+const Games = ({ ids }: { ids: number[] }) => <GameLinks ids={ids} names={useNames(ids)} />;
+function GameLinks({ ids, names }: { ids: number[]; names: Names }) {
   if (!ids.length) return null;
   return (
     <div className="flex flex-wrap gap-2">
-      {(q.data ?? ids.map((id) => ({ id, icon: null, name: "…" }))).map((g) => (
+      {ids.map((id) => ({ id, icon: null, name: "…", ...names.get(id) })).map((g) => (
         <Link key={g.id} to={`/game/${g.id}`} className="flex max-w-[11rem] items-center gap-2 rounded-xl border border-line px-2 py-1.5 text-sm hover:bg-sunken">
           <GameIcon src={g.icon} name={g.name} size={28} />
           <span className="truncate">{g.name}</span>
@@ -383,7 +384,7 @@ function SegmentDetail({ s, tax, onClose }: { s: Segment; tax: Tax; onClose: () 
   );
 }
 
-function FindingCard({ f, tax }: { f: Finding; tax: Tax }) {
+function FindingCard({ f, tax, names }: { f: Finding; tax: Tax; names: Names }) {
   const t = GAP_TYPES[f.gap_type] ?? { label: f.gap_type, help: "" };
   return (
     <Card>
@@ -393,6 +394,7 @@ function FindingCard({ f, tax }: { f: Finding; tax: Tax }) {
         {f.stability !== null && <Badge tone={f.stability >= 0.7 ? "ok" : "warn"}>Holds in {Math.round(f.stability * 100)}% of checks</Badge>}
         {f.feas_scope && <Badge>Size {f.feas_scope}</Badge>}
         <span className="text-xs text-muted">{scopeLabel(f.scope)}</span>
+        <span className="ml-auto"><SourceButton compact target={{ kind: "calc", topic: "gap", title: f.items.map(tax.label).join(" + "), facts: [["Kind of finding", t.label], ["Games", f.n === null ? "not counted" : num(f.n)], ["Market", scopeLabel(f.scope)]] }} /></span>
       </div>
       <h3 className="mt-2 text-lg font-semibold">{f.gap_type === "regional_gap" || f.gap_type === "regional_strength" ? f.title : f.items.map(tax.label).join(" + ")}
         {f.genre && f.gap_type === "missing_in_related_genre" && <span className="font-normal text-muted"> (in {tax.label(f.genre)})</span>}</h3>
@@ -411,7 +413,7 @@ function FindingCard({ f, tax }: { f: Finding; tax: Tax }) {
         <summary className="cursor-pointer font-semibold">Why this may be wrong ({f.risks.length})</summary>
         <ul className="mt-1 list-disc space-y-0.5 pl-5 text-muted">{f.risks.map((r) => <li key={r}>{r}</li>)}</ul>
       </details>
-      {f.comparable.length > 0 && <div className="mt-3"><p className="mb-1.5 text-sm text-muted">Comparable games</p><Games ids={f.comparable.slice(0, 6)} /></div>}
+      {f.comparable.length > 0 && <div className="mt-3"><p className="mb-1.5 text-sm text-muted">Comparable games</p><GameLinks ids={f.comparable.slice(0, 6)} names={names} /></div>}
     </Card>
   );
 }
@@ -438,7 +440,10 @@ function Diagnosis({ d, tax }: { d: NonNullable<Finding["diagnostics"]>; tax: Ta
 function FindingsList({ all, keep, tax }: { all: Finding[]; keep: Keep; tax: Tax }) {
   const types = Object.keys(GAP_TYPES).filter((t) => !t.startsWith("regional") && all.some((f) => f.gap_type === t));
   const [type, setType] = useState<string>("");
-  const rows = all.filter((f) => keep(f) && (!type || f.gap_type === type));
+  const [n, setN] = useState(6);
+  const rows = all.filter((f) => keep(f) && (!type || f.gap_type === type)), vis = rows.slice(0, n);
+  const ids = [...new Set(vis.flatMap((f) => f.comparable.slice(0, 6)))];
+  const names = useNames(ids);
   if (!all.length) return <Empty title="No findings passed the checks.">That is a valid result: with little history, few patterns are strong enough.</Empty>;
   return (
     <div className="space-y-3">
@@ -446,8 +451,8 @@ function FindingsList({ all, keep, tax }: { all: Finding[]; keep: Keep; tax: Tax
         ...types.map((t) => ({ value: t, label: GAP_TYPES[t].label, count: all.filter((f) => f.gap_type === t).length }))]} />
       {type && <p className="text-sm text-muted">{GAP_TYPES[type].help}</p>}
       {!rows.length && <Empty title="No findings match these filters." />}
-      {rows.slice(0, 30).map((f) => <FindingCard key={f.finding_id} f={f} tax={tax} />)}
-      {rows.length > 30 && <p className="text-sm text-muted">Showing 30 of {rows.length}. Narrow the filters to see others.</p>}
+      <div className="grid items-start gap-3 xl:grid-cols-2">{vis.map((f) => <FindingCard key={f.finding_id} f={f} tax={tax} names={names} />)}</div>
+      {rows.length > n && <button className="btn w-full" onClick={() => setN(n + 6)}>Show more ({rows.length - n} left)</button>}
     </div>
   );
 }

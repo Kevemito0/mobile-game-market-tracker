@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { supabase } from "../lib/supabase";
+import { signOut } from "../lib/hooks";
 
-export function Login() {
+export function Login({ expired }: { expired?: boolean }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -27,6 +28,7 @@ export function Login() {
             <p className="text-xs text-muted">Private dashboard · sign in with your account</p>
           </div>
         </div>
+        {expired && <p role="status" className="rounded-lg bg-sunken px-3 py-2 text-sm">Your session ended. Sign in again to go on where you were.</p>}
         <label className="block text-sm font-medium">
           Email
           <input type="email" required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} className="field mt-1 w-full" />
@@ -52,7 +54,7 @@ export function NotAuthorized({ email }: { email?: string }) {
           {email ? <>You are signed in as <b>{email}</b>, but this account is not authorized for this dashboard.</> : "This account is not authorized."}
           {" "}No data is shared with it.
         </p>
-        <button onClick={() => supabase?.auth.signOut()} className="btn">Sign out</button>
+        <button onClick={signOut} className="btn">Sign out</button>
       </div>
     </main>
   );

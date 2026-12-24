@@ -17,6 +17,8 @@ export const SLOW_COOLDOWN_MS = 30_000;
 
 interface Entry<T> { data?: T; at: number; error?: string; slowAt?: number; promise?: Promise<T> }
 const cache = new Map<string, Entry<unknown>>();
+/** How many parts on screen wait for each key. */
+const waiting = new Map<string, number>();
 
 /** The database cancelled the query because it ran too long (or is overloaded). */
 export function isServerTimeout(message: string): boolean {
@@ -46,6 +48,11 @@ export function fetchQuery<T>(key: string, fn: () => Promise<T>, opts: { retries
         return await fn();
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
+        if (wasLeft(msg)) {
+          await sleep(60);                                     // let the page that was left let go of it
+          if (!waiting.get(key) || attempt > retries) throw err;
+          continue;                                            // still wanted by something on screen: ask again
+        }
         if (attempt >= retries || !isTransient(msg)) throw err instanceof Error ? err : new Error(msg);
         await sleep(BACKOFF_MS[Math.min(attempt, BACKOFF_MS.length - 1)]);
       }
@@ -68,8 +75,12 @@ export function cachedData<T>(key: string): T | undefined {
   return cache.get(key)?.data as T | undefined;
 }
 
+/** Other stores of loaded data that must be emptied with this one (on sign-out). */
+export const onClear = new Set<() => void>();
+
 export function clearQueryCache(prefix = ""): void {
   for (const k of [...cache.keys()]) if (k.startsWith(prefix)) cache.delete(k);
+  if (!prefix) onClear.forEach((f) => f());
 }
 
 export interface Query<T> {
@@ -94,6 +105,7 @@ export function useQuery<T>(key: string, fn: () => Promise<T>, opts: { ttlMs?: n
   useEffect(() => {
     if (!enabled) return;
     let live = true;
+    waiting.set(key, (waiting.get(key) ?? 0) + 1);
     const have = cachedData<T>(key);
     setState({ key, data: have, error: null, loading: true });
     const force = forceRef.current;
@@ -102,7 +114,7 @@ export function useQuery<T>(key: string, fn: () => Promise<T>, opts: { ttlMs?: n
       (data) => { if (live) setState({ key, data, error: null, loading: false }); },
       (e: unknown) => { if (live) setState({ key, data: have, error: e instanceof Error ? e.message : String(e), loading: false }); },
     );
-    return () => { live = false; };
+    return () => { live = false; const n = (waiting.get(key) ?? 1) - 1; if (n > 0) waiting.set(key, n); else waiting.delete(key); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, tick, enabled]);
 
@@ -130,6 +142,13 @@ export function useQuery<T>(key: string, fn: () => Promise<T>, opts: { ttlMs?: n
   };
 }
 
+/* Leaving a page cancels the reads it started, so a slow phone connection is free for the next page. Only plain reads
+ * (GET) are cancelled, never a write. A part that is still on screen (or shares the read) simply asks again. */
+export const LEFT_PAGE = "The page was left before this finished";
+let page = new AbortController();
+export function leavePage() { page.abort(); page = new AbortController(); }
+export const wasLeft = (message: string) => message.includes(LEFT_PAGE);
+
 /** fetch with a hard timeout, for the Supabase client. A timeout surfaces as an AbortError
  *  (postgrest-js does not retry those itself; the query layer above decides). */
 export function timeoutFetch(input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> {
@@ -139,7 +158,10 @@ export function timeoutFetch(input: RequestInfo | URL, init: RequestInit = {}): 
     if (outer.aborted) ctrl.abort(outer.reason);
     else outer.addEventListener("abort", () => ctrl.abort(outer.reason), { once: true });
   }
-  let timedOut = false;
+  let timedOut = false, left = false;
+  const read = (init.method ?? "GET").toUpperCase() === "GET", mine = page.signal;
+  const onLeave = () => { left = true; ctrl.abort(); };
+  if (read) mine.addEventListener("abort", onLeave, { once: true });
   const t = setTimeout(() => { timedOut = true; ctrl.abort(); }, REQUEST_TIMEOUT_MS);
   return fetch(input, { ...init, signal: ctrl.signal }).catch((e: unknown) => {
     if (timedOut) {
@@ -147,8 +169,13 @@ export function timeoutFetch(input: RequestInfo | URL, init: RequestInit = {}): 
       err.name = "AbortError";
       throw err;
     }
+    if (left) {
+      const err = new Error(LEFT_PAGE);
+      err.name = "AbortError";
+      throw err;
+    }
     throw e;
-  }).finally(() => clearTimeout(t));
+  }).finally(() => { clearTimeout(t); mine.removeEventListener("abort", onLeave); });
 }
 
 /** For a page made of several parts: a part that fails returns `fallback` and is named in

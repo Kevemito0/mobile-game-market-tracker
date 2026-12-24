@@ -89,14 +89,14 @@ function CountryPanel({ f, country, all, charts }: { f: Filters; country: string
         {() => (all ? (g.list.length ? <HBars data={g.list.slice(0, 10).map((x) => ({ name: x.genre, value: Math.round(x.share * 1000) / 10 }))} color={genreColor} unit="%" onPick={(x) => nav(`/genres/${encodeURIComponent(x)}`)} /> : <NotEnough>No charts here.</NotEnough>) : <div className="h-56 animate-pulse rounded-xl bg-sunken" />)}
       </ChartCard>
 
-      <ChartCard title={`Top games in ${cname(country)} today`} subtitle="App Store Top Free and Top Grossing, first 10"
+      <ChartCard title={`Top games in ${cname(country)} at our last reading`} subtitle="App Store Top Free and Top Grossing, first 10"
         takeaway={games.data ? (rows.length ? { kind: "observed", text: <>{distinct.length} different games are on {cname(country)}'s charts; {shared.length} ({fmtPct(share(shared.length, distinct.length))}) are also on a chart in another country today.</> }
           : { kind: "insufficient", text: "No chart games here in this selection." }) : null}
         table={{ columns: [{ key: "chart", label: "Chart" }, { key: "rank", label: "Rank", num: true }, { key: "name", label: "Game" }, { key: "genre", label: "Genre" }, { key: "other_countries", label: "Other countries", num: true }],
           rows: rows.map((r) => ({ chart: r.chart_id, rank: r.rank, name: name(r.app_id), genre: r.genre, other_countries: r.other_countries })) }}
         explain={{
           shows: "The ten highest positions on the App Store Top Free and Top Grossing charts, with how many other countries list the same game.",
-          how: "Latest collected day. “Also in N countries” counts other countries where the same App Store game is on a ranking chart today.",
+          how: "Latest collected day. “Also in N countries” counts other countries where the same App Store game is on a ranking chart that day.",
           why: "Separates global hits from local favourites.",
           interpret: "A game with 0 other countries is, in our data, local to this market.",
           limits: "Top Grossing is a ranking order, not revenue. Google Play has no rankings we may collect.",
@@ -112,7 +112,7 @@ function CountryPanel({ f, country, all, charts }: { f: Filters; country: string
                     <span className="w-5 shrink-0 text-right text-xs tabular-nums text-muted">{r.rank}</span>
                     <GameIcon src={byId.get(r.app_id)?.icon} name={name(r.app_id)} size={24} />
                     <Link to={`/game/${r.app_id}`} className="min-w-0 truncate font-medium hover:text-accent">{name(r.app_id)}</Link>
-                    <span className="ml-auto shrink-0 text-[11px] text-muted" title="Other countries with this game on a chart today">{r.other_countries ? `+${r.other_countries}` : "local"}</span>
+                    <span className="ml-auto shrink-0 text-[11px] text-muted" title="Other countries with this game on a chart that day">{r.other_countries ? `+${r.other_countries}` : "local"}</span>
                   </li>))}</ol> : <p className="text-sm text-muted">Not collected here.</p>}
               </div>
             ))}
@@ -140,7 +140,7 @@ function CountryPanel({ f, country, all, charts }: { f: Filters; country: string
         takeaway={charts && games.data ? { kind: "observed", text: <>{mineCharts.filter((c) => c.is_ranking).length} ranking charts and {mineCharts.filter((c) => !c.is_ranking).length} other lists; {rows.length.toLocaleString("en-US")} chart appearances by {distinct.length} games; {newRel.length} of them were released in this period.</> } : null}
         explain={{
           shows: "Which stores and lists we collect for this country, how many chart appearances we saw, and recent releases among them.",
-          how: "Lists our active collections for the country and counts today's chart appearances.",
+          how: "Lists our active collections for the country and counts chart appearances on the newest day.",
           why: "Coverage differences explain many differences between countries.",
           interpret: "Compare countries only on lists both have.",
           limits: "Google Play: editorial collections only (featured, new, pre-registration); its popularity charts cannot be collected under its robots rules. Install ranges on Google Play are worldwide, not per country.",

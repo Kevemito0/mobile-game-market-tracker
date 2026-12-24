@@ -45,14 +45,14 @@ export default function ImportReport() {
   const [mode, setMode] = useState<"manual" | "trends" | "file" | "history">("file");
 
   return (
-    <Page title="Import center" subtitle="Bring in outside data: check it first, see what matches, and undo it if needed.">
+    <Page title="Import Center" subtitle="Bring in outside data: check it first, see what matches, and undo it if needed.">
       <Load q={q}>
         {(d) => !d.access.canImport ? (
           <Empty icon="🔒" title="This account can't import">Importing is switched on per account (see docs/EXTERNAL_DATA.md).</Empty>
         ) : (
           <>
             <Chips label="What are you adding?" value={mode} onChange={setMode}
-              options={[{ value: "file", label: "🗂️ A file (CSV or JSON)" }, { value: "manual", label: "📄 Figures from a report" }, { value: "trends", label: "📈 Google Trends CSV" }, { value: "history", label: "🕘 Imported so far" }]} />
+              options={[{ value: "file", label: "A file (CSV or JSON)" }, { value: "manual", label: "Figures from a report" }, { value: "trends", label: "Google Trends CSV" }, { value: "history", label: "Imported so far" }]} />
             {mode === "manual" ? <ManualForm sources={d.sources} genres={d.genres} /> : mode === "trends" ? <TrendsForm genres={d.genres} />
               : mode === "history" ? <ImportHistory /> : <FileImport />}
           </>

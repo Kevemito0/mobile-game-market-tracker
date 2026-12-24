@@ -20,7 +20,7 @@ export default function NewGames() {
   const q = useAsync(loadCatalog, []);
 
   return (
-    <Page title="New games" subtitle="Games that came out recently, and older games that only just showed up in the lists we track.">
+    <Page title="New Releases" subtitle="Games that came out recently, and older games that only just showed up in the lists we track.">
       <Load q={q} empty={(d) => d === null ? <Empty icon="🧩" title="This page needs the database update 0011." /> : null}>
         {(all) => <Body all={all!} tab={tab} days={days} store={store} genre={genre} set={set} shown={shown} setShown={setShown} />}
       </Load>

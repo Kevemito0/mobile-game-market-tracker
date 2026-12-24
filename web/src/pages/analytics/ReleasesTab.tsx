@@ -160,7 +160,7 @@ function ByGenreStore({ f, cur }: { f: Filters; cur: RQ }) {
       explain={{
         shows: "Store releases in the period, split by genre (top) and by store (bottom).",
         how: "Counts tracked games whose store release date falls in the period.",
-        why: "Shows which genres and stores see the most new games right now.",
+        why: "Shows which genres and stores see the most new games.",
         interpret: "Longer bar = more releases.",
         limits: "China stores rarely publish release dates, so they look smaller than they are. Games without a known genre are counted in the store bars only.",
         sources: SRC_CATALOG,

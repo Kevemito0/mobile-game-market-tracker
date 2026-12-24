@@ -30,7 +30,7 @@ export default function Reports() {
   const [type, setType] = useState("all");
 
   return (
-    <Page title="Market reports" subtitle="What other sources say about the market: estimates, benchmarks and search interest."
+    <Page title="External Reports" subtitle="What other sources say about the market: estimates, benchmarks and search interest."
       actions={q.data?.access.canImport ? <Link to="/reports/import" className="btn-primary">+ Add figures</Link> : undefined}>
       <Load q={q}>
         {(d) => {

@@ -1,5 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { useSlow } from "../lib/hooks";
+import { Icon } from "./Icon";
 import { CHINA_STORES, rankChange, storeName, type ChartLike } from "../lib/format";
 
 export function Page({ title, subtitle, actions, children }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode; children: ReactNode }) {
@@ -19,7 +21,7 @@ export function Page({ title, subtitle, actions, children }: { title: ReactNode;
 
 export function Section({ title, hint, action, children }: { title: ReactNode; hint?: ReactNode; action?: ReactNode; children: ReactNode }) {
   return (
-    <section>
+    <section className="min-w-0">
       <div className="mb-3 flex items-end justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-lg font-semibold">{title}</h2>
@@ -34,7 +36,7 @@ export function Section({ title, hint, action, children }: { title: ReactNode; h
 
 export function Card({ title, children, footer, className = "", pad = true }: { title?: ReactNode; children: ReactNode; footer?: ReactNode; className?: string; pad?: boolean }) {
   return (
-    <section className={`overflow-hidden rounded-2xl border border-line bg-panel shadow-[0_1px_2px_rgba(0,0,0,.04)] ${className}`}>
+    <section className={`min-w-0 overflow-hidden rounded-2xl border border-line bg-panel shadow-[0_1px_2px_rgba(0,0,0,.04)] ${className}`}>
       {title && <h2 className="border-b border-line px-4 py-3 font-semibold">{title}</h2>}
       <div className={pad ? "p-4" : ""}>{children}</div>
       {footer && <div className="border-t border-line bg-sunken/40 px-4 py-2.5 text-xs text-muted">{footer}</div>}
@@ -53,19 +55,28 @@ export function Stat({ label, value, hint, tone, icon }: { label: string; value:
   );
 }
 
-export function Loading({ label = "Loading…", rows = 4 }: { label?: string; rows?: number }) {
+/** Grey shapes while a part loads. After a while it says so and offers a retry, so nothing spins forever. */
+export function Loading({ label = "Loading…", rows = 4, retry }: { label?: string; rows?: number; retry?: () => void }) {
+  const slow = useSlow();
   return (
     <div role="status" aria-live="polite" className="space-y-2">
       <span className="sr-only">{label}</span>
       {Array.from({ length: rows }, (_, i) => <div key={i} className="h-14 animate-pulse rounded-xl bg-sunken" />)}
+      {slow && <p className="text-sm text-muted">Still loading. Your connection or the database is slow right now. <button type="button" className="link" onClick={retry ?? (() => window.location.reload())}>{retry ? "Try again" : "Reload the page"}</button></p>}
     </div>
   );
+}
+
+/** Shape of a page while its code loads. */
+export function PageSkeleton() {
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return <Page title="You are offline"><Empty icon="warning" title="This page has not been opened on this device yet.">It opens by itself as soon as the connection is back.</Empty></Page>;
+  return <div className="mx-auto w-full max-w-6xl px-4 pb-28 pt-5 md:px-8 md:pt-8"><div className="mb-6 h-9 w-52 animate-pulse rounded-lg bg-sunken" /><Loading rows={5} /></div>;
 }
 
 export function Empty({ title, children, icon = "🗂️" }: { title: string; children?: ReactNode; icon?: string }) {
   return (
     <div className="rounded-2xl border border-dashed border-line px-5 py-8 text-center">
-      <div className="text-3xl" aria-hidden="true">{icon}</div>
+      <span className="mx-auto grid h-11 w-11 place-items-center rounded-full bg-sunken text-muted"><Icon name={icon} /></span>
       <p className="mt-2 font-semibold">{title}</p>
       {children && <div className="mx-auto mt-1.5 max-w-md text-sm text-muted">{children}</div>}
     </div>
@@ -100,7 +111,7 @@ export function Load<T>({ q, empty, children, rows }: {
 }) {
   if (q.error && q.data === undefined) return <ErrorBox error={q.error} retry={q.reload} />;
   // data for earlier inputs (another store, chart or game) is never shown as current
-  if (q.data === undefined || q.stale) return <Loading rows={rows} />;
+  if (q.data === undefined || q.stale) return <Loading rows={rows} retry={q.reload} />;
   const e = empty?.(q.data);
   return <>{q.error && <ErrorBox error={q.error} retry={q.reload} />}{e ?? children(q.data)}</>;
 }
@@ -116,10 +127,13 @@ export function Move({ value, size = "sm" }: { value: number | null | undefined;
   );
 }
 
-export function Badge({ children, tone = "neutral" }: { children: ReactNode; tone?: "neutral" | "ok" | "warn" | "bad" | "info" }) {
+/** Colours carry a meaning and always come with the word: opp = opportunity, risk, none = cannot be judged, ver = from the store or checked, ai = AI suggestion. */
+export type Tone = "neutral" | "ok" | "warn" | "bad" | "info" | "opp" | "risk" | "none" | "ver" | "ai";
+export function Badge({ children, tone = "neutral" }: { children: ReactNode; tone?: Tone }) {
   const map = {
     neutral: "bg-sunken text-muted", ok: "bg-up/12 text-up", warn: "bg-warn/15 text-warn",
     bad: "bg-down/12 text-down", info: "bg-accent/12 text-accent",
+    opp: "bg-opp/12 text-opp", risk: "bg-risk/12 text-risk", none: "border border-nodata/50 text-nodata", ver: "bg-ver/12 text-ver", ai: "border border-dashed border-ai/60 bg-ai/8 text-ai",
   };
   return <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold ${map[tone]}`}>{children}</span>;
 }
@@ -144,7 +158,7 @@ export function GameIcon({ src, name, size = 44 }: { src?: string | null; name: 
   const hue = [...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 360, 7);
   return (
     <span aria-hidden="true" className="grid shrink-0 place-items-center font-bold text-white"
-      style={{ ...style, background: `hsl(${hue} 45% 45%)`, fontSize: size * 0.42 }}>{[...name.trim()][0]?.toUpperCase() ?? "?"}</span>
+      style={{ ...style, background: `hsl(${hue} 45% 34%)`, fontSize: size * 0.42 }}>{[...name.trim()][0]?.toUpperCase() ?? "?"}</span>
   );
 }
 
@@ -169,8 +183,8 @@ export function Help({ children, label = "What does this mean?" }: { children: R
 export function Note({ children, tone = "info" }: { children: ReactNode; tone?: "info" | "warn" }) {
   return (
     <div className={`flex gap-2.5 rounded-xl px-3.5 py-2.5 text-sm ${tone === "warn" ? "bg-warn/10" : "bg-accent/8"}`}>
-      <span aria-hidden="true">{tone === "warn" ? "⚠️" : "💡"}</span>
-      <div className="min-w-0 text-fg/90">{children}</div>
+      <span className={`mt-0.5 shrink-0 ${tone === "warn" ? "text-warn" : "text-accent"}`}><Icon name={tone === "warn" ? "warning" : "info"} className="h-4 w-4" /></span>
+      <div className="min-w-0 text-fg">{children}</div>
     </div>
   );
 }
@@ -220,7 +234,7 @@ export function Chips<T extends string>({ value, options, onChange, label }: {
         return (
           <button key={o.value} role="radio" aria-checked={on} onClick={() => onChange(o.value)}
             className={`shrink-0 rounded-full border px-3.5 py-2 text-sm transition ${on ? "border-accent bg-accent font-semibold text-white dark:text-slate-900" : "border-line bg-panel text-fg hover:border-accent/60"}`}>
-            {o.label}{o.count !== undefined && <span className={`ml-1.5 text-xs ${on ? "opacity-80" : "text-muted"}`}>{o.count}</span>}
+            {o.label}{o.count !== undefined && <span className={`ml-1.5 text-xs ${on ? "" : "text-muted"}`}>{o.count}</span>}
           </button>
         );
       })}

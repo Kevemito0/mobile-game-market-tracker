@@ -5,7 +5,7 @@ export type TakeawayKind = "observed" | "estimate" | "inferred" | "insufficient"
 export interface Takeaway { text: ReactNode; kind: TakeawayKind }
 
 export interface Explain {
-  shows: ReactNode; how: ReactNode; why: ReactNode; interpret: ReactNode; limits: ReactNode; sources: ReactNode;
+  shows: ReactNode; how: ReactNode; why: ReactNode; interpret: ReactNode; limits: ReactNode; sources: ReactNode; next?: ReactNode;
 }
 
 export interface TableSpec { columns: { key: string; label: string; num?: boolean }[]; rows: Record<string, unknown>[] }
@@ -94,8 +94,8 @@ export function ChartCard({ title, subtitle, takeaway, explain, table, csvName, 
       <details className="mt-2 text-sm">
         <summary className="cursor-pointer text-xs font-semibold text-muted">About this chart</summary>
         <dl className="mt-2 space-y-2 text-[13px]">
-          {([["What does this chart show?", explain.shows], ["How is it calculated?", explain.how], ["Why does it matter for a game developer?", explain.why],
-            ["How should I read it?", explain.interpret], ["Limitations", explain.limits], ["Sources", explain.sources]] as const).map(([q, a]) => (
+          {([["What am I looking at?", explain.shows], ["How should I read it?", explain.interpret], ["How was this calculated?", explain.how], ["Why does it matter?", explain.why],
+            ["What could mislead me?", explain.limits], ["What should I look at next?", explain.next ?? "Open the table for the exact numbers, then one game or genre behind them to see its evidence."], ["Where does the data come from?", explain.sources]] as const).map(([q, a]) => (
             <div key={q}><dt className="font-semibold">{q}</dt><dd className="text-muted">{a}</dd></div>
           ))}
         </dl>

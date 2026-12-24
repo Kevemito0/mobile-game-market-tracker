@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import type { AppMeta, EnName } from "../lib/data";
+import type { SourceTarget } from "../lib/sources";
+import { SourceButton } from "./SourceInspector";
 import { GameIcon } from "./ui";
 
 /** One stable name per game (migration 0011: US listing, then UK, Google Play, another Latin-script
@@ -24,13 +26,13 @@ export function MachineTag({ engine }: { engine?: string | null }) {
 }
 
 /** One game in a list: rank, icon, name, a line of context, and something on the right. */
-export function GameRow({ appId, rank, name, meta, sub, right }: {
-  appId: number; rank?: number | null; name: string; meta?: AppMeta; sub?: ReactNode; right?: ReactNode;
+export function GameRow({ appId, rank, name, meta, sub, right, source }: {
+  appId: number; rank?: number | null; name: string; meta?: AppMeta; sub?: ReactNode; right?: ReactNode; source?: SourceTarget;
 }) {
   const dn = displayName(name, meta?.en);
   return (
-    <li>
-      <Link to={`/game/${appId}`} className="flex items-center gap-3 rounded-xl px-2 py-2.5 hover:bg-sunken focus-visible:outline-2 focus-visible:outline-accent">
+    <li className="flex items-center">
+      <Link to={`/game/${appId}`} className="flex min-w-0 flex-1 items-center gap-3 rounded-xl px-2 py-2.5 hover:bg-sunken focus-visible:outline-2 focus-visible:outline-accent">
         {rank !== undefined && (
           <span className={`w-8 shrink-0 text-right text-lg font-bold tabular-nums ${rank && rank <= 3 ? "text-accent" : "text-muted"}`}>{rank ?? "—"}</span>
         )}
@@ -43,6 +45,7 @@ export function GameRow({ appId, rank, name, meta, sub, right }: {
         </span>
         {right && <span className="shrink-0">{right}</span>}
       </Link>
+      {source && <SourceButton compact target={source} />}
     </li>
   );
 }
@@ -55,7 +58,7 @@ export function GameTile({ appId, rank, name, meta, right }: { appId: number; ra
       <Link to={`/game/${appId}`} className="flex h-full flex-col items-center gap-1.5 rounded-2xl border border-line bg-panel p-3 text-center hover:border-accent focus-visible:outline-2 focus-visible:outline-accent">
         <span className="relative">
           <GameIcon src={meta?.icon} name={name} size={72} />
-          {rank != null && <span className="absolute -left-2 -top-2 grid h-6 min-w-6 place-items-center rounded-full bg-accent px-1 text-xs font-bold text-white tabular-nums">{rank}</span>}
+          {rank != null && <span className="absolute -left-2 -top-2 grid h-6 min-w-6 place-items-center rounded-full bg-accent px-1 text-xs font-bold text-white tabular-nums dark:text-slate-900">{rank}</span>}
         </span>
         <span className="line-clamp-2 text-sm font-semibold leading-tight">{dn.main}{dn.machine && <MachineTag engine={meta?.en?.machine_engine} />}</span>
         {dn.original && <span className="line-clamp-1 text-[11px] text-muted" lang="zh">{dn.original}</span>}

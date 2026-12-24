@@ -1,8 +1,8 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useTaxonomy, type Tax } from "../lib/taxonomy";
+import { useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { api } from "../lib/data";
 import { useAsync } from "../lib/hooks";
-import { intelApi, type TaxAttr } from "../lib/intel";
 import { mechApi, pct, splitMarket, times, type Combo, type Facet, type MechStatus, type Mode, type Pair, type Rule, type Share } from "../lib/mechanics";
 import { countryName, date, num, storeName } from "../lib/format";
 import { Badge, Card, Chips, Empty, GameIcon, Help, Load, Note, Page, Section } from "../components/ui";
@@ -16,16 +16,6 @@ const TABS: { value: Tab; label: string; help: string }[] = [
   { value: "unusual", label: "Unusual pairs", help: "Trait pairs that are rarer or more common than expected for their genre and store. Rare does not mean it is a good idea." },
 ];
 
-/** Labels and dimensions of traits. */
-function useTaxonomy() {
-  const q = useAsync(() => intelApi.taxonomy(), []);
-  return useMemo(() => {
-    const m = new Map<string, TaxAttr>();
-    for (const t of q.data ?? []) m.set(t.attr_key, t);
-    return { ready: !!q.data, get: (k: string) => m.get(k), label: (k: string) => m.get(k)?.label ?? k.replace(/_/g, " "), all: q.data ?? [] };
-  }, [q.data]);
-}
-type Tax = ReturnType<typeof useTaxonomy>;
 
 const DIM_LABEL: Record<string, string> = { mechanic: "Mechanic", subgenre: "Subgenre", setting: "Setting", core_loop: "Core loop" };
 const groupLabel = (facet: Facet, v: string, tax: Tax) => {
@@ -44,7 +34,7 @@ export default function Mechanics() {
   const tax = useTaxonomy();
   const current = TABS.find((t) => t.value === tab)!;
   return (
-    <Page title="Mechanic intelligence" subtitle="Which gameplay traits appear in tracked games, which go together, and which combinations are rare.">
+    <Page title="Mechanics" subtitle="Which gameplay traits appear in tracked games, which go together, and which combinations are rare.">
       <Load q={st} rows={1}>
         {(s) => !s ? <Empty title="Mechanic intelligence has not run yet.">It runs automatically after the daily game analysis.</Empty> : (
           <StatusLine s={s.stats} at={s.computed_at} mode={mode} />

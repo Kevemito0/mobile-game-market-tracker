@@ -1,3 +1,4 @@
+import { SourceButton } from "./SourceInspector";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../lib/data";
@@ -6,10 +7,10 @@ import { intelApi, DIMENSIONS, METHOD_LABEL, strength, type Decision, type GameA
 import { storeName } from "../lib/format";
 import { Badge, Card, GameIcon, Help, Section } from "./ui";
 
-const PROV: Record<string, { label: string; tone: "ok" | "info" | "warn" | "neutral" }> = {
+const PROV: Record<string, { label: string; tone: "ver" | "info" | "ai" }> = {
   official: { label: "From the store", tone: "info" },
-  manually_verified: { label: "Checked", tone: "ok" },
-  machine_inferred: { label: "AI suggestion", tone: "warn" },
+  manually_verified: { label: "Checked", tone: "ver" },
+  machine_inferred: { label: "AI suggestion", tone: "ai" },
 };
 
 /** One row per attribute value (strongest provenance first). */
@@ -74,7 +75,7 @@ export function GameDNA({ appId, reviewMode = false, onReviewed }: { appId: numb
             if (!items.length && !reviewMode) return null;
             return (
               <div key={dim.key}>
-                <dt className="text-xs font-semibold uppercase tracking-wide text-muted">{dim.label}</dt>
+                <dt className="text-sm font-semibold text-muted">{dim.label}</dt>
                 <dd className="mt-1 flex flex-wrap gap-1.5">
                   {items.length ? items.map((g) => {
                     const top = g[0];
@@ -83,7 +84,7 @@ export function GameDNA({ appId, reviewMode = false, onReviewed }: { appId: numb
                     return (
                       <span key={id} className="inline-flex max-w-full flex-col">
                         <button onClick={() => setOpen(open === id ? null : id)} aria-expanded={open === id}
-                          className={`inline-flex max-w-full items-center gap-1.5 rounded-full border px-2.5 py-1 text-left text-sm ${machineOnly ? "border-dashed border-warn/60" : "border-line bg-sunken"}`}>
+                          className={`inline-flex min-h-8 max-w-full items-center gap-1.5 rounded-full border px-2.5 py-1 text-left text-sm ${machineOnly ? "border-dashed border-ai/60" : "border-line bg-sunken"}`}>
                           <span className="truncate">{top.label}</span>
                           <Badge tone={PROV[top.provenance].tone}>{PROV[top.provenance].label}</Badge>
                         </button>
@@ -100,6 +101,7 @@ export function GameDNA({ appId, reviewMode = false, onReviewed }: { appId: numb
                         {a.model_version && <p className="break-all text-xs text-muted">Model: {a.model_version}</p>}
                       </div>
                     ))}
+                    <SourceButton label="What is this?" target={{ kind: "calc", topic: "trait", title: g[0].label, version: g[0].model_version ?? undefined, facts: [["Status", PROV[g[0].provenance].label], ["Method", METHOD_LABEL[g[0].method] ?? g[0].method]] }} />
                     {can && (
                       <div className="flex flex-wrap gap-2 pt-1">
                         {g[0].provenance === "machine_inferred" && <>

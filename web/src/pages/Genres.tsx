@@ -83,7 +83,7 @@ function Overview({ summary }: { summary: GenreSummary[] }) {
     <Page title="Genres" subtitle="What kinds of games we track, which subgenres they break into, and how many new ones come out.">
       <Note>Genre = each store's main category, mapped to one shared list. Subgenres are the stores' own tags (Google Play tags, App Store sub-categories, TapTap tags). Counts are games we track, not every game in the stores.</Note>
       <Chips label="Sort genres" value={sort} onChange={setSort} options={[
-        { value: "total", label: "Most games" }, { value: "new", label: "Most new releases" }, { value: "chart", label: "Most on charts today" }]} />
+        { value: "total", label: "Most games" }, { value: "new", label: "Most new releases" }, { value: "chart", label: "Most on charts" }]} />
       <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {list.map((s) => {
           const pace = s.genre === "Unknown" ? null : releasePace(s.last30, s.prev30);
@@ -99,7 +99,7 @@ function Overview({ summary }: { summary: GenreSummary[] }) {
                 <p className="mt-2 flex flex-wrap items-center gap-1.5 text-sm">
                   <span>{s.last30} new in 30 days</span>
                   {pace && <Badge tone={pace.tone}>{pace.label}</Badge>}
-                  <span className="text-muted">· {s.onChart} on charts today</span>
+                  <span className="text-muted">· {s.onChart} on charts at our last reading</span>
                 </p>
                 {s.subs.length > 0 && <p className="mt-2 truncate text-xs text-muted">Top subgenres: {s.subs.slice(0, 4).map((x) => x.tag).join(", ")}</p>}
               </Link>
@@ -141,7 +141,7 @@ function GenreDetail({ genre, catalog, summary }: { genre: string; catalog: Cata
     <Page title={genreName(genre)} subtitle={<Link to="/genres" className="text-accent">‹ All genres</Link>}>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Games we track" value={s.total} />
-        <Stat label="On a ranking chart today" value={s.onChart} />
+        <Stat label="On a ranking chart (last reading)" value={s.onChart} />
         <Stat label="Released, last 30 days" value={s.last30} hint={pace ? <>{pace.label}: {pace.why}</> : `fewer than ${MIN_RELEASES} releases in both periods`} />
         <Stat label="Charted, of 90-day releases" value={s.released90 ? `${s.charted90} of ${s.released90}` : "—"} hint="reached a Top Free / Grossing / Paid list" />
       </div>

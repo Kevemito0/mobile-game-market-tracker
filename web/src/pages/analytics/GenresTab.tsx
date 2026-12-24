@@ -51,7 +51,7 @@ function OnCharts({ f, cur, prev, open }: { f: Filters; cur: GQ; prev: GQ; open:
       explain={{
         shows: "The share of all ranking-chart places taken by each genre over the selected period.",
         how: "Every game on every matching ranking chart on every collected day is one chart place, counted under the game's main genre. Share = a genre's places ÷ all places held by games with a known genre.",
-        why: "Shows which genres players are downloading or paying for most right now in the selected markets.",
+        why: "Shows which genres players are downloading or paying for most in the selected markets.",
         interpret: `Longer bar = more chart places. ${unknown ? `${unknown.toLocaleString("en-US")} places belong to games without genre data and are left out.` : ""} Tap a bar to see that genre's games.`,
         limits: "Charts have different lengths (100 to 200 places); a store with longer charts weighs more. Top Grossing order is not revenue. China store charts are their own platforms, not China as a whole.",
         sources: SRC_RANKINGS,

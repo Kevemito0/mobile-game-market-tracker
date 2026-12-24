@@ -75,7 +75,7 @@ export default function GamePerformance({ appId, history, chartById }: { appId: 
             sources: "Daily chart snapshots collected by this project.",
           }}>
           {() => (
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
               <table className="w-full min-w-[520px] text-left text-sm">
                 <thead className="text-xs text-muted"><tr><th className="py-1.5 pr-2">Chart</th><th className="text-right">Best</th><th className="text-right">Worst</th><th className="text-right">Latest</th><th className="text-right">Volatility</th><th className="text-right">Top 10</th><th className="text-right">Top 50</th><th className="text-right">Top 100</th></tr></thead>
                 <tbody className="divide-y divide-line">
@@ -146,7 +146,7 @@ function RatingHistory({ appId }: { appId: number }) {
       {() => (q.data === undefined ? <div className="h-40 animate-pulse rounded-xl bg-sunken" /> : !rows.length ? <NotEnough>No ratings.</NotEnough>
         : days.length < 2 ? (
           <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">{top.map((x) => (
-            <li key={x.k} className="rounded-xl bg-sunken px-3 py-2"><p className="text-lg font-bold tabular-nums">⭐ {x.last.rating ?? "—"}<span className="text-xs font-normal text-muted">{x.last.rating_scale_max ? ` / ${x.last.rating_scale_max}` : ""}</span></p>
+            <li key={x.k} className="rounded-xl bg-sunken px-3 py-2"><p className="text-lg font-bold tabular-nums">★ {x.last.rating ?? "—"}<span className="text-xs font-normal text-muted">{x.last.rating_scale_max ? ` / ${x.last.rating_scale_max}` : ""}</span></p>
               <p className="truncate text-xs text-muted">{lbl(x.k)} · {num(x.last.rating_count)} ratings</p></li>))}</ul>
         ) : (
           <div className="space-y-3">

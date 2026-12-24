@@ -1,3 +1,4 @@
+import { SourceButton } from "../components/SourceInspector";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, type AppMeta, type LatestEntry } from "../lib/data";
@@ -74,12 +75,12 @@ function Body({ d, type, setType }: { d: { tr: LatestEntry[]; cmp: LatestEntry[]
       <Chips label="List" value={type} onChange={setType} options={TYPES.filter((t) => chartById.has(`apple_app_store:tr:${t}`)).map((t) => ({
         value: t, label: chartTypeName(t), count: d.tr.filter((e) => e.chart_id === `apple_app_store:tr:${t}`).length || undefined }))} />
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <Card pad={false} title={`App Store Türkiye · ${chartTypeName(type)}`} footer={collected ? `List collected ${dateTime(collected)}.` : undefined}>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <Card pad={false} title={<span className="flex items-center justify-between gap-2"><span>App Store Türkiye · {chartTypeName(type)}</span><SourceButton target={{ kind: "rank", chartId }} /></span>} footer={collected ? `Read ${dateTime(collected)}, your time. Not a live chart.` : undefined}>
           {rows.length ? (
             <ul className="p-2">
               {rows.slice(0, 50).map((r) => <GameRow key={r.rank} appId={r.app_id} rank={type === "new_releases" ? undefined : r.rank}
-                name={r.name ?? r.store_app_id} meta={d.meta.get(r.app_id)} />)}
+                name={r.name ?? r.store_app_id} meta={d.meta.get(r.app_id)} source={{ kind: "rank", chartId, appId: r.app_id, name: r.name ?? undefined, rank: r.rank }} />)}
             </ul>
           ) : <div className="p-4"><Empty icon="📭" title="No complete list yet" /></div>}
           {rows.length > 50 && <p className="px-4 pb-3 text-sm"><Link className="text-accent" to={`/rankings?chart=${encodeURIComponent(chartId)}`}>See all {rows.length} →</Link></p>}
@@ -87,7 +88,7 @@ function Body({ d, type, setType }: { d: { tr: LatestEntry[]; cmp: LatestEntry[]
 
         <div className="space-y-4">
           {compare && (
-            <Card title={<span className="flex items-center gap-2">Shared with other countries <Help>How many of the games in Türkiye's list are also in the same list of another country today. A high number means Turkish players like the same games as players there. Based on today's observed App Store lists only.</Help></span>}>
+            <Card title={<span className="flex items-center gap-2">Shared with other countries <Help>How many of the games in Türkiye's list are also in the same list of another country. A high number means Turkish players like the same games as players there. Based on the newest observed App Store lists only.</Help></span>}>
               <ul className="space-y-2.5">
                 {compare.map((c) => (
                   <li key={c.country} className="flex items-center gap-3 text-sm">
@@ -105,8 +106,8 @@ function Body({ d, type, setType }: { d: { tr: LatestEntry[]; cmp: LatestEntry[]
             </Card>
           )}
           {onlyTr.length > 0 && (
-            <Card pad={false} title={<span className="flex items-center gap-2">Big in Türkiye only <Help>Games in Türkiye's top 50 that are in none of the compared countries' lists today. This says where a game is popular, not where it was made.</Help></span>}>
-              <ul className="p-2">{onlyTr.map((r) => <GameRow key={r.app_id} appId={r.app_id} rank={r.rank} name={r.name ?? r.store_app_id} meta={d.meta.get(r.app_id)} />)}</ul>
+            <Card pad={false} title={<span className="flex items-center gap-2">Big in Türkiye only <Help>Games in Türkiye's top 50 that are in none of the compared countries' lists. This says where a game is popular, not where it was made.</Help></span>}>
+              <ul className="p-2">{onlyTr.map((r) => <GameRow key={r.app_id} appId={r.app_id} rank={r.rank} name={r.name ?? r.store_app_id} meta={d.meta.get(r.app_id)} source={{ kind: "rank", chartId, appId: r.app_id, name: r.name ?? undefined, rank: r.rank }} />)}</ul>
             </Card>
           )}
           {mix.length > 0 && (
@@ -133,7 +134,7 @@ function Coverage() {
           <li className="flex gap-2"><Badge tone="ok">Collected daily</Badge> App Store Türkiye: Top Free, Top Paid, Top Grossing and New Releases (Apple's public feeds). Top Grossing is a position, not revenue.</li>
           <li className="flex gap-2"><Badge tone="ok">Collected daily</Badge> Google Play Türkiye: Google's editorial game lists (pre-registration, open beta, live events, “Made in Turkey”) and store details such as install ranges. <Link className="text-accent" to="/play?country=tr">Open →</Link></li>
           <li className="flex gap-2"><Badge tone="bad">Not available</Badge> Google Play Türkiye rankings: the chart data loads from a part of the site that blocks automated access, and there is no free official API.</li>
-          <li className="flex gap-2"><Badge tone="info">Manual</Badge> Google Trends Türkiye: download a CSV from trends.google.com (region: Turkey) and add it under Market reports → Add figures.</li>
+          <li className="flex gap-2"><Badge tone="info">Manual</Badge> Google Trends Türkiye: download a CSV from trends.google.com (region: Turkey) and add it under External Reports → Import Center.</li>
           <li className="flex gap-2"><Badge>Not available yet</Badge> Turkish studios and publishers: we have no verified list of where developers are based. We never guess a studio's country from a game's name or language. Google's own “Made in Turkey” list is shown as Google's label, not as our check.</li>
           <li className="flex gap-2"><Badge>Not available yet</Badge> Download and revenue estimates for Türkiye: only shown when an imported source covers Türkiye.</li>
         </ul>

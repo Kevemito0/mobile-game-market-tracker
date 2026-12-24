@@ -162,7 +162,7 @@ export function Heatmap({ rows, cols, value, label, onPick, fmt = (v) => String(
   const all = rows.flatMap((r) => cols.map((c) => value(r, c) ?? 0));
   const max = Math.max(0, ...all);
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
       <table className="w-full border-separate border-spacing-0.5 text-xs">
         <thead><tr><th className="sticky left-0 bg-panel" />{cols.map((c) => <th key={c} scope="col" className="px-1 py-1 font-semibold text-muted">{label(c)}</th>)}</tr></thead>
         <tbody>

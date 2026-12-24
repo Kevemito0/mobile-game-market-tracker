@@ -11,7 +11,7 @@ const ANSWERS: { v: Answer; label: string; on: string }[] = [{ v: "approve", lab
 export default function QuickReview() {
   const q = useAsync(async () => { const [deck, tax] = await Promise.all([reviewApi.deck(), intelApi.taxonomy()]); return { deck, tax: tax.filter((t) => t.dimension === "mechanic" || t.dimension === "core_loop") }; }, []);
   return (
-    <Page title="Quick review" subtitle="A few games a day. Say what you see; your answers show how good the AI is and teach it." actions={<Link to="/intelligence?tab=review" className="btn">Longer review</Link>}>
+    <Page title="Quick Review" subtitle="A few games a day. Say what you see; your answers show how good the AI is and teach it." actions={<Link to="/intelligence?tab=review" className="btn">Longer review</Link>}>
       <Load q={q} empty={(d) => (d.deck ? null : <Empty title="Not set up yet" />)}>
         {(d) => <Deck deck={d.deck!} tax={d.tax} reload={q.reload} />}
       </Load>

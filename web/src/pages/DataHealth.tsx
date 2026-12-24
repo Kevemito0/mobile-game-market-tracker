@@ -22,7 +22,7 @@ const ADVICE = { waiting: ["Needs a second reading", "neutral"], continue: ["Con
 export default function DataHealth() {
   const q = useQuery("health", () => healthApi.report());
   return (
-    <Page title="Data health" subtitle="How complete our data is, what is missing, and what that means for the results." actions={<Link to="/status" className="btn">Today's collection</Link>}>
+    <Page title="Data Health" subtitle="How complete our data is, what is missing, and what that means for the results." actions={<Link to="/status" className="btn">Today's collection</Link>}>
       <Load q={q} empty={(d) => (d ? null : <Empty title="No report yet">It is written once a day, after the daily collection.</Empty>)}>
         {(d) => <Report r={d!.report} at={d!.computed_at} />}
       </Load>
@@ -52,7 +52,7 @@ function Report({ r, at }: { r: HealthReport; at: string }) {
                 <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-sunken text-sm font-bold">{i + 1}</span>
                 <div className="min-w-0"><p className="font-semibold">{x.title}</p><p className="text-sm text-muted">{x.text}</p>
                   {g.of > 1 && <p className="mt-1 text-xs text-muted">{g.key === "never_ranked" ? "Aim: nine of ten games in our data should be found without a ranking" : `${num(Math.round(g.missing))} of ${num(Math.round(g.of))} still missing`}</p>}
-                  {g.key === "manual_checks" && <Link to="/review" className="mt-1 inline-block text-sm font-semibold text-accent">Open Quick review</Link>}</div>
+                  {g.key === "manual_checks" && <Link to="/review" className="mt-1 inline-block text-sm font-semibold text-accent">Open Quick Review</Link>}</div>
               </li>
             );
           })}
@@ -105,7 +105,7 @@ function Report({ r, at }: { r: HealthReport; at: string }) {
               <Progress label="Games checked at random (measures the AI)" value={r.manual.random_done} max={r.manual.random_needed} />
               <p><b>{num(r.manual.active_done)}</b> hand-picked games checked. They teach the AI and are never used to measure it.</p>
               <p><b>{num(r.training.observed_games)}</b> games are followed since {r.training.observations} day{r.training.observations === 1 ? "" : "s"}. {r.training.labelled ? <><b>{num(r.training.labelled)}</b> results are known.</> : <>No result is known yet{r.training.next_label && <>; the first ones come on {date(r.training.next_label)}</>}.</>}</p>
-              <p>{Object.values(r.leakage).every((v) => v === 0) ? "✅ No record of a past day uses something we learned later." : `⚠️ ${Object.values(r.leakage).reduce((a, b) => a + b, 0)} records use later knowledge.`} <Help>We keep what was known on each day apart from what we know today. Otherwise a test on past days would look better than it is.</Help></p>
+              <p>{Object.values(r.leakage).every((v) => v === 0) ? "No record of a past day uses something we learned later." : `${Object.values(r.leakage).reduce((a, b) => a + b, 0)} records use later knowledge.`} <Help>We keep what was known on each day apart from what we know today. Otherwise a test on past days would look better than it is.</Help></p>
               <Note>Model training has not started. It needs known results first.</Note>
             </div>
           </Card>

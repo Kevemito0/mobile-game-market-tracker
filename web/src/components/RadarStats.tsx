@@ -1,4 +1,5 @@
 /** Estimates adjusted for small samples (Phase 3C.5): ranges, map, comparison, research list, data readiness. */
+import { SourceButton } from "./SourceInspector";
 import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis, ZAxis } from "recharts";
 import { useAsync } from "../lib/hooks";
@@ -70,6 +71,7 @@ export function EstimateLine({ e }: { e: Est }) {
     <div className="mt-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
         <p><b className="tabular-nums">{pc(e.mean)}</b> <span className="text-muted">of its charted games reach a top 25, adjusted for sample size</span> <TermHelp k="adjusted" /></p>
+        <SourceButton compact target={{ kind: "calc", topic: "estimate", title: "Reaches a top 25", version: "bayes, 90% range", facts: [["Estimate", `${pc(e.mean)}, likely ${pc(e.lo90)} to ${pc(e.hi90)}`], ["From its own games", `${Math.round(e.own * 100)}%, the rest from similar games`]] }} />
       </div>
       <Range e={e} label="Reaches a top 25" />
       <p className="text-xs text-muted">Likely {pc(e.lo90)}–{pc(e.hi90)}{e.base !== null ? ` · average game ${pc(e.base)}` : ""}{e.own < 0.5 ? " · mostly based on similar games" : ""}</p>

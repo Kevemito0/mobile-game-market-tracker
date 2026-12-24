@@ -7,7 +7,8 @@ import { ChartPicker } from "../components/ChartPicker";
 import { PlayRankings } from "../components/PlayRankings";
 import { LIST_SOURCES } from "../lib/rankingSources";
 import { storeName } from "../lib/format";
-import { GameRow, GameTile } from "../components/GameRow";
+import { displayName, GameRow, GameTile } from "../components/GameRow";
+import { SourceButton } from "../components/SourceInspector";
 import { Card, Chips, Empty, Help, Load, MarketNote, Move, Note, Page, Select } from "../components/ui";
 
 type SortKey = "rank" | "change_1d" | "change_7d" | "days_on_chart" | "name";
@@ -106,7 +107,7 @@ export default function Rankings() {
   const showMoves = analytics && isLatest && rows.some((r) => r.stat?.change_1d !== null && r.stat?.change_1d !== undefined);
 
   return (
-    <Page title="Rankings" subtitle="Pick a store, a country and a list to see today's order of games.">
+    <Page title="Rankings" subtitle="Pick a store, a country and a list. You see the order at our last reading, not a live chart.">
       {storeChips}
       <Card>
         <div className="space-y-4">
@@ -117,7 +118,7 @@ export default function Rankings() {
             <summary className="cursor-pointer select-none text-sm font-semibold text-accent">More options</summary>
             <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
               <Select label="Day" value={day} onChange={(v) => set("day", v)}>
-                <option value="">Today (latest list)</option>
+                <option value="">Newest reading</option>
                 {(dates.data ?? []).map((d) => <option key={d} value={d}>{date(d)}</option>)}
               </Select>
               <Select label="Sort by" value={sort} onChange={(v) => setSort(v as SortKey)}>
@@ -139,7 +140,7 @@ export default function Rankings() {
 
       {allCharts && query.trim().length >= 2 && (
         <Card title={`Found on these lists: “${query.trim()}”`} pad={false}>
-          <Load q={global} empty={(g) => g.rows.length ? null : <div className="p-4"><Empty icon="🔍" title="No game with that name on today's lists." /></div>}>
+          <Load q={global} empty={(g) => g.rows.length ? null : <div className="p-4"><Empty icon="🔍" title="No game with that name on the newest lists." /></div>}>
             {(g) => (
               <ul className="p-2">
                 {g.rows.map((e) => (
@@ -155,12 +156,12 @@ export default function Rankings() {
       <Card pad={false} title={
         <span className="flex flex-wrap items-center justify-between gap-2">
           <span>{chart ? chartTitle(chart) : "Ranking"}{!isLatest && <span className="font-normal text-muted"> · {date(day)}</span>}</span>
-          <Chips label="View" value={view} onChange={setView} options={[{ value: "list", label: "☰ List" }, { value: "grid", label: "▦ Grid" }]} />
-          {showMoves && view === "list" && <span className="flex items-center gap-1.5 text-xs font-normal text-muted">vs yesterday <Help>The coloured badge shows how many places a game moved since the day before. ▲ means it climbed, ▼ means it dropped, = means no change. “—” means we have no earlier day to compare with.</Help></span>}
+          <Chips label="View" value={view} onChange={setView} options={[{ value: "list", label: "List" }, { value: "grid", label: "Grid" }]} />
+          {showMoves && view === "list" && <span className="flex items-center gap-1.5 text-xs font-normal text-muted">vs the day before <Help>The coloured badge shows how many places a game moved since the day before. ▲ means it climbed, ▼ means it dropped, = means no change. “—” means we have no earlier day to compare with.</Help></span>}
         </span>}
-        footer={isLatest && list.data?.collectedAt ? `List collected ${dateTime(list.data.collectedAt)}.` : undefined}>
+        footer={<span className="flex flex-wrap items-center justify-between gap-2"><span>{isLatest ? (list.data?.collectedAt ? `Read ${dateTime(list.data.collectedAt)}. The store may show another order now.` : "") : `Order on ${date(day)}. This is history, not the current list.`}</span><SourceButton target={{ kind: "rank", chartId, day: day || undefined }} label="Source of this list" /></span>}>
         <Load q={list} rows={8} empty={(d) => d.rows.length ? null : (
-          <div className="p-4"><Empty icon="📭" title="No complete list yet">The last time we checked, this list could not be read fully. See Data status for details.</Empty></div>)}>
+          <div className="p-4"><Empty icon="📭" title="No complete list yet">The last time we checked, this list could not be read fully. See Collection Status for details.</Empty></div>)}>
           {(d) => rows.length === 0 ? <div className="p-4"><Empty icon="🔍" title="No game matches your search." /></div> : view === "grid" ? (
             <ul className="grid grid-cols-2 gap-3 p-3 min-[420px]:grid-cols-3 sm:grid-cols-4 lg:grid-cols-6">
               {rows.map((r) => <GameTile key={r.rank} appId={r.app_id} rank={r.rank} name={r.name} meta={d.meta.get(r.app_id)}
@@ -171,12 +172,13 @@ export default function Rankings() {
               {rows.map((r) => {
                 const s = r.stat;
                 const isNew = s && s.first_observed === s.chart_last_date && !s.observed_since_tracking_start;
-                const sub = isNew ? <span className="font-semibold text-accent">New on this list today</span>
+                const sub = isNew ? <span className="font-semibold text-accent">New on this list since the reading before</span>
                   : s && isLatest ? `Best #${s.best_rank} · on the list ${s.days_on_chart} ${s.days_on_chart === 1 ? "day" : "days"}`
                   : d.meta.get(r.app_id)?.developer ?? undefined;
                 return (
                   <GameRow key={r.rank} appId={r.app_id} rank={r.rank} name={r.name} meta={d.meta.get(r.app_id)} sub={sub}
-                    right={showMoves ? <Move value={s?.change_1d} /> : undefined} />
+                    right={showMoves ? <Move value={s?.change_1d} /> : undefined}
+                    source={{ kind: "rank", chartId, appId: r.app_id, name: displayName(r.name, d.meta.get(r.app_id)?.en).main, rank: r.rank, day: day || undefined }} />
                 );
               })}
             </ul>
