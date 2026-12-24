@@ -183,13 +183,15 @@ def test_finish_failure_exits_nonzero(db, pg_rpc, fixture_text, monkeypatch):
     assert cli.main(["collect", "--only", "9game", "--trigger", "test"]) == 1
 
 
-def test_storage_report_and_warning(db, pg_rpc, fixture_text, monkeypatch):
-    from tracker import pipeline
+def test_storage_report_and_warning(db, pg_rpc, fixture_text):
     from tracker.config import Settings
     rep = RpcStore(pg_rpc).storage_report()
     assert rep["database_bytes"] > 0 and "chart_entries" in rep["tables"]
-    monkeypatch.setattr(pipeline, "STORAGE_WARN_BYTES", 1)
+    size = rep["database_bytes"] / 2 ** 20
+    db.execute("update dataset_config set value = %s where key = 'storage_limit_mb'", [size / 0.8])
     summary = run(RpcStore(pg_rpc), Settings(supabase_url=None, supabase_key=None), only=["9game"],
                   trigger="test", http=_fake_http(fixture_text))
-    assert summary["status"] == "success" and any("archive old months" in n for n in summary["notes"])
+    db.execute("update dataset_config set value = 500 where key = 'storage_limit_mb'")
+    assert summary["status"] == "success" and any("% of its plan (warning)" in n for n in summary["notes"])
+    assert summary["storage"]["level"] == "warning"
     assert summary["analytics"]["trends"] == {}           # one day of data: no trends yet

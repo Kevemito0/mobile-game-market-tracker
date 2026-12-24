@@ -69,6 +69,38 @@ def _ds_blocks(html: str) -> dict:
     return ds
 
 
+# Google Play's own game categories: a list under a game also shows apps that are not games.
+GAME_GENRES = {"Action", "Adventure", "Arcade", "Board", "Card", "Casino", "Casual", "Educational", "Music", "Puzzle",
+               "Racing", "Role Playing", "Simulation", "Sports", "Strategy", "Trivia", "Word"}
+
+
+def parse_related(html: str) -> list[dict]:
+    """The lists under a game's page: "Similar games" and "More by <developer>". Games only. These are Google's
+    suggestions, no ranking; no extra request is made for them."""
+    out: list[dict] = []
+    seen: set[tuple[str, str]] = set()
+
+    def section(sec, title: str) -> None:
+        rel = "similar" if title == "Similar games" else "same_developer" if title.startswith("More by ") else None
+        for it in _items(sec) if rel else []:
+            if it.get("genre") in GAME_GENRES and (rel, it["store_app_id"]) not in seen:
+                seen.add((rel, it["store_app_id"]))
+                out.append({"relation": rel, "store_app_id": it["store_app_id"], "name": it["name"], "genre": it["genre"]})
+
+    def walk(o) -> None:                   # [items, [title, ...]] at any depth
+        if isinstance(o, list):
+            if len(o) > 1 and isinstance(o[0], list) and isinstance(o[1], list) and isinstance(_path(o, 1, 0), str) \
+                    and (o[1][0] == "Similar games" or o[1][0].startswith("More by ")):
+                section(o[0], o[1][0])
+                return
+            for x in o:
+                walk(x)
+    for k, block in _ds_blocks(html).items():
+        if k != "ds:5":                    # the page's own game
+            walk(block)
+    return out
+
+
 def _release_date(text: str | None):
     try:
         return datetime.strptime(text, "%b %d, %Y").date() if text else None
@@ -151,6 +183,7 @@ def details_to_app(app_id: str, d: dict, country: str, collected_at) -> tuple[Ap
         store_url=f"{BASE}/store/apps/details?id={app_id}",
         # The install range is Google's published lower bound, an estimate of reach, not a count.
         estimates={"installs": d["installs"], "installs_min": d.get("installs_min")} if d.get("installs") else {},
+        developer_id=d.get("developer_id"),
         raw={k: v for k, v in {
             "developer_id": d.get("developer_id"), "updated": d.get("updated"),
             "content_rating": d.get("content_rating"), "iap": d.get("iap"), "website": d.get("website"),
@@ -350,15 +383,21 @@ def verify_match(ios: dict, play: dict) -> tuple[str, dict]:
 
 # --- collection -------------------------------------------------------------------------
 
-def _get_details(http: HttpClient, app_id: str, country: str):
-    """-> parsed details, None when the listing does not exist (404 / no data), raises FetchError otherwise."""
+def _get_details(http: HttpClient, app_id: str, country: str, out: SourceOutput | None = None):
+    """-> parsed details, None when the listing does not exist (404 / no data), raises FetchError otherwise.
+    The lists under the game (parse_related) are added to `out`."""
     try:
         r = http.get(f"{BASE}/store/apps/details", params={"id": app_id, "hl": "en", "gl": country})
     except FetchError as e:
         if e.status in (404, 410):
             return None
         raise
-    return parse_details(r.text)
+    d = parse_details(r.text)
+    if d and out is not None and d.get("genre") in GAME_GENRES:
+        rel = parse_related(r.text)
+        out.related_pages += bool(rel)
+        out.related.extend({"seed": app_id, **x} for x in rel if x["store_app_id"] != app_id)
+    return d
 
 
 def collect(http: HttpClient, store=None, countries=PLAY_COUNTRIES, max_details: int = 120,
@@ -399,12 +438,14 @@ def collect(http: HttpClient, store=None, countries=PLAY_COUNTRIES, max_details:
             out.notes.append(f"play details queue unavailable: {e}"[:300])
     if not due:
         due = list(featured_ids.items())
-    fetched = 0
+    fetched = probed = 0
+    stopped = False
     for app_id, country in due[:max_details]:
         try:
-            d = _get_details(http, app_id, featured_ids.get(app_id, country))
+            d = _get_details(http, app_id, featured_ids.get(app_id, country), out)
         except FetchError as e:
             out.notes.append(f"play details stopped at {app_id}: {e}"[:300])
+            stopped = True
             break
         fetched += 1
         if not d:
@@ -428,9 +469,11 @@ def collect(http: HttpClient, store=None, countries=PLAY_COUNTRIES, max_details:
             continue
         country = ios.get("country") or "us"
         try:
-            d = _get_details(http, bundle, country)
+            probed += 1
+            d = _get_details(http, bundle, country, out)
         except FetchError as e:
             out.notes.append(f"play probes stopped at {bundle}: {e}"[:300])
+            stopped = True
             break
         if not d:
             out.links.append({"apple_app_id": ios["apple_app_id"], "bundle_id": bundle, "outcome": "not_found",
@@ -442,6 +485,27 @@ def collect(http: HttpClient, store=None, countries=PLAY_COUNTRIES, max_details:
         status, evidence = verify_match(ios, d)
         out.links.append({"apple_app_id": ios["apple_app_id"], "bundle_id": bundle, "outcome": "found",
                           "country": country, "play_app_id": bundle, "status": status, "evidence": evidence})
-    out.notes.append(f"google play: {len(out.featured)} featured pages, {fetched} detail pages, "
+    # games found on earlier days under "Similar games" / "More by": only with requests left over from the two
+    # budgets above, never in addition to them (0030)
+    extra = 0
+    room = max_details + max_probes - fetched - probed
+    if store is not None and hasattr(store, "related_due") and room > 0 and not stopped:
+        try:
+            waiting = store.related_due()[:room]
+        except Exception as e:
+            waiting = []
+            out.notes.append(f"play discovery queue unavailable: {e}"[:300])
+        for app_id in waiting:
+            try:
+                extra += 1
+                d = _get_details(http, app_id, "us", out)
+            except FetchError as e:
+                out.notes.append(f"play discovery stopped at {app_id}: {e}"[:300])
+                break
+            if d and d.get("genre") in GAME_GENRES:
+                app, asset = details_to_app(app_id, d, "us", now_utc())
+                out.apps.append(app)
+                out.assets.append(asset)
+    out.notes.append(f"google play: {len(out.featured)} featured pages, {fetched} detail pages, {extra} discovered games, "
                      f"{len(out.links)} iOS probes")
     return out

@@ -83,7 +83,7 @@ def test_descriptions_come_from_the_feed_with_their_own_language():
     assert a["texts"] == [{"field": "description", "lang": "en", "body": "Match tiles and solve puzzles."}]
     assert a["source_id"] == "apple_itunes_rss_legacy" and a["country"] == "tr"
     tr = "Şehrini kur, düşmanlarını yen ve arkadaşlarınla yarış. Ağaçları kes, köyünü büyüt."
-    assert apple.feed_assets(json.loads(feed([1], tr)), "tr", at)[0]["texts"][0]["lang"] == "und"
+    assert apple.feed_assets(json.loads(feed([1], tr)), "tr", at)[0]["texts"][0]["lang"] == "tr"
     assert apple.feed_assets(json.loads(feed([1], "")), "tr", at) == []
     other = json.loads(feed([1]))
     other["feed"]["entry"][0]["category"]["attributes"]["im:id"] = "6008"      # not a game

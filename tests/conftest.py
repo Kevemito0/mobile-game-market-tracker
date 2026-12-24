@@ -77,6 +77,9 @@ def db(scratch_db_url):
             c.execute("truncate cache_app_genre, cache_app_profile, cache_app_names, cache_genre_main, cache_store_release")
         if c.execute("select to_regclass('public.cache_new_entries')").fetchone()[0]:
             c.execute("truncate cache_new_entries")
+        if c.execute("select to_regclass('public.trait_versions')").fetchone()[0]:
+            c.execute("truncate trait_versions, discovery_log, company_accounts, company_stats, review_queue, import_batches, quality_findings, "
+                      "health_daily, health_report, storage_daily restart identity cascade")
         yield c
 
 
@@ -99,7 +102,10 @@ RPC_FUNCTIONS = {"start_collection_run", "finish_collection_run", "ingest_chart_
                  # 0026: estimates and training data (service role)
                  "bayes_context", "training_step",
                  # 0024: genre lists (service role)
-                 "ingest_genre_list", "genre_list_queue"}
+                 "ingest_genre_list", "genre_list_queue",
+                 # 0029-0031: storage, discovery, companies, history of knowledge, checks (service role)
+                 "storage_snapshot", "storage_status", "cohort_refresh", "ingest_related", "related_due", "store_developer_ids", "company_refresh",
+                 "trait_snapshot", "traits_known_on", "leakage_checks", "text_labels_page", "relabel_texts", "review_queue_build", "quality_refresh", "health_refresh"}
 
 
 @pytest.fixture

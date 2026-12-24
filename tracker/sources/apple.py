@@ -1,6 +1,7 @@
 """Apple App Store: legacy iTunes RSS (charts) + iTunes Lookup API (enrichment). Decision D1."""
 from __future__ import annotations
 
+import re
 from datetime import date
 
 from ..config import GENRE_LISTS_PER_DAY, GENRE_PILOT_LAST_DAY
@@ -34,6 +35,11 @@ def _float(v):
         return None
 
 
+def _artist_id(url) -> str | None:
+    m = re.search(r"/id(\d+)", url) if isinstance(url, str) else None
+    return m.group(1) if m else None
+
+
 def feed_url(country: str, chart_type: str, limit: int = 100, genre: str = GAMES_GENRE_ID) -> str:
     return f"https://itunes.apple.com/{country}/rss/{FEEDS[chart_type]}/limit={limit}/genre={genre}/json"
 
@@ -65,6 +71,7 @@ def parse_rss(data: dict, chart: ChartDef, collected_at) -> tuple[list[Entry], l
             currency=_g(e, "im:price", "attributes", "currency"),
             store_url=_g(e, "id", "label"),
             raw={"bundle_id": _g(e, "id", "attributes", "im:bundleId")},
+            developer_id=_artist_id(_g(e, "im:artist", "attributes", "href")),
         ))
     return entries, apps, _g(data, "feed", "updated", "label")
 
@@ -136,6 +143,7 @@ def parse_lookup(data: dict, country: str, collected_at) -> list[AppInfo]:
             rating_scale_max=5 if rating is not None else None,
             rating_count=r.get("userRatingCount"),   # Apple exposes rating count, not written reviews
             price=r.get("price"), currency=r.get("currency"), store_url=r.get("trackViewUrl"),
+            developer_id=str(r["artistId"]) if r.get("artistId") else None,
             raw={**{k: r.get(k) for k in ("bundleId", "sellerName", "sellerUrl", "currentVersionReleaseDate",
                                            "contentAdvisoryRating", "version") if r.get(k) is not None},
                  **({"icon_url": r["artworkUrl100"]} if r.get("artworkUrl100") else {}),

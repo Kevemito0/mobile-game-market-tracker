@@ -10,7 +10,7 @@ import logging
 from collections import Counter
 
 from .catalog import build_catalog
-from .config import STORAGE_WARN_BYTES, Settings
+from .config import Settings
 from .http import HttpClient
 from .models import ChartResult, SourceOutput, now_utc
 from .sources import apple, appbrain, google_play, ninegame, taptap, xiaomi
@@ -115,7 +115,20 @@ def run(store, settings: Settings | None = None, only: list[str] | None = None, 
                 notes.append(f"asset storage failed ({group}): {e}"[:300])
                 log.error(notes[-1])
 
+        if out.related and hasattr(store, "save_related"):
+            try:
+                app_totals.update({f"related_{k}": v for k, v in (store.save_related(out.related, out.related_pages) or {}).items()})
+            except Exception as e:   # extra discovery: the main collection is unaffected
+                notes.append(f"discovery storage failed ({group}): {e}"[:300])
+                log.error(notes[-1])
+
     analytics = None
+    if hasattr(store, "cohort_refresh"):
+        try:
+            store.cohort_refresh()
+        except Exception as e:
+            notes.append(f"discovery paths not recorded: {e}"[:300])
+            log.error(notes[-1])
     if hasattr(store, "refresh_analytics"):
         try:
             analytics = store.refresh_analytics()
@@ -127,10 +140,10 @@ def run(store, settings: Settings | None = None, only: list[str] | None = None, 
     if hasattr(store, "storage_report"):
         try:
             storage = store.storage_report()
-            size = storage.get("database_bytes") or 0
-            if size > STORAGE_WARN_BYTES:
-                notes.append(f"database is {size / 2**20:.0f} MB, over the {STORAGE_WARN_BYTES / 2**20:.0f} MB "
-                             "warning level: archive old months (HARDENING.md)")
+            st = store.storage_snapshot()
+            storage = {**storage, "pct": st.get("pct"), "level": st.get("level")}
+            if st.get("level") not in (None, "ok"):
+                notes.append(f"database is at {st['pct']} % of its plan ({st['level']}): see docs/STORAGE.md")
                 log.warning(notes[-1])
         except Exception as e:   # a report, not a write: noted, does not change the run status
             notes.append(f"storage report unavailable: {e}"[:300])

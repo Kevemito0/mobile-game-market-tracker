@@ -717,7 +717,18 @@ class Engine:
         full = np.arange(b.days[0], b.last + 1)
         def daily(y):
             return y[np.searchsorted(b.days, full, side="right") - 1]          # a missing day keeps the last known value, for the forecasts only
-        ys = [daily(r["_y"]) for r in rows]
+        # The test may only see what was written down on each day: today's view of an old day already contains
+        # games and traits we learned about later (docs/DATASET.md, point in time).
+        rec = {k: {dt.date.fromisoformat(str(d)).toordinal(): s for d, s in v if s is not None} for k, v in (self.ctx.get("recorded") or {}).items()}
+        have = {r["seg_key"]: [d for d in full if d in rec.get(r["seg_key"], {})] for r in rows}
+        rows = [r for r in rows if have[r["seg_key"]] and full[-1] - have[r["seg_key"]][0] + 1 >= need and len(have[r["seg_key"]]) >= 0.9 * need]
+        if not rows:
+            return [{"horizon": h, "state": "not_enough_history", "days": max((len(x) for x in have.values()), default=0), "days_needed": need, "basis": "recorded"} for h in p["forecast_horizons"]], []
+        def written(r):
+            at = np.array(have[r["seg_key"]])
+            y = np.log(np.maximum([rec[r["seg_key"]][d] for d in at], 1e-6))
+            return y[np.searchsorted(at, np.arange(at[0], full[-1] + 1), side="right") - 1]
+        ys = [written(r) for r in rows]
         evals, new = [], []
         for h in p["forecast_horizons"]:
             e = tm.evaluate(ys, h)

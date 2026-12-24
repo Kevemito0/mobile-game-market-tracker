@@ -89,7 +89,26 @@ class RpcStore:
             got = self.rpc("ingest_app_snapshots", {"run_id": run_id, "rows": rows[i:i + self.BATCH]}) or {}
             for k in totals:
                 totals[k] += int(got.get(k, 0))
+        devs = list({(a.store_id, a.store_app_id): {"store_id": a.store_id, "store_app_id": a.store_app_id, "developer_id": a.developer_id}
+                     for a in apps if a.developer_id}.values())
+        for i in range(0, len(devs), 2000):
+            self.rpc("store_developer_ids", {"rows": devs[i:i + 2000]})
         return totals
+
+    def save_related(self, rows: list[dict], pages: int) -> dict:
+        """Games shown under other games on Google Play (0030): a random part of the unknown ones is taken."""
+        got = self.rpc("ingest_related", {"rows": rows, "pages": pages}) or {}
+        return {k: v for k, v in got.items() if isinstance(v, int)}
+
+    def related_due(self) -> list[str]:
+        return self.rpc("related_due", {}) or []
+
+    def cohort_refresh(self) -> dict:
+        return self.rpc("cohort_refresh", {}) or {}
+
+    def storage_snapshot(self) -> dict:
+        """Today's size per table, and where the database stands in its budget (0029)."""
+        return self.rpc("storage_snapshot", {}) or {}
 
     def save_assets(self, rows: list[dict]) -> dict:
         """Official store media and texts (migration 0008)."""
@@ -169,7 +188,8 @@ class RpcStore:
 
 # Steps that rebuild their own tables in one transaction, so a second attempt is safe. The free database slows
 # down by up to 100 times when its CPU allowance is used up, and then recovers.
-REPEATABLE = {"intel_derive_rules", "mech_refresh", "training_step", "trend_ingest"}
+REPEATABLE = {"intel_derive_rules", "mech_refresh", "training_step", "trend_ingest", "cohort_refresh", "company_refresh", "trait_snapshot",
+              "quality_refresh", "health_refresh", "review_queue_build"}
 RETRY_PAUSE = 90
 
 

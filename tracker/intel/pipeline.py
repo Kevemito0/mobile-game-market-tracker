@@ -64,7 +64,7 @@ def run(store, encoder, limit: int | None = None, full: bool = False, code_versi
     tick = lambda k, t: stats["timings_s"].__setitem__(k, round(time.time() - t, 2))
     try:
         t = time.time()
-        stats["taxonomy"] = store.rpc("intel_sync_taxonomy", {"attributes": taxonomy.attributes()})
+        stats["taxonomy"] = store.rpc("intel_sync_taxonomy", {"version": tax_version, "attributes": taxonomy.attributes()})
         stats["official"] = store.rpc("intel_refresh_official", {})
         labels = store.rpc("intel_labels", {"model_version": model_version})
         cfg = labels["config"] or {}
@@ -94,7 +94,10 @@ def run(store, encoder, limit: int | None = None, full: bool = False, code_versi
             game_chunks.append(cs)
             flat += [w["name"]] + cs
         t = time.time()
-        E = encoder.encode(flat)
+        distinct = {x: i for i, x in enumerate(dict.fromkeys(flat))}         # the same text on two stores is read once
+        E = encoder.encode(list(distinct))
+        E = E[[distinct[x] for x in flat]] if flat else E
+        stats["distinct_passages"] = len(distinct)
         tick("encode", t)
         stats["passages_encoded"] = len(flat)
 
@@ -131,11 +134,14 @@ def run(store, encoder, limit: int | None = None, full: bool = False, code_versi
             stats["zero_shot_skipped"] = f"no attribute statistics yet and only {len(scored)} games in this run"
 
         rows: list[dict] = []
+        quoted: list[dict] = []
         for w, cs, best, ci, pi in scored:
             r = classify.keywords(w["app_id"], texts[w["app_id"]], attrs, w["source"], model_version)
             if len(cs):
                 r += classify.zero_shot(w["app_id"], best, ci, pi, cs, bank, att_stats, cfg, w["source"], model_version)
-            rows += classify.respect_hierarchy(r, by_key, official_genre.get(w["app_id"], set()))
+            r = classify.respect_hierarchy(r, by_key, official_genre.get(w["app_id"], set()))
+            rows += r
+            quoted += classify.passages(w["app_id"], r, cs)
         ids = [w["app_id"] for w in todo]
         for i in range(0, max(len(ids), 1), BATCH):
             part = set(ids[i:i + BATCH])
@@ -144,7 +150,7 @@ def run(store, encoder, limit: int | None = None, full: bool = False, code_versi
             store.rpc("intel_store_classifications", {
                 "run_id": run_id, "model": encoder.name, "model_version": model_version,
                 "methods": ["keyword", "zero_shot"], "app_ids": sorted(part),
-                "rows": [r for r in rows if r["app_id"] in part]})
+                "rows": [r for r in rows if r["app_id"] in part], "passages": [p for p in quoted if p["app_id"] in part]})
         stats["suggestions"] = {m: sum(r["method"] == m for r in rows) for m in ("keyword", "zero_shot")}
         tick("classify", t)
 

@@ -53,6 +53,7 @@ def main(argv=None) -> int:
     sub.add_parser("trends", help="trend intelligence from the daily charts (after gaps, before scores)")
     sub.add_parser("scores", help="opportunity scores (after gaps)")
     sub.add_parser("training", help="weekly training observation and labels whose day has passed (after scores; trains nothing)")
+    sub.add_parser("dataset", help="companies, review queue, checks and the Data Health report (last)")
     h = sub.add_parser("health", help="how fresh every step of the daily pipeline is")
     h.add_argument("--max-age", type=int, default=36, help="hours after which a step counts as stale")
     h.add_argument("--step", default=None, help="only this step; exit code 1 when it is stale")
@@ -117,8 +118,18 @@ def main(argv=None) -> int:
             store = SupabaseStore(settings.supabase_url, settings.supabase_key)
         except StorageError as e:
             p.error(str(e))
-        print(json.dumps(store.rpc("training_step", {}), ensure_ascii=False, indent=1, default=str))
+        known = store.rpc("trait_snapshot", {})          # first write down what is known today, then observe
+        print(json.dumps({"known": known, **(store.rpc("training_step", {}) or {})}, ensure_ascii=False, indent=1, default=str))
         return 0
+    if args.cmd == "dataset":
+        from . import dataset
+        try:
+            store = SupabaseStore(settings.supabase_url, settings.supabase_key)
+        except StorageError as e:
+            p.error(str(e))
+        out = dataset.run(store)
+        print(json.dumps(out, ensure_ascii=False, indent=1, default=str))
+        return 1 if out["errors"] else 0
     if args.cmd == "health":
         try:
             store = SupabaseStore(settings.supabase_url, settings.supabase_key)

@@ -26,6 +26,10 @@ const ICONS: Record<string, string> = {
   gaps: "M4 20V4M4 20h16M8 15l3-4 3 2 5-6M17 7h2v2",
   radar: "M12 21a9 9 0 100-18 9 9 0 000 18zM12 16a4 4 0 100-8 4 4 0 000 8zM12 12l6-6",
   mechanics: "M7 7m-3 0a3 3 0 106 0 3 3 0 10-6 0M17 7m-3 0a3 3 0 106 0 3 3 0 10-6 0M12 17m-3 0a3 3 0 106 0 3 3 0 10-6 0M9 9l2 5M15 9l-2 5M10 7h4",
+  health: "M3 12h4l2-6 4 12 3-8 1 2h4",
+  developers: "M4 21V8l8-5 8 5v13M4 21h16M9 21v-5h6v5M9 11h.01M15 11h.01",
+  review: "M4 5h16v14H4zM8 12l3 3 5-6",
+  import: "M12 4v11m0 0l-4-4m4 4l4-4M5 20h14",
   intelligence: "M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8zM18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z",
 };
 
@@ -41,8 +45,10 @@ const NAV = [
   { to: "/new", key: "newgames", label: "New games" },
   { to: "/calendar", key: "calendar", label: "Release calendar" },
   { to: "/games", key: "games", label: "Game explorer" },
+  { to: "/developers", key: "developers", label: "Developers" },
   { to: "/genres", key: "genres", label: "Genres" },
   { to: "/intelligence", key: "intelligence", label: "Intelligence" },
+  { to: "/review", key: "review", label: "Quick review" },
   { to: "/mechanics", key: "mechanics", label: "Mechanics" },
   { to: "/market-gaps", key: "gaps", label: "Market opportunities" },
   { to: "/turkiye", key: "turkiye", label: "Türkiye" },
@@ -50,6 +56,8 @@ const NAV = [
   { to: "/market", key: "market", label: "Market intelligence" },
   { to: "/reports", key: "reports", label: "Market reports" },
   { to: "/opportunities", key: "opportunities", label: "Opportunities" },
+  { to: "/reports/import", key: "import", label: "Import center" },
+  { to: "/health", key: "health", label: "Data health" },
   { to: "/status", key: "status", label: "Data status" },
   { to: "/guide", key: "guide", label: "Guide" },
 ];
@@ -98,7 +106,7 @@ export function Layout({ children }: { children: ReactNode }) {
         </Link>
         <nav aria-label="Main" className="min-h-0 flex-1 space-y-0.5 overflow-y-auto px-3">
           {NAV.map((n) => (
-            <NavLink key={n.to} to={n.to} end={n.to === "/"}
+            <NavLink key={n.to} to={n.to} end={n.to === "/" || n.to === "/reports"}
               className={({ isActive }) => `flex items-center gap-3 rounded-lg px-3 py-2 text-sm ${isActive ? "bg-accent/12 font-medium text-accent" : "text-muted hover:bg-sunken hover:text-fg"}`}>
               <Icon name={n.key} />{n.label}
             </NavLink>

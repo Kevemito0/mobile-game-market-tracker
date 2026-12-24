@@ -74,10 +74,6 @@ export interface Release {
   calendar_date_basis: string | null;
   sources: { report_id: number; url: string; source_name: string; original_provider: string | null; published_via: string | null; publication_date: string | null }[] | null;
 }
-export interface DatasetResult {
-  accepted: Record<string, number>; newly_created: Record<string, number>;
-  rejected: { section: string; index: number; id: string | null; reason: string }[]; rejected_count: number;
-}
 export interface FeaturedRow {
   store_id: string; country: string; collected_at: string; collection_id: number; collection_key: string;
   kind: "pre_registration" | "early_access" | "live_events" | "made_in_country" | "new" | "editorial";
@@ -375,9 +371,6 @@ export const api = {
     const r = await db().from("game_releases_full").select("*").order("calendar_date", { ascending: false, nullsFirst: false }).limit(500);
     if (missing(r.error)) return [];
     return must(r);
-  },
-  async importDataset(payload: unknown): Promise<DatasetResult> {
-    return must(await db().rpc("import_external_dataset", { payload }));
   },
   async linkExternalGame(p: { kind: "metric" | "release"; id: number; store_id: string; store_app_id: string }): Promise<{ linked: number }> {
     return must(await db().rpc("link_external_game", { payload: p }));

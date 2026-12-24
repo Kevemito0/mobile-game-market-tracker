@@ -137,6 +137,8 @@ MECH = {
         ("boss_battles", "Boss battles / raids", "team up or fight alone against powerful bosses and raids", ["boss battle", "boss fight", "raid", "副本"], []),
         ("pvp_realtime", "Real-time PvP", "fight other players live in real-time matches", ["PvP", "real-time pvp", "1v1", "3v3", "5v5", "对战"], ["Competitive multiplayer"]),
         ("async_pvp", "Asynchronous PvP", "attack other players' bases or teams while they are offline", ["arena", "attack other players", "raid other players"], []),
+        ("survival_waves", "Survival waves", "hold out against growing waves of enemies for as long as you can", ["waves of enemies", "waves of monsters", "waves of zombies", "endless waves", "enemy waves", "wave after wave", "hordes of enemies", "hordes of monsters", "hordes of zombies"], []),
+        ("extraction", "Extraction (loot and get out)", "enter a dangerous map, collect loot and escape alive, or lose everything you carried", ["extraction shooter", "loot and extract", "extraction point", "extract alive", "escape with your loot", "escape with the loot", "撤离", "搜打撤"], []),
         ("battle_royale", "Battle royale", "last player or team standing on a shrinking map", ["battle royale", "吃鸡"], []),
         ("moba", "MOBA lanes", "team-based hero battles in lanes", ["MOBA", "5v5"], ["MOBA"]),
     ],
@@ -151,6 +153,8 @@ MECH = {
         ("base_building", "Base / kingdom building", "build and upgrade a base, town or kingdom", ["build your base", "base building", "build your kingdom", "build your empire", "建造"], ["4X"]),
         ("crafting", "Crafting", "gather materials and craft items", ["craft", "crafting", "制作", "打造"], ["Crafting"]),
         ("roguelike", "Roguelike runs", "randomized runs with permanent death and meta upgrades", ["roguelike", "roguelite", "肉鸽"], ["Roguelike"]),
+        ("skill_combinations", "Skill combinations", "choose random skills during a run and combine them into powerful builds", ["skill combinations", "combine skills", "combination of skills", "random skills", "skill synergies", "roguelike skills"], []),
+        ("incremental_upgrades", "Incremental upgrades", "spend what you earn on many small upgrades so that income or damage keeps growing", ["incremental", "clicker", "tap to earn", "upgrade your income", "increase your income", "increase your earnings", "点击升级"], ["Incremental", "Clicker"]),
         ("unlockables", "Unlockable content", "unlock new characters, worlds, modes or skins as you play", ["unlock new", "unlock more"], []),
     ],
     "Economy": [
@@ -174,11 +178,15 @@ MECH = {
         ("hidden_objects", "Hidden objects / spot the difference", "search scenes for hidden objects or differences", ["hidden object", "spot the difference", "find the difference"], ["Hidden object"]),
         ("word", "Word puzzles", "find, spell or guess words", ["word puzzle", "word game", "crossword", "anagram", "find words", "spell words"], ["Word"]),
         ("block_placement", "Block placement", "place blocks on a grid to clear lines", ["block puzzle", "tetris"], ["Block"]),
+        ("stacking", "Stacking", "stack objects on top of each other to build a tower as high as possible", ["stacking game", "stack blocks", "stack the blocks", "stack them", "tower stack", "build the tallest tower", "叠叠乐"], ["Stacking"]),
+        ("drawing", "Drawing lines", "draw lines or shapes with your finger to solve the level", ["draw a line", "draw lines", "draw one line", "draw to save", "draw the line", "draw the missing", "drawing puzzle", "one line puzzle", "画线", "一笔画"], []),
+        ("spatial_packing", "Spatial packing", "fit items of different shapes into a limited space such as a backpack or a box", ["fit everything", "pack the", "packing puzzle", "packing game", "organize your backpack", "inventory management", "fit all the", "tetris-like inventory", "背包整理", "整理背包"], []),
         ("escape_room", "Escape room", "solve clues to escape locked rooms", ["escape room", "escape the room", "密室"], []),
     ],
     "Social": [
         ("guilds", "Guilds / clans / alliances", "join a guild, clan or alliance with other players", ["guild", "clan", "alliance", "公会", "联盟"], []),
         ("coop", "Co-op", "team up with friends to play together", ["co-op", "coop", "cooperative", "team up", "合作"], ["Cooperative multiplayer"]),
+        ("social_deduction", "Social deduction", "talk, bluff and vote to find out who the hidden impostor or werewolf is", ["impostor", "imposter", "social deduction", "werewolf game", "who is the spy", "find the spy", "hidden role", "狼人杀", "谁是卧底", "剧本杀"], []),
         ("chat", "Chat", "chat with other players", ["chat with", "voice chat", "聊天"], []),
         ("leaderboards", "Leaderboards / rankings", "compete on leaderboards and rankings", ["leaderboard", "ranking", "排行榜"], ["Competitive"]),
         ("friends", "Friends / social features", "add friends, send gifts and visit them", ["play with friends", "invite your friends", "send gifts", "好友"], []),
@@ -202,6 +210,7 @@ MECH = {
         ("driving", "Driving / vehicles", "drive cars, trucks or other vehicles", ["driving", "drive cars", "vehicles", "驾驶"], ["Vehicles", "Driving", "Car"]),
         ("rhythm", "Rhythm / timing", "tap in time to music", ["rhythm", "beat of the music", "节奏"], ["音游"]),
         ("farming_mech", "Farming / crops", "plant, grow and harvest crops", ["harvest", "crops", "farm", "种田"], ["Farming"]),
+        ("fishing", "Fishing", "cast a fishing line, catch fish and collect different species", ["fishing", "catch fish", "fishing rod", "钓鱼", "捕鱼"], ["Fishing"]),
         ("cooking_mech", "Cooking / serving", "cook food and serve customers", ["cooking", "recipes", "restaurant"], ["Cooking", "Food"]),
         ("dress_up_mech", "Dress-up / styling", "choose outfits, hair and makeup", ["dress up", "makeup", "hairstyle", "outfit"], []),
         ("simulation_tycoon", "Business management", "run a business and grow profits", ["tycoon", "manage your", "profit", "经营"], ["Management", "Tycoon"]),
@@ -291,16 +300,22 @@ for dim, k, label, p, kw, tg in OTHER:
     A(dim, k, label, [p] if p else [], kw, tg)
 
 
+DOC_FIELDS = {"role", "examples_yes", "examples_no", "synonyms", "evidence_rule"}
+
+
 def attributes() -> list[dict]:
     from .keywords_i18n import extra
+    from .taxonomy_docs import doc
     out = []
     for dim, key, label, prompts, keywords, tags, parent, cat in _ROWS:
-        out.append({"key": key, "dimension": dim, "category": cat, "parent": parent, "label": label,
+        words = list(dict.fromkeys([*keywords, *extra(key)]))
+        out.append({**doc(dim, key, words), "key": key, "dimension": dim, "category": cat, "parent": parent, "label": label,
                     "description": prompts[0] if prompts else None, "prompts": list(prompts),
-                    "keywords": list(dict.fromkeys([*keywords, *extra(key)])), "official_tags": list(tags), "multi": DIMENSIONS[dim][1]})
+                    "keywords": words, "official_tags": list(tags), "multi": DIMENSIONS[dim][1]})
     return out
 
 
 def version() -> str:
-    """Changes whenever an attribute, prompt or keyword changes: games are then classified again."""
-    return hashlib.sha256(json.dumps(attributes(), sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:10]
+    """Changes whenever an attribute, prompt or keyword changes: games are then classified again.
+    Explanations (taxonomy_docs) are left out: they are for readers."""
+    return hashlib.sha256(json.dumps([{k: v for k, v in a.items() if k not in DOC_FIELDS} for a in attributes()], sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:10]

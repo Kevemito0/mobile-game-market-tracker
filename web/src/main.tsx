@@ -34,6 +34,9 @@ const Guide = lazyPage(() => import("./pages/Guide"));
 const Reports = lazyPage(() => import("./pages/Reports"));
 const ImportReport = lazyPage(() => import("./pages/ImportReport"));
 const Opportunities = lazyPage(() => import("./pages/Opportunities"));
+const DataHealth = lazyPage(() => import("./pages/DataHealth"));
+const Developers = lazyPage(() => import("./pages/Developers"));
+const QuickReview = lazyPage(() => import("./pages/QuickReview"));
 const More = lazyPage(() => import("./pages/More"));
 const MarketIntel = lazyPage(() => import("./pages/MarketIntel"));
 const Turkiye = lazyPage(() => import("./pages/Turkiye"));
@@ -70,6 +73,9 @@ function Gate() {
             <Route path="/explorer" element={<Explorer />} />
             <Route path="/watchlist" element={<Watchlist />} />
             <Route path="/status" element={<DataStatus />} />
+            <Route path="/health" element={<DataHealth />} />
+            <Route path="/developers" element={<Developers />} />
+            <Route path="/review" element={<QuickReview />} />
             <Route path="/guide" element={<Guide />} />
             <Route path="/reports" element={<Reports />} />
             <Route path="/reports/import" element={<ImportReport />} />

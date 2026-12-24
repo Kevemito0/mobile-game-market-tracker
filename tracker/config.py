@@ -18,9 +18,8 @@ HOST_INTERVALS: dict[str, float] = {
 }
 DEFAULT_INTERVAL = 2.0
 
-# Supabase Free plan database limit is 500 MB. Past this size every run adds a
-# warning to its notes: time to archive old months (HARDENING.md, storage strategy).
-STORAGE_WARN_BYTES = 350 * 1024 * 1024
+# The storage budget (plan size, warning marks at 60/75/85/95 %) is set in the database table
+# dataset_config, see docs/STORAGE.md.
 
 # Hard cap on requests to a host in one run, counting retries and robots.txt.
 # itunes.apple.com: decision D1 ("under 50 requests per daily run").

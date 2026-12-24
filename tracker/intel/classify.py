@@ -55,6 +55,10 @@ class PromptBank:
         self.owner = np.array(owner)
         self.emb = encoder.encode(texts) if texts else np.zeros((0, 384), dtype=np.float32)
 
+    def place(self, j: int) -> int:
+        """Position of prompt j within its own attribute's list."""
+        return j - int(np.searchsorted(self.owner, self.owner[j]))
+
     def scores(self, chunk_emb: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """Per attribute: best similarity, index of the passage and of the prompt that gave it."""
         n = len(self.attrs)
@@ -101,11 +105,16 @@ def zero_shot(app_id: int, scores, chunk_idx, prompt_idx, chunk_texts: list[str]
         keep = items[: (per_dim if bank.attrs[items[0][2]].multi else 1)]
         for lift, s, i in keep:
             a = bank.attrs[i]
+            # the sentence shown as evidence is put together by the view intel_game_attributes (0029)
             rows.append({"app_id": app_id, "attr_key": a.key, "method": "zero_shot", "model_version": model_version,
                          "score": round(s, 4), "calibrated_confidence": None, "source": source,
-                         "evidence_text": f"“{trim(chunk_texts[chunk_idx[i]], 220)}” — closest to: {bank.texts[prompt_idx[i]]} "
-                                          f"(similarity {s:.2f}, {lift:+.2f} above this attribute's median)"})
+                         "passage": int(chunk_idx[i]), "prompt": bank.place(int(prompt_idx[i]))})
     return rows
+
+
+def passages(app_id: int, rows: list[dict], chunk_texts: list[str]) -> list[dict]:
+    """The passages the zero-shot rows point to, each once."""
+    return [{"app_id": app_id, "n": n, "body": trim(chunk_texts[n], 220)} for n in sorted({r["passage"] for r in rows if "passage" in r})]
 
 
 def keywords(app_id: int, text: str, attrs: list[Attr], source: str, model_version: str) -> list[dict]:
