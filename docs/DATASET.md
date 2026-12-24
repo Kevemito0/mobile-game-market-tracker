@@ -56,25 +56,27 @@ the original text is stored as it is, translations have their own table with eng
 
 ## 5. Languages
 
-Texts of 24 Dec 2026, before the change. "Known trait": at least one mechanic with two signs.
+Texts of 24 Dec 2026. First columns before the change, last column after it (games are regrouped by the corrected language). "Known trait": at least one mechanic with two signs.
 
-| Language | Games | Phrases found per game | Games with a known mechanic |
-|---|---|---|---|
-| English | 1,576 | 3.3 | 54 % |
-| Chinese (simplified) | 397 | 3.5 | 39 % |
-| Japanese | 95 | - | 26 % |
-| Korean | 71 | - | 27 % |
-| Spanish | 59 | - | 20 % |
-| Italian | 50 | - | 30 % |
-| French | 32 | - | 34 % |
-| German | 28 | - | 32 % |
-| Turkish | 26 | **0.7** | **12 %** |
-| Portuguese | 3 | - | too few |
-| Chinese (traditional) | 0 | - | no texts |
+| Language | Games | Mechanic phrases per game, before -> after | Known mechanic before | Known mechanic after |
+|---|---|---|---|---|
+| English | 1,576 | 3.3 -> 3.4 | 54 % | 56 % |
+| Chinese (simplified) | 397 | 3.5 -> 3.6 | 39 % | 42 % |
+| Japanese | 95 | now 2.2 | 26 % | 35 % |
+| Korean | 71 | now 2.7 | 27 % | 30 % |
+| Spanish | 59 | now 1.5 | 20 % | 36 % (64 games) |
+| Italian | 50 | now 1.0 | 30 % | 29 % (31) |
+| French | 32 | now 1.6 | 34 % | 34 % (35) |
+| German | 28 | now 1.4 | 32 % | 33 % (36) |
+| Turkish | 26 | **0.7 -> 1.1** | **12 %** | 15 % (26) |
+| Portuguese | 3 | now 1.3 | too few | too few |
+| Chinese (traditional) | 0 | - | no texts | no texts |
 
 - 48 texts labelled English were Italian or Spanish, and most of 231 "unknown" ones were Turkish, German, French or Spanish. The labels are
   corrected daily; the texts are not changed.
 - Phrases were added for Turkish, Portuguese and traditional Chinese, and for the new traits in every language.
+- Turkish improved least (12 -> 15 %, 4 of 26 games): the texts are few and short. Mechanic phrases are now found 1.1 times a game instead of 0.7,
+  but a second independent sign is often missing. More Turkish texts are needed, not looser rules.
 - These numbers show how much is **found**, not how much is **right**. That needs checked games (next section). Only English has store tags to compare
   with: of the tags on 412 games, 58 % were found by at least one sign.
 

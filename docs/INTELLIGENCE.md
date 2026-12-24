@@ -12,7 +12,7 @@ game pages. Remaining phases: docs/ROADMAP.md.
 |---|---|
 | Games tracked | 2,345 (App Store 1,505 · Google Play 654 · Xiaomi 105 · TapTap 57 · 9Game 24) |
 | With a store description ≥ 40 characters | 1,208 (52 %). Xiaomi and 9Game have none |
-| Description languages | en 937 · zh 157 · und 84 · ja 20 · ko 14 |
+| Description languages (first count; corrected labels: [DATASET.md](DATASET.md), section 5) | en 937 · zh 157 · und 84 · ja 20 · ko 14 |
 | With a store-assigned attribute | 2,185 (genre, store tag or price) |
 | Store tags usable as labels | Google Play (Single player, Stylized, Offline, Multiplayer, Match 3, …), TapTap (角色扮演, 开放世界, 像素, 买断制, …) |
 | Chart history | 2 collected days: too short for any trend or prediction work |

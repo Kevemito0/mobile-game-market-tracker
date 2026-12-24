@@ -5,10 +5,29 @@ Over the limit Supabase may restrict the project; from about 95 % of the disk it
 
 ## Audit, 24 Dec 2026 (after three collection days)
 
-<!-- audit table: added after the first run with the new version -->
+Whole database: **172.8 MB before, 148.8 MB right after migration 0032** (14 % less, no row removed). Sizes in kB with indexes:
 
-About two thirds is **worked out** by our own analyses and can be computed again; one third is **collected** and cannot. Snapshots and lists
-are small. The results of the analyses, and the evidence behind each AI suggestion, are what fills the database.
+| Area | Before | After | Grows with |
+|---|---|---|---|
+| Opportunity scores (2 runs kept) and their details | 19,504 | 20,016 | ideas |
+| AI suggestions with evidence | 23,744 | 13,120 + 2,400 passages | games x traits |
+| Market gaps (3 runs kept) | 24,808 | 13,400 | groups x markets |
+| Text vectors | 12,376 | 2,528 | games |
+| Bayesian records | 9,176 | 9,304 | ideas |
+| Images (addresses only) | 11,304 | 7,280 | games |
+| App records, stored on change | 7,008 | 7,048 | games x countries |
+| Descriptions | 5,536 | 6,016 | games |
+| Trend results | 3,232 | 6,416 (second run stored) | groups x scopes |
+| Chart entries | 3,568 | 3,568 | **every day**, about 3,300 rows |
+| Ratings | 1,456 | 1,496 | **every day** |
+| Translations of names | 1,176 | 1,176 | new Chinese games |
+| Daily idea history, training rows, trait versions | 1,144 | 2,424 | **every day** |
+| Logs and temporary data | under 200 | under 200 | runs |
+
+Fastest growing for good: daily idea history, training rows, chart entries and ratings (about 1.3 MB a day together with their indexes and daily results), then everything
+that comes with a new game. Scores, gaps and trends keep only their last runs, so they grow with the number of games, not with time.
+
+About a fifth is **collected** and cannot be made again. The rest is **worked out** by our own analyses. Snapshots and lists are small. The results of the analyses, and the evidence behind each AI suggestion, are what fills the database.
 
 ## Savings made (nothing collected was removed)
 
@@ -17,7 +36,7 @@ are small. The results of the analyses, and the evidence behind each AI suggesti
 | Text vectors in half precision, approximate index removed | 12,376 -> 2,744 kB | almost nothing: 3,598 of 3,600 nearest games the same, distances differ by at most 0.0001. Search is exact now |
 | Media index holds a hash of the address | 6,632 -> 2,568 kB | no |
 | "Still there" of images written weekly, not daily | stops thousands of rewritten rows a day | the date is exact to a week |
-| Evidence passages stored once per game | in new analyses; see the table | no: the sentence is put together when read |
+| Evidence passages stored once per game; empty room returned (0032) | 23,744 -> 15,520 kB; gaps 24,808 -> 13,400 kB | no: the sentence is put together when read |
 
 Not done, because it would lose history or needs a decision: deleting old lists, thinning out days, moving rows out of the database.
 
@@ -31,7 +50,21 @@ Not done, because it would lose history or needs a decision: deleting old lists,
 
 ### How long does it last? (estimates)
 
-<!-- scenarios: added after the first run with the new version -->
+Start: 149 MB. Assumed new games a day: 150 in the first month, 60 in months two and three, 40 later (measured on the first two days: 230 and
+448, the second with 188 from the genre test). The random draw of similar games adds 25 a day.
+
+| Case | 30 days | 90 days | 180 days | 365 days |
+|---|---|---|---|---|
+| **As it runs now** | 280 MB | 450 MB | **670 MB** | 1.1 GB |
+| ... plus 5 genre lists every day | 305 MB | **520 MB** | 815 MB | 1.4 GB |
+| ... plus one country | 300 MB | **515 MB** | 800 MB | 1.4 GB |
+| ... descriptions for the 452 games without one | +6 MB once | | | |
+| ... 100,000 player reviews with labels | +60 MB once | | | |
+| ... training rows with known results | +10 MB | +40 MB | +85 MB | +180 MB |
+
+**Bold: over the free plan.** As it runs now, the 60 % warning comes in about 5 weeks, extra discovery stops in about 9 weeks, and the limit is
+reached in about 16 weeks (April 2027). A decision (archive or a paid plan) is needed by about the end of February. These are estimates with two days of growth behind
+them; Data health shows the measured speed after 7 days. **No larger collection should be switched on before that decision.**
 
 ## Archive
 
