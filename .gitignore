@@ -8,3 +8,7 @@ venv/
 Thumbs.db
 output/
 .pytest_cache/
+
+# pictures and exports from local checks
+web/*.png
+web/idea.*
