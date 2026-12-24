@@ -7,6 +7,7 @@ JsonStore writes one JSON file per run, for dry runs and local testing.
 from __future__ import annotations
 
 import json
+import time
 import os
 from datetime import datetime, timezone
 
@@ -166,6 +167,12 @@ class RpcStore:
         return f"collection_runs.run_id={run_id}"
 
 
+# Steps that rebuild their own tables in one transaction, so a second attempt is safe. The free database slows
+# down by up to 100 times when its CPU allowance is used up, and then recovers.
+REPEATABLE = {"intel_derive_rules", "mech_refresh", "training_step"}
+RETRY_PAUSE = 90
+
+
 class SupabaseStore(RpcStore):
     """RpcStore over Supabase's REST API (PostgREST /rest/v1/rpc/<function>).
 
@@ -182,12 +189,15 @@ class SupabaseStore(RpcStore):
             self.s.headers["Authorization"] = f"Bearer {key}"
         super().__init__(self._post_rpc)
 
-    def _post_rpc(self, name: str, payload: dict):
+    def _post_rpc(self, name: str, payload: dict, again: bool = True):
         try:
             r = self.s.post(f"{self.rest}/rpc/{name}", data=json.dumps({"payload": payload}, default=str),
                             timeout=120)
         except requests.RequestException as e:
             raise StorageError(f"rpc {name}: {type(e).__name__}: {e}"[:500]) from e
         if r.status_code >= 300:
+            if again and name in REPEATABLE and '"57014"' in r.text:       # statement timeout: one more try, later
+                time.sleep(RETRY_PAUSE)
+                return self._post_rpc(name, payload, again=False)
             raise StorageError(f"rpc {name}: HTTP {r.status_code}: {r.text[:500]}")
         return r.json() if r.text else None
