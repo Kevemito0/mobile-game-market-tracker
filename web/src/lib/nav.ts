@@ -58,7 +58,7 @@ export const ALL_PAGES = NAV.flatMap((g) => g.items);
 const find = (to: string) => ALL_PAGES.find((i) => i.to === to)!;
 /** Phone tab bar: four pages and the menu. */
 export const TABS = [find("/"), find("/rankings"), find("/radar"), find("/watchlist"), { to: "/more", icon: "menu", label: "Menu", text: "" }];
-export const SHORT: Record<string, string> = { "/": "Home", "/radar": "Ideas", "/watchlist": "Saved" };
+export const SHORT: Record<string, string> = { "/": "Home", "/radar": "Ideas", "/watchlist": "Watchlist" };
 
 /** Which item the address belongs to: the longest matching path; an item with a query wins only when the query matches too. */
 export function activeItem(pathname: string, search: string): string | null {

@@ -4,6 +4,7 @@ import { useAtlas, type Atlas, type G } from "../lib/atlas";
 import { byAge, byCountry, MAX, parseIds, setPicked, traitRows, usePicked } from "../lib/compare";
 import { api, must, type Profile } from "../lib/data";
 import { chartShort, countryName, date, flag, genreName, num, rating, storeName } from "../lib/format";
+import { intelApi, type GameAttribute } from "../lib/intel";
 import { useRef_ } from "../lib/hooks";
 import { useQuery } from "../lib/query";
 import { db } from "../lib/supabase";
@@ -44,9 +45,9 @@ function Groups() {
 function View({ ids, a, tax, change }: { ids: number[]; a: Atlas | null; tax: Tax; change: (n: number[]) => void }) {
   const { chartById } = useRef_();
   const q = useQuery(`compare:${ids.join()}`, async () => {
-    const [cat, meta, profiles, stats, hist, sim] = await Promise.all([api.catalogFor(ids), api.meta(ids), api.profilesFor(ids), api.statsForApps(ids), Promise.all(ids.map((i) => api.history(i))),
+    const [cat, meta, profiles, stats, attrs, hist, sim] = await Promise.all([api.catalogFor(ids), api.meta(ids), api.profilesFor(ids), api.statsForApps(ids), intelApi.attributesFor(ids), Promise.all(ids.map((i) => api.history(i))),
       ids.length > 1 ? db().rpc("similarity_matrix", { payload: { apps: ids } }).then((r) => must(r) as { a: number; b: number; similarity: number }[]) : Promise.resolve([])]);
-    return { cat: new Map(cat.map((c) => [c.app_id, c])), meta, profiles, stats, hist, sim };
+    return { cat: new Map(cat.map((c) => [c.app_id, c])), meta, profiles, stats, attrs, hist, sim };
   }, { ttlMs: 10 * 60_000 });
   const gs = ids.map((i) => a?.byId.get(i)), d = q.data;
   const name = (i: number) => a?.byId.get(i)?.name ?? d?.cat.get(i)?.canonical_name ?? `Game ${i}`;
@@ -72,7 +73,7 @@ function View({ ids, a, tax, change }: { ids: number[]; a: Atlas | null; tax: Ta
     </>
   );
 }
-type D = { cat: Map<number, { store_id: string; release_date: string | null; normalized_genre: string | null; best_rank: number | null; ios_twin: number | null; play_twin: number | null; developer?: string | null }>; meta: Map<number, { icon?: string | null }>; profiles: Profile[]; stats: { app_id: number; chart_id: string; on_chart_now: boolean; current_rank: number | null }[]; hist: { chart_id: string; obs_date: string; rank: number }[][]; sim: { a: number; b: number; similarity: number }[] };
+type D = { cat: Map<number, { store_id: string; release_date: string | null; normalized_genre: string | null; best_rank: number | null; ios_twin: number | null; play_twin: number | null; developer?: string | null }>; meta: Map<number, { icon?: string | null }>; profiles: Profile[]; stats: { app_id: number; chart_id: string; on_chart_now: boolean; current_rank: number | null; days_on_chart: number }[]; attrs: GameAttribute[]; hist: { chart_id: string; obs_date: string; rank: number }[][]; sim: { a: number; b: number; similarity: number }[] };
 
 function Table({ label, head, children }: { label: string; head: ReactNode; children: ReactNode }) {
   return <div className="overflow-x-auto overscroll-x-contain" tabIndex={0} role="region" aria-label={`${label}. Scrolls sideways.`}><table className="w-full min-w-max text-sm"><thead><tr className="border-b border-line">{head}</tr></thead><tbody className="divide-y divide-line">{children}</tbody></table></div>;
@@ -91,6 +92,10 @@ function Facts({ ids, gs, d, tax, remove, name, chart }: { ids: number[]; gs: (G
     ["Best position", (i, k) => { const b = d.cat.get(i)?.best_rank ?? gs[k]?.best; return b ? <b className="tabular-nums">#{b}</b> : <span className="text-muted">none seen</span>; }],
     ["Highest at our last reading", (i) => { const s = d.stats.filter((x) => x.app_id === i && x.on_chart_now && x.current_rank).sort((x, y) => x.current_rank! - y.current_rank!)[0]; return s ? <><span className="-my-2 flex items-center"><b className="tabular-nums">#{s.current_rank}</b><SourceButton compact target={{ kind: "rank", chartId: s.chart_id, appId: i, name: name(i), rank: s.current_rank }} /></span><span className="block text-xs text-muted">{chart(s.chart_id)}</span></> : <span className="text-muted">on no list</span>; }],
     ["Rating", (i) => { const p = rate(i); return p ? <>★ {rating(p.rating, p.rating_scale_max)}<span className="block text-xs text-muted">{num(p.rating_count)} rating{p.rating_count === 1 ? "" : "s"}, {storeName(p.store_id)} {countryName(p.country)}</span></> : none; }],
+    ["Stayed on lists", (i) => { const s = d.stats.filter((x) => x.app_id === i).sort((x, y) => y.days_on_chart - x.days_on_chart)[0]; return s ? <>{s.days_on_chart} day{s.days_on_chart === 1 ? "" : "s"}<span className="block text-xs text-muted">longest, {chart(s.chart_id)}. Counted from our first reading</span></> : <span className="text-muted">none seen</span>; }],
+    ["Seen in", (i) => { const c = [...new Set(d.stats.filter((x) => x.app_id === i && x.on_chart_now).map((x) => x.chart_id.split(":")[1]))]; return c.length ? <>{c.length} {c.length === 1 ? "country" : "countries"}<span className="block text-xs text-muted">{c.map((x) => x.toUpperCase()).join(", ")}</span></> : <span className="text-muted">no list now</span>; }],
+    ["Earns money by", (i) => { const m = d.attrs.filter((x) => x.app_id === i && x.dimension === "monetization" && x.verification_status !== "unreviewed"), t = [...new Set(m.map((x) => x.label))]; return t.length ? t.join(", ") : none; }],
+    ["How sure the traits are", (_, k) => { const n = gs[k]?.all.size ?? 0, s = gs[k]?.sure.size ?? 0; return n ? <>{s} of {n}<span className="block text-xs text-muted">stated or checked, the rest by AI</span></> : <span className="text-muted">no trait known</span>; }],
     ...(["subgenre", "core_loop", "setting"] as const).map((dim): [string, (i: number, k: number) => ReactNode] => [{ subgenre: "Subgenre", core_loop: "Core loop", setting: "Theme" }[dim], (_, k) => { const t = [...(gs[k]?.all ?? [])].filter((x) => tax.dim(x) === dim); return t.length ? t.map(tax.label).join(", ") : none; }]),
   ];
   const stores = new Set(ids.map((i) => rate(i)?.store_id).filter(Boolean));
