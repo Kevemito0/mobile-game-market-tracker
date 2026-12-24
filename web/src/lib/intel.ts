@@ -1,6 +1,7 @@
 /** Phase 3C.1 game intelligence (migration 0015): reads and the review action. */
 import { db } from "./supabase";
-import { missing, must } from "./data";
+import { missing, must, one } from "./data";
+import { fetchQuery, share } from "./query";
 
 export type Provenance = "official" | "manually_verified" | "machine_inferred";
 export interface GameAttribute {
@@ -76,13 +77,13 @@ export const intelApi = {
   async coverage(): Promise<Coverage | null> {
     const r = await db().from("intel_coverage").select("*").maybeSingle();
     if (missing(r.error)) return null;
-    return must(r) as Coverage;
+    return one(r) as Coverage;
   },
-  async attributes(appId: number): Promise<GameAttribute[]> {
+  attributes: (appId: number) => share(`attributes:${appId}`, async (): Promise<GameAttribute[]> => {
     const r = await db().from("intel_game_attributes").select("*").eq("app_id", appId).order("pri").order("dimension").order("label");
     if (missing(r.error)) return [];
     return must(r) as GameAttribute[];
-  },
+  }),
   async attributesFor(appIds: number[]): Promise<GameAttribute[]> {
     if (!appIds.length) return [];
     const r = await db().from("intel_game_attributes").select("app_id,dimension,attr_key,label,provenance,method,score,calibrated_confidence,pri,verification_status")
@@ -100,11 +101,11 @@ export const intelApi = {
     if (missing(r.error)) return false;
     return (must(r) as unknown[]).length > 0;
   },
-  async taxonomy(): Promise<TaxAttr[]> {
+  taxonomy: () => fetchQuery("taxonomy-rows", async (): Promise<TaxAttr[]> => {
     const r = await db().from("intel_taxonomy").select("attr_key,dimension,category,label,parent_key,description").eq("active", true).order("label");
     if (missing(r.error)) return [];
     return must(r) as TaxAttr[];
-  },
+  }, { ttlMs: 60 * 60_000 }),
   async canReview(): Promise<boolean> {
     const r = await db().rpc("can_review_intel");
     if (r.error) return false;

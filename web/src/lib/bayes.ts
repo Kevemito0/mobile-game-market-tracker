@@ -1,6 +1,6 @@
 /** Phase 3C.5 estimates beside the scores (migration 0026): precomputed by the daily job, read-only here. */
 import { db } from "./supabase";
-import { missing, must } from "./data";
+import { missing, must, one } from "./data";
 import type { ModelCheck, Opp } from "./radar";
 
 export type Outcome = "top" | "reach" | "audience" | "kept" | "growing" | "adoption";
@@ -52,7 +52,7 @@ export const bayesApi = {
   async detail(key: string): Promise<BayesDetail | null> {
     const r = await db().from("opportunity_bayes_latest").select("estimates,unavailable,moves").eq("opp_key", key).maybeSingle();
     if (missing(r.error)) return null;
-    return must(r) as BayesDetail | null;
+    return one(r) as BayesDetail | null;
   },
   async readiness(): Promise<Readiness[]> {
     const r = await db().from("training_readiness").select("*").order("horizon").order("label");

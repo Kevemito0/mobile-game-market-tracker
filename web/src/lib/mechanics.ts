@@ -1,6 +1,6 @@
 /** Phase 3C.2 mechanic intelligence (migration 0019): precomputed shares, rules, rare pairs and the combination explorer. */
 import { db } from "./supabase";
-import { missing, must } from "./data";
+import { missing, must, one } from "./data";
 
 export type Mode = "confirmed" | "supported";
 export type Facet = "all" | "genre" | "market" | "store" | "release" | "rank" | "presence" | "window";
@@ -44,12 +44,12 @@ export const mechApi = {
   async status(): Promise<{ computed_at: string; stats: MechStatus } | null> {
     const r = await db().from("mech_status").select("computed_at,stats").maybeSingle();
     if (missing(r.error)) return null;
-    return must(r) as { computed_at: string; stats: MechStatus } | null;
+    return one(r) as { computed_at: string; stats: MechStatus } | null;
   },
   async run(): Promise<MechRun | null> {
     const r = await db().from("mech_runs").select("*").order("run_id", { ascending: false }).limit(1).maybeSingle();
     if (missing(r.error)) return null;
-    return must(r) as MechRun | null;
+    return one(r) as MechRun | null;
   },
   async shares(mode: Mode, facet: Facet, value?: string): Promise<Share[]> {
     let q = db().from("mech_breakdown").select("*").eq("mode", mode).eq("facet", facet);

@@ -1,6 +1,6 @@
 /** Search over a ready-made index that is read once per visit; typing never asks the database. */
 import { db } from "./supabase";
-import { must } from "./data";
+import { one } from "./data";
 import { ALL_PAGES } from "./nav";
 
 export type Kind = "game" | "developer" | "trait" | "page" | "saved";
@@ -91,6 +91,6 @@ export function search(index: Prepared[], query: string, per: Partial<Record<Kin
 }
 
 export async function loadIndex(): Promise<Prepared[]> {
-  const r = must(await db().from("view_data").select("data").eq("view_key", "search").maybeSingle()) as { data: Raw } | null;
+  const r = one(await db().from("view_data").select("data").eq("view_key", "search").maybeSingle()) as { data: Raw } | null;
   return prepare(docsFrom(r?.data ?? { games: [], companies: [], traits: [] }));
 }

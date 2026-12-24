@@ -148,6 +148,11 @@ export function must<T>(res: { data: T | null; error: { message: string } | null
   if (res.error) throw new Error(res.error.message);
   return (res.data ?? []) as T;
 }
+/** For a question with at most one row as its answer: no row is null, never an empty list. */
+export function one<T>(res: { data: T | null; error: { message: string } | null }): T | null {
+  if (res.error) throw new Error(res.error.message);
+  return res.data ?? null;
+}
 
 
 // --- Phase 3B (migration 0011) -------------------------------------------------------

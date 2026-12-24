@@ -1,6 +1,6 @@
 /** Phase 3C.3 market gaps (migration 0021): precomputed segments and findings, read-only. */
 import { db } from "./supabase";
-import { missing, must } from "./data";
+import { missing, must, one } from "./data";
 import type { Mode } from "./mechanics";
 
 export type SegType = "trait" | "pair" | "genre_trait" | "genre";
@@ -63,7 +63,7 @@ export const gapApi = {
   async run(): Promise<GapRun | null> {
     const r = await db().from("gap_runs_valid").select("*").order("run_id", { ascending: false }).limit(1).maybeSingle();
     if (missing(r.error)) return null;
-    return must(r) as GapRun | null;
+    return one(r) as GapRun | null;
   },
   async scopes(mode: Mode): Promise<string[]> {
     const r = await db().from("gap_segments_latest").select("scope").eq("mode", mode).eq("seg_type", "genre").limit(1000);

@@ -65,6 +65,14 @@ The parts of the home page can be reordered or hidden. The choice is stored in `
 One index (`view_data`, key `search`) is loaded when the search opens, not per key press. It is matched in the browser: accents and Turkish letters are
 folded, all known names of a game count (Chinese, Japanese and Korean too), and one or two typing mistakes are allowed depending on length.
 
+Saved research of the user is searched too; it stays in the browser and is never part of the shared index.
+
+## One change, every part
+
+Several parts of a page can show the same data. New data reaches all of them, whoever asked for it (`lib/query.ts`), and a read that follows a
+change never settles for an answer asked for before it (`refreshQuery`). A question for one row answers `null` when there is none (`one()` in
+`lib/data.ts`); a test keeps such queries away from `must()`, which turns "nothing" into an empty list.
+
 ## Reliability
 
 | Situation | What happens |
@@ -77,3 +85,10 @@ folded, all known names of a game count (Chinese, Japanese and Korean too), and 
 | Offline | a bar says so; new pages open when the connection returns |
 | New version deployed while a page is open | the missing file is asked for again, then the page reloads once |
 | Error in one page | only that page shows it; the menu stays |
+| Slow phone network (400 ms, 50 kB/s) | the page and its title come first, the figures follow |
+| Empty database, or a part not calculated yet | every page says what is missing and when it comes; no zeros |
+
+Libraries are in a file of their own (`vendor`), so a new version of the dashboard loads about 40 kB of page code again instead of 190 kB (compressed).
+Parts of a game page below the screen load when they come near.
+
+More: [VISUALS.md](VISUALS.md) (map, network, heatmaps, regions), [WORKSPACE.md](WORKSPACE.md) (replay, comparison, developers, saved research).

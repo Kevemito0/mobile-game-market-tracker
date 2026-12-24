@@ -29,7 +29,7 @@ export function GameActions({ appId, name }: { appId: number; name: string }) {
       {trait && <Link className="btn" to={`/network?min=3&kinds=mechanic,core_loop,subgenre,setting&node=${trait}`}>Related mechanics</Link>}
       {g?.xy && <Link className="btn" to={`/universe?game=${g.id}`}>On the map</Link>}
       {c.data && <Link className="btn" to={`/developers?id=${c.data.company_id}`}>View developer</Link>}
-      <button type="button" className="btn" onClick={() => document.getElementById("sources")?.scrollIntoView()}>Inspect sources</button>
+      <button type="button" className="btn" onClick={() => { const go = () => document.getElementById("sources")?.scrollIntoView(); go(); setTimeout(go, 700); /* parts above load when they come near */ }}>Inspect sources</button>
     </div>
   );
 }

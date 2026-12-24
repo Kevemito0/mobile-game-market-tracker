@@ -33,8 +33,8 @@ export function seqColor(v: number, max: number): string {
 
 /** Text colour that stays readable on a sequential cell. */
 export function seqText(v: number, max: number): string {
-  const step = max > 0 ? Math.ceil((v / max) * 7) : 0;
-  return step >= 5 ? "#fff" : "var(--fg)";
+  if (!v || max <= 0) return "var(--fg)";
+  return `var(--qt${Math.min(7, Math.max(1, Math.ceil((v / max) * 7)))})`;
 }
 
 export const AXIS = { stroke: "var(--muted)", fontSize: 12 };

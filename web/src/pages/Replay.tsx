@@ -22,9 +22,11 @@ export default function Replay() {
   const q = useQuery(`replay:${id}`, () => replayApi.chart(id), { enabled: !!id, ttlMs: 10 * 60_000 }), atlas = useAtlas(), tax = useTaxonomy();
   return (
     <Page title="Market Replay" subtitle="Go back to any day we recorded, and see the list as it was.">
+      {!id ? <Empty icon="replay" title="No list has been read yet">Replay starts with the first complete reading.</Empty> : <>
       <Select label="List" value={id} onChange={(v) => set({ list: v })}>{lists.map((c) => <option key={c.chart_id} value={c.chart_id}>{chartShort(c)}</option>)}</Select>
       {q.error && !q.data ? <ErrorBox error={q.error} retry={q.reload} /> : !q.data || q.stale || !tax.ready || atlas.data === undefined && !atlas.error ? <Loading rows={6} retry={q.reload} />
         : !q.data.days.length ? <Empty icon="replay" title="No day recorded yet">This list has no complete reading so far.</Empty> : <View key={id} id={id} raw={q.data} atlas={atlas.data ?? null} tax={tax} sp={sp} set={set} />}
+      </>}
     </Page>
   );
 }

@@ -1,6 +1,6 @@
 /** The user's own rows (migration 0035). Private to the account and never part of any analysis. */
 import { db } from "./supabase";
-import { must } from "./data";
+import { must, one } from "./data";
 
 export interface Prefs { home?: string[]; hidden?: string[] }
 export const WIDGETS: { key: string; label: string; text: string }[] = [
@@ -26,7 +26,7 @@ export function homeOrder(p: Prefs): { key: string; on: boolean }[] {
   return order.map((key) => ({ key, on: !(p.hidden ?? []).includes(key) }));
 }
 export const prefsApi = {
-  async get(): Promise<Prefs> { return ((must(await db().from("user_prefs").select("prefs").maybeSingle()) as { prefs: Prefs } | null)?.prefs) ?? {}; },
+  async get(): Promise<Prefs> { return ((one(await db().from("user_prefs").select("prefs").maybeSingle()) as { prefs: Prefs } | null)?.prefs) ?? {}; },
   async set(prefs: Prefs): Promise<void> { must(await db().from("user_prefs").upsert({ prefs, updated_at: new Date().toISOString() })); },
 };
 
@@ -49,7 +49,7 @@ export const briefingApi = {
   async days(): Promise<string[]> { return (must(await db().from("market_briefings").select("day").order("day", { ascending: false }).limit(400)) as { day: string }[]).map((d) => d.day); },
   async get(day?: string | null): Promise<Briefing | null> {
     const q = db().from("market_briefings").select("day,previous_day,computed_at,method,data");
-    return must(await (day ? q.eq("day", day) : q.order("day", { ascending: false }).limit(1)).maybeSingle()) as Briefing | null;
+    return one(await (day ? q.eq("day", day) : q.order("day", { ascending: false }).limit(1)).maybeSingle()) as Briefing | null;
   },
 };
 

@@ -1,6 +1,6 @@
 /** Phase 3C.8: data health, companies, quick review and the import centre (migrations 0029-0031). */
 import { db } from "./supabase";
-import { missing, must } from "./data";
+import { missing, must, one } from "./data";
 import { splitCsvLine } from "./trendsCsv";
 
 /** [value, listings, description, English, other language, icon, screenshots, rating, release date, developer, classified, checked, average ranking days] */
@@ -139,7 +139,7 @@ export const companyApi = {
   /** The company a store page belongs to. */
   async of(appId: number): Promise<{ company_id: number; name: string } | null> {
     const r = await db().from("company_stats").select("company_id,name").contains("app_ids", [appId]).limit(1).maybeSingle();
-    return missing(r.error) ? null : (must(r) as { company_id: number; name: string } | null);
+    return missing(r.error) ? null : (one(r) as { company_id: number; name: string } | null);
   },
   async get(id: number): Promise<CompanyDetail | null> {
     const r = await db().from("company_stats").select("*").eq("company_id", id).maybeSingle();

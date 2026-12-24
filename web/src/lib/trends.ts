@@ -1,6 +1,6 @@
 /** Phase 3C.6 trend results (migration 0028): computed once a day by the job, read-only here. */
 import { db } from "./supabase";
-import { missing, must } from "./data";
+import { missing, must, one } from "./data";
 import { countryName, storeName } from "./format";
 
 export type Stage = "insufficient_data" | "inconclusive" | "experimental" | "emerging" | "accelerating" | "growing" | "established" | "saturating" | "declining" | "resurging";
@@ -59,20 +59,20 @@ export const trendApi = {
   async run(): Promise<TrendRun | null> {
     const r = await db().from("trend_runs_valid").select("run_id,day,published_at,algorithm,config_version,scopes,maturity,forecasts,stats").limit(1).maybeSingle();
     if (missing(r.error)) return null;
-    return must(r) as unknown as TrendRun | null;
+    return one(r) as unknown as TrendRun | null;
   },
   async scope(run: number, scope: string): Promise<Seg[]> {
     return must(await db().from("trend_segments").select(COLS).eq("run_id", run).eq("scope", scope).order("share", { ascending: false }).order("seg_key").limit(1000)) as unknown as Seg[];
   },
   async series(run: number, key: string): Promise<Series | null> {
-    return (must(await db().from("trend_segments").select("series").eq("run_id", run).eq("seg_key", key).maybeSingle()) as { series: Series } | null)?.series ?? null;
+    return (one(await db().from("trend_segments").select("series").eq("run_id", run).eq("seg_key", key).maybeSingle()) as { series: Series } | null)?.series ?? null;
   },
   async games(run: number, scope: string): Promise<TrendGame[]> {
     return must(await db().from("trend_games").select("scope,app_id,status,kind,position,detail").eq("run_id", run).eq("scope", scope).order("position").limit(100)) as unknown as TrendGame[];
   },
   /** What the job said on each day, written once and never changed. */
   async stages(key: string): Promise<DayRow[]> {
-    const id = must(await db().from("trend_ids").select("seg_id").eq("seg_key", key).maybeSingle()) as { seg_id: number } | null;
+    const id = one(await db().from("trend_ids").select("seg_id").eq("seg_key", key).maybeSingle()) as { seg_id: number } | null;
     if (!id) return [];
     return must(await db().from("trend_days").select("day,stage").eq("seg_id", id.seg_id).order("day").limit(1000)) as DayRow[];
   },

@@ -39,9 +39,9 @@ export default function Guide() {
           </div>
         </Card>
       </Section>
-      <Section title="Finding an idea in four steps">
+      <Section title="Finding an idea in six steps">
         <ol className="grid gap-3 sm:grid-cols-2">{([["Look at what changed", "/briefing", "Daily Briefing", "Read the day in a minute."], ["Pick a lead", "/radar", "Opportunity Radar", "Kinds of games with signs of demand and not too much competition."],
-          ["Look for reasons against it", "/market-gaps", "Market Gaps", "Every finding lists its risks and what is missing."], ["Play the games behind it", "/games", "Games", "Open three to five of them. No number replaces that."]] as const).map(([t, to, l, d], i) => (
+          ["Look for reasons against it", "/market-gaps", "Market Gaps", "Every finding lists its risks and what is missing."], ["Put its games side by side", "/compare", "Game Comparison", "Up to five games: what all of them have, and what only one has."], ["Play the games behind it", "/games", "Games", "Open three to five of them. No number replaces that."], ["Write down what you think", "/research", "Saved Research", "Keep games, notes and open questions in folders. Only you can see them."]] as const).map(([t, to, l, d], i) => (
           <li key={to} className="rounded-2xl border border-line bg-panel p-4"><p className="font-semibold"><span className="mr-2 text-accent tabular-nums">{i + 1}</span>{t}</p><p className="mt-0.5 text-sm text-muted">{d}</p><Link className="link text-sm" to={to}>{l}</Link></li>))}</ol>
       </Section>
       <Section title="Technical words, in plain language" hint="Tap one to see how it is calculated and where it can mislead you.">
@@ -66,6 +66,7 @@ export default function Guide() {
             <li>TapTap, Xiaomi and 9Game are separate stores. Each list only reflects that store's users, not all of China.</li>
             <li>Your phone can show another position than ours. Tap the small i next to a position to see the country, list and time, and to compare on Apple's own page.</li>
             <li>Directions need time: about two weeks of lists for a first direction, four or more for a steady one.</li>
+            <li>Market Replay shows only days we recorded. What we learned about a game later is left out, unless you ask for today's knowledge.</li>
             <li>If a list can't be read on some day, that day is left out. It never counts as a game leaving the list.</li>
             <li>Google Play's own charts aren't included because Google doesn't allow automatic reading of them.</li>
           </ul>

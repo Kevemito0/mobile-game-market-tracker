@@ -11,6 +11,7 @@ import { Card, Empty, GameIcon, Help, Load, Move, Note, Page, Section } from "..
 import { Mechanics } from "../components/Mechanics";
 import { CrossStore } from "../components/CrossStore";
 import { CoreLoop, GameActions, GameFacts, GameSources, RelatedIdeas } from "../components/GameReport";
+import { InView } from "../components/viz/ChartCard";
 import { StoreButtons } from "../components/StoreButtons";
 import { GameProfile, LocalizedTitles, ReleaseCheck, SimilarGames } from "../components/GameProfile";
 import { DescriptionTwins, GameDNA } from "../components/Intel";
@@ -128,13 +129,13 @@ export default function GameDetails() {
 
             <CoreLoop appId={appId} />
 
-            <GameDNA appId={appId} />
+            <InView minHeight={400}><GameDNA appId={appId} /></InView>
 
             <Section title="Performance" hint={<>Ranking history, positions and ratings. <Help>Each point is one collected day. #1 is at the top, so a line going up means the game is climbing. A gap means the game was not on that list that day, or we could not collect it.</Help></>}>
               {!analytics ? <Card><Empty title="History needs the analytics update." /></Card> : (
                 <ErrorBoundary resetKey={String(appId)}>
                   <Suspense fallback={<Card>{series.length ? <RankChart series={series} /> : <div className="h-56 animate-pulse rounded-xl bg-sunken" />}</Card>}>
-                    <GamePerformance appId={appId} history={g.history} chartById={chartById} />
+                    <InView><GamePerformance appId={appId} history={g.history} chartById={chartById} /></InView>
                   </Suspense>
                 </ErrorBoundary>
               )}
@@ -191,19 +192,20 @@ export default function GameDetails() {
               </Card>
             </Section>
 
-            <CrossStore appId={appId} store={store} />
+            <InView minHeight={120}><CrossStore appId={appId} store={store} /></InView>
 
             <About d={g.description} store={store} />
 
             <ReleaseCheck v={g.verification} />
 
-            <RelatedIdeas appId={appId} />
-
-            <SimilarGames appId={appId} />
-
-            <DescriptionTwins appId={appId} />
-
-            <Mechanics appId={appId} />
+            <InView minHeight={500}>
+              <div className="space-y-6">
+                <RelatedIdeas appId={appId} />
+                <SimilarGames appId={appId} />
+                <DescriptionTwins appId={appId} />
+                <Mechanics appId={appId} />
+              </div>
+            </InView>
 
             <GameSources profiles={profiles} store={store} storeAppId={g.app.store_app_id} />
 

@@ -76,6 +76,6 @@ dialog::backdrop { background: rgb(0 0 0 / .5); }
 @layer base { .grid > * { min-width: 0; } main a.text-accent:not(.btn) { text-decoration: underline; text-decoration-color: color-mix(in oklab, currentColor 45%, transparent); text-underline-offset: 3px; } dialog:modal { max-width: none; max-height: none; } input[type="search"]::-webkit-search-cancel-button { display: none; } }
 
 /* readable numbers on the seven steps of the blue scale */
-.heat5, .heat6, .heat7 { color: #fff; }
-.dark .heat1, .dark .heat2, .dark .heat3, .dark .heat4, .dark .heat5 { color: #fff; }
-.dark .heat6, .dark .heat7 { color: #0b1220; }
+:root { --qt1: #0f172a; --qt2: #0f172a; --qt3: #0f172a; --qt4: #0f172a; --qt5: #fff; --qt6: #fff; --qt7: #fff; }
+.dark { --qt1: #fff; --qt2: #fff; --qt3: #fff; --qt4: #fff; --qt5: #fff; --qt6: #0b1220; --qt7: #0b1220; }
+.heat1 { color: var(--qt1); } .heat2 { color: var(--qt2); } .heat3 { color: var(--qt3); } .heat4 { color: var(--qt4); } .heat5 { color: var(--qt5); } .heat6 { color: var(--qt6); } .heat7 { color: var(--qt7); }

@@ -1,6 +1,6 @@
 /** Phase 3C.4 opportunity scores (migration 0025): precomputed by the daily job, read-only here. */
 import { db } from "./supabase";
-import { missing, must } from "./data";
+import { missing, must, one } from "./data";
 import { atLeast, type Level, type Quality, type Scope } from "./gaps";
 
 export type CompKey = "demand" | "competition" | "momentum" | "needs" | "comparable" | "novelty" | "feasibility";
@@ -72,13 +72,13 @@ export const radarApi = {
   async run(): Promise<ScoreRun | null> {
     const r = await db().from("score_runs_valid").select("*").order("run_id", { ascending: false }).limit(1).maybeSingle();
     if (missing(r.error)) return null;
-    return must(r) as ScoreRun | null;
+    return one(r) as ScoreRun | null;
   },
   async config(version: number): Promise<ScoreConfig | null> {
-    return must(await db().from("score_configs").select("*").eq("version", version).maybeSingle()) as ScoreConfig | null;
+    return one(await db().from("score_configs").select("*").eq("version", version).maybeSingle()) as ScoreConfig | null;
   },
   async latestConfig(): Promise<ScoreConfig | null> {
-    return must(await db().from("score_configs").select("*").order("version", { ascending: false }).limit(1).maybeSingle()) as ScoreConfig | null;
+    return one(await db().from("score_configs").select("*").order("version", { ascending: false }).limit(1).maybeSingle()) as ScoreConfig | null;
   },
   /** One idea per row: near-identical ones are folded into the largest (see Detail.related). */
   async scope(scope: string): Promise<Opp[]> {
@@ -139,7 +139,7 @@ export const radarApi = {
     return must(await db().rpc("score_config_add", { payload: { weights, note } })) as number;
   },
   async profile(): Promise<Profile> {
-    return ((must(await db().from("gap_profile").select("profile").eq("id", 1).maybeSingle()) as { profile: Profile } | null)?.profile) ?? {};
+    return ((one(await db().from("gap_profile").select("profile").eq("id", 1).maybeSingle()) as { profile: Profile } | null)?.profile) ?? {};
   },
   async saveProfile(profile: Profile): Promise<void> {
     const r = await db().rpc("gap_edit", { payload: { profile } });

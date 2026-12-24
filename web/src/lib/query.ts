@@ -84,6 +84,14 @@ export function refreshQuery<T>(key: string, fn: () => Promise<T>): Promise<T> {
   return next;
 }
 
+/** Two parts of a page asking the same thing at the same time share one request. Nothing is kept afterwards. */
+const together = new Map<string, Promise<unknown>>();
+export function share<T>(key: string, fn: () => Promise<T>): Promise<T> {
+  let p = together.get(key) as Promise<T> | undefined;
+  if (!p) { p = fn().finally(() => together.delete(key)); together.set(key, p); }
+  return p;
+}
+
 export function cachedData<T>(key: string): T | undefined {
   return cache.get(key)?.data as T | undefined;
 }
