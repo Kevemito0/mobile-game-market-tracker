@@ -168,6 +168,7 @@ class Games:
         self.genre = [c.get("main_genre") for c in self.rows]
         self.stores = [set(c.get("stores") or []) for c in self.rows]
         self.slots = [slots.get(cid, []) for cid in self.ids]
+        self.every_slot = slots                     # also of games without known traits
         self.today = today
         self.age = self._ages(c.get("release_date") for c in self.rows)     # earliest date in any store
         self.apple_markets = {x["m"] for sl in slots.values() for x in sl if x["m"].startswith(APPLE + ":")}

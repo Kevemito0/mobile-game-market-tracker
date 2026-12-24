@@ -12,7 +12,7 @@ import {
   type CompKey, type Detail, type Filters, type Mine, type Opp, type Profile, type ScoreConfig, type ScoreRun, type Similar,
 } from "../lib/radar";
 import { Badge, Card, Chips, Empty, GameIcon, Help, Load, Note, Page, Progress, Section, Select } from "../components/ui";
-import { BayesPanel, Compare, DataStatus, EstimateLine, MAX_COMPARE, RangeHistory, ReliabilityMap, ResearchNext } from "../components/RadarStats";
+import { BayesPanel, Compare, DataStatus, EstimateLine, MAX_COMPARE, RangeHistory, ReliabilityMap, ResearchNext, SampleNote } from "../components/RadarStats";
 import { ORDERS, bayesApi, fits, positionOf, sortBy, type Bayes, type Order } from "../lib/bayes";
 import { HBars, Heatmap, Lines, tooltipStyle } from "../components/viz/charts";
 import { AXIS, GRID } from "../components/viz/palette";
@@ -142,7 +142,7 @@ export default function Radar() {
       )}
 
       {tab === "map" && <Section title="Reliability map" hint="Good chart positions, and how far we can trust them. Tap a dot or a name to open it.">
-        <Load q={rows} rows={4}>{() => <Load q={est} rows={4}>{() => <ReliabilityMap rows={plotted} by={by} onPick={pick} picked={picked} />}</Load>}</Load></Section>}
+        <Load q={rows} rows={4}>{() => <Load q={est} rows={4}>{() => <div className="space-y-3">{run.data && <SampleNote run={run.data} scope={scope} />}<ReliabilityMap rows={plotted} by={by} onPick={pick} picked={picked} /></div>}</Load>}</Load></Section>}
       {tab === "compare" && run.data && <Section title="Compare ideas" hint={`Up to ${MAX_COMPARE} side by side.`}>
         <Compare keys={cmp} run={run.data} scopeLabel={scopeLabel} chip={(ids) => <GameChips ids={ids} />} onRemove={toggle} onPick={(k) => { set({ tab: "" }); pick(k); }} /></Section>}
       {tab === "research" && <Load q={rows} rows={4}>{() => <ResearchNext scope={scope} rows={plotted} onPick={pick} />}</Load>}
@@ -155,6 +155,7 @@ export default function Radar() {
           <p className="mb-1.5 text-sm text-muted">Order</p>
           <Chips label="Order" value={order} onChange={(v) => set({ order: v === "original" ? "" : v })} options={ORDERS.map(({ value, label }) => ({ value, label }))} />
           <p className="mt-1.5 text-sm text-muted">{ORDERS.find((x) => x.value === order)!.hint}</p>
+          {order !== "original" && run.data && <div className="mt-2"><SampleNote run={run.data} scope={scope} /></div>}
         </div>}
         <Load q={order === "original" ? rows : est.data && !est.stale ? rows : { ...rows, loading: est.loading, error: est.error, data: undefined, reload: est.reload }} rows={4}>
           {() => !run.data ? null : shown.length === 0 ? (

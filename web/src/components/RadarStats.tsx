@@ -6,7 +6,7 @@ import { intelApi } from "../lib/intel";
 import { date, num } from "../lib/format";
 import { COMPONENTS, competitionLevel, difficulty, radarApi, type Opp, type ScoreRun, type Snapshot } from "../lib/radar";
 import {
-  MATERIAL, OUTCOMES, REGIONS, RELIABLE, TERMS, bayesApi, chance, curves, lift, region, snapshotEstimate, superiority, verdict,
+  MATERIAL, OUTCOMES, REGIONS, RELIABLE, TERMS, bayesApi, chance, curves, lift, region, sample, snapshotEstimate, superiority, verdict,
   type Bayes, type Est, type Outcome, type Region, type ResearchRow, type TermKey,
 } from "../lib/bayes";
 import { Card, Chips, Empty, Load, Note, Progress, Section } from "./ui";
@@ -187,6 +187,13 @@ const HUES: Record<Hue, { label: string; names: [string, string, string]; of: (o
   feasibility: { label: "Difficulty to build", names: ["Easier", "Medium", "Hard"], of: (o) => { const l = difficulty(o); return l && { easy: "a", medium: "b", hard: "c" }[l]; } },
 };
 interface Pt { x: number; y: number; z: number; k: string; name: string; o: Opp; e: Est; h: string | null; r: Region }
+
+export function SampleNote({ run, scope }: { run: ScoreRun; scope: string }) {
+  const s = sample(run.bayes_checks?.[scope]?.top);
+  if (!s) return null;
+  const text = `We know the traits of ${num(s.known)} of ${num(s.all)} charted games. ${pc(s.here)} of them reach a top 25, against ${pc(s.everyone)} of all charted games.`;
+  return s.skewed ? <Note tone="warn">{text} The known games are not typical, so expect these estimates to shift as more games are described.</Note> : <p className="text-sm text-muted">{text}</p>;
+}
 
 export function ReliabilityMap({ rows, by, onPick, picked }: { rows: Opp[]; by: Map<string, Bayes>; onPick: (k: string) => void; picked: string | null }) {
   const [hue, setHue] = useState<Hue>("competition"), H = HUES[hue];
@@ -370,6 +377,7 @@ export function DataStatus({ run, scope, scopeLabel }: { run: ScoreRun; scope: s
   const days = Math.max(0, ...Object.values(run.sources.ranking_history_days ?? {})), gl = run.sources.genre_lists;
   return (
     <div className="space-y-6">
+      <SampleNote run={run} scope={scope} />
       <Section title="What the numbers rest on" hint="More of each makes the ranges narrower and unlocks missing parts.">
         <Card><div className="space-y-4">
           <Progress value={Math.min(days, 14)} max={14} label={`Chart history, days (${days} collected; 14 needed for trends)`} />

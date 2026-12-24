@@ -40,7 +40,7 @@ export interface Detail {
 }
 export interface ScoreConfig { version: number; created_at: string; note: string; weights: Record<CompKey, number>; params: Record<string, unknown> }
 /** How the 3C.5 estimates behave in one market and outcome. */
-export interface ModelCheck { games: number; baseline?: number; publisher_correlation?: number; groups: number; strength?: [number, number, number]; prior_predictive_90?: number; posterior_predictive_90?: number }
+export interface ModelCheck { games: number; baseline?: number; publisher_correlation?: number; groups: number; charted_all?: number; charted_all_share?: number | null; strength?: [number, number, number]; prior_predictive_90?: number; posterior_predictive_90?: number }
 export interface ScoreRun {
   run_id: number; calc_date: string; published_at: string; algorithm_version: string; config_version: number; input_version: string;
   sources: { genre_lists?: { genres: number; genres_read: number; rotations: number }; genre_only_games?: number; games?: number; games_scored?: number;

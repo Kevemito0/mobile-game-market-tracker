@@ -33,7 +33,7 @@ from scipy.stats import betabinom
 
 from .gaps import APPLE
 
-MODEL = "bayes1"
+MODEL = "bayes2"     # bayes2: the careful order also has to hold when similar games are ignored
 BINARY = ("top", "reach", "kept", "growing", "adoption")
 OUTCOMES = ("top", "reach", "audience", "kept", "growing", "adoption")
 GRID = np.exp(np.linspace(math.log(4), math.log(200), 40))
@@ -322,6 +322,8 @@ def posterior(kind: str, x: float, n: float, m: float, K: float, s2: float, base
     r = {"raw": x, "n": n, "parent": m, "base": base, "base_n": base_n, "strength": K, "mean": mean, "sd": sd, "lo90": l90, "hi90": h90, "lo95": l95, "hi95": h95,
          "own": n / (n + K), "p_above": above, "p_parent": p_exceeds(kind, post, m, parent_n, 0, s2), "p_material": p_exceeds(kind, post, base, base_n, d, s2)}
     r = {k: round(float(v), 4) for k, v in r.items()}
+    if kind == "binary":                          # low end if we start from the market average instead of similar games
+        r["lo_plain"] = round(beta_interval(*alt[2][2], 0.90)[0], 4)
     return {**r, "predicted": pred, "sens": [round(min(a[0] for a in alt), 4), round(max(a[0] for a in alt), 4)], "stable": all(s == (above >= 0.8) for s in side)}
 
 
@@ -380,7 +382,8 @@ def adoption(sr, segs: list[dict], markets: dict, p: dict) -> tuple[list[dict | 
 # --- rankings, research -----------------------------------------------------------------------------
 
 def rank_views(rows: list[dict], p: dict) -> None:
-    """careful: lower end of the 90 % range against the market average, only within one evidence band and for
+    """careful: lower end of the 90 % range against the market average, taking the worse of two starting points (similar
+    games, plain market average), so borrowed evidence alone cannot lead the list. Only within one evidence band and for
     opportunities that have a status. explore: upper end, only wide or prior-led estimates that are at least average."""
     by: dict = {}
     for o in rows:
@@ -388,7 +391,7 @@ def rank_views(rows: list[dict], p: dict) -> None:
         e = o["primary"]
         if not e or not o["_o"]["is_primary"]:
             continue
-        o["careful_key"], o["explore_key"] = round(e["lo90"] - e["base"], 4), round(e["hi90"] - e["base"], 4)
+        o["careful_key"], o["explore_key"] = round(min(e["lo90"], e.get("lo_plain", e["lo90"])) - e["base"], 4), round(e["hi90"] - e["base"], 4)
         band = o["_o"]["band"]
         if band and o["_o"]["status"] != "insufficient_data":
             by.setdefault(("careful", o["_o"]["scope"], band), []).append(o)
@@ -411,8 +414,10 @@ def moves(o: dict, p: dict) -> list[str]:
         return []
     out = []
     a, b = src["position"], o["careful_position"]
-    d = e["lo90"] - e["base"]
-    low = f"Even the low end of its range is {pts(d)} above the market average." if d >= 0 else f"The low end of its range is {pts(d)} below the market average."
+    plain = e.get("lo_plain", e["lo90"])
+    d = min(plain, e["lo90"]) - e["base"]
+    what = "low end of its range" if plain >= e["lo90"] else "low end, without help from similar games,"
+    low = f"Even the {what} is {pts(d)} above the market average." if d >= 0 else f"The {what} is {pts(d)} below the market average."
     if a and b:
         word = "Same place in" if a == b else "Moves up in" if b < a else "Moves down in"
         out.append(f"{word} the careful order ({a} → {b}). {low}")
@@ -478,7 +483,13 @@ def run(rows: list[dict], scorers: dict, by_market: dict, p: dict, chart_week: t
                 continue
             up = F.get("store:" + sr.v.ev) or F.get("all") if sr.v.market and name == "top" else None
             other = up.get("top") if up else None
+            if name == "top":                        # do the games with known traits stand for all charted games?
+                at = sr.v.market or sr.v.ev + ":"
+                best = [min(r) for sl in sr.G.every_slot.values() if (r := [x["r"] for x in sl if x["m"] == at or (not sr.v.market and x["m"].startswith(at))])]
+                share = {"charted_all": len(best), "charted_all_share": round(float(np.mean([b <= p["top_n"] for b in best])), 4) if best else None}
             res[name], checks[scope][name] = estimate(f, segs, p, other if isinstance(other, Field) and other.sr.v.ev == sr.v.ev else None)
+        if "top" in checks[scope]:
+            checks[scope]["top"].update(share)
         res["adoption"], checks[scope]["adoption"] = adoption(sr, segs, by_market, p)
         for i, o in enumerate(os_):
             est = {k: r[i] for k, r in res.items() if r[i] is not None}

@@ -1,6 +1,6 @@
 # Estimates adjusted for small samples (Phase 3C.5)
 
-Code: `tracker/intel/bayes.py` (model `bayes1`), migration 0026, `web/src/components/RadarStats.tsx`. The score of
+Code: `tracker/intel/bayes.py` (model `bayes2`), migration 0026, `web/src/components/RadarStats.tsx`. The score of
 Phase 3C.4 (`score1`, weights, statuses) is unchanged and stays the baseline. Settings: table `bayes_configs`.
 
 **What this is not.** Every estimate describes games already on the charts we collect. None is the probability that a
@@ -67,7 +67,7 @@ not calculated, and the dashboard says so.
 | Order | Key | Who is in it |
 |---|---|---|
 | Points found | 3C.4 points | unchanged |
-| Careful | low end of the 90% range minus baseline | the same ideas, inside the same evidence band |
+| Careful | low end of the 90% range minus baseline, the worse of two starting points: similar games, or the plain market average (`lo_plain`) | the same ideas, inside the same evidence band |
 | Worth exploring | high end minus baseline | mean at least average, and range 20+ points wide or own evidence below 50%; also ideas without enough data |
 
 Every move has a written reason (`moves`). "Worth exploring" is labelled as an open question.
@@ -84,6 +84,16 @@ Published with each run in `score_runs.bayes_checks`: prior and posterior predic
 and outcome. `bayes_integrity` recomputes every posterior mean from its stored prior and data and stops the run on a
 mismatch, an effective n above the number of games, a chart estimate without a ranking source, or a missing row. Tests:
 `tests/test_bayes.py`, `tests/test_bayes_db.py`, `web/src/lib/bayes.test.ts`.
+
+## Lesson of the first day (2026-12-24)
+
+- **Selection.** At 10:18 UTC 414 charted App Store games had known traits and 52% of them reached a top 25. At 10:43, after a
+  collection that added many descriptions, it was 773 games and 29%. All charted games: 27%. Games with a description
+  had been mostly the well placed ones. The ranges did not contain this shift, because they only cover chance among
+  labelled games. Each run now publishes both shares (`charted_all`, `charted_all_share`) and the dashboard warns from 5 points.
+  Estimates of the two runs must not be compared.
+- **Borrowed leaders.** In `bayes1` an idea with 5 games could lead the careful order on the strength of similar games.
+  `bayes2` also requires a good low end without them. Estimates and ranges are the same in both versions.
 
 ## Limits
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TERMS, chance, curves, fits, positionOf, region, snapshotEstimate, sortBy, superiority, verdict, type Bayes, type Est } from "./bayes";
+import { TERMS, chance, curves, fits, positionOf, region, sample, snapshotEstimate, sortBy, superiority, verdict, type Bayes, type Est } from "./bayes";
 import type { Opp } from "./radar";
 
 const est = (x: Partial<Est> = {}): Est => ({ games: 20, n: 20, raw: 0.8, parent: 0.5, parent_from: "x", base: 0.5, strength: 20, strength_from: "estimated", mean: 0.65, sd: 0.08, lo90: 0.52, hi90: 0.78, lo95: 0.5, hi95: 0.8, own: 0.5, shift: -0.15, p_above: 0.9, ...x });
@@ -62,6 +62,12 @@ it("reads old snapshots without estimates as unknown", () => {
   expect(snapshotEstimate(null)).toBeNull();
   expect(snapshotEstimate([13, null, null, null, null, null, null, null, null])).toBeNull();
   expect(snapshotEstimate([20, 20, 0.8, 0.5, 0.5, 100, 20, 0.52, 0.78])!.mean).toBeCloseTo(0.65);
+});
+
+it("says when labelled games do not stand for all games", () => {
+  expect(sample({ games: 414, groups: 1, baseline: 0.52, charted_all: 1000, charted_all_share: 0.27 })!.skewed).toBe(true);
+  expect(sample({ games: 773, groups: 1, baseline: 0.29, charted_all: 1116, charted_all_share: 0.27 })!.skewed).toBe(false);
+  expect(sample({ games: 1, groups: 1, baseline: 0.5 })).toBeNull();
 });
 
 it("explains every term in four parts", () => {

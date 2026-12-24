@@ -1,7 +1,7 @@
 /** Phase 3C.5 estimates beside the scores (migration 0026): precomputed by the daily job, read-only here. */
 import { db } from "./supabase";
 import { missing, must } from "./data";
-import type { Opp } from "./radar";
+import type { ModelCheck, Opp } from "./radar";
 
 export type Outcome = "top" | "reach" | "audience" | "kept" | "growing" | "adoption";
 export const OUTCOMES: { key: Outcome; label: string; unit: string; help: string }[] = [
@@ -66,7 +66,7 @@ export const bayesApi = {
 export type Order = "original" | "careful" | "explore";
 export const ORDERS: { value: Order; label: string; hint: string }[] = [
   { value: "original", label: "Points found", hint: "The original order: points from all measured parts of the score." },
-  { value: "careful", label: "Careful", hint: "Orders by the low end of the likely range for reaching a top 25, compared with the average game. Ideas with few games fall back." },
+  { value: "careful", label: "Careful", hint: "Asks: is it still good at the low end of its range, even without help from similar games? Ideas with few games fall back." },
   { value: "explore", label: "Worth exploring", hint: "Orders by the high end of the range, only for ideas we are unsure about. These are questions to research, not findings." },
 ];
 export function positionOf(o: Opp, b: Bayes | undefined, order: Order): number | null {
@@ -98,6 +98,11 @@ export function region(e: Est): Region | null {
   return l === null ? null : l >= MATERIAL ? (100 * e.own >= RELIABLE ? "act" : "check") : 100 * e.own >= RELIABLE ? "known" : "unknown";
 }
 
+/** Games with known traits against all charted games. `skewed`: they do 5 points better or worse, so averages may be off. */
+export function sample(c: ModelCheck | undefined): { known: number; all: number; here: number; everyone: number; skewed: boolean } | null {
+  if (!c?.charted_all || c.baseline === undefined || c.charted_all_share == null) return null;
+  return { known: c.games, all: c.charted_all, here: c.baseline, everyone: c.charted_all_share, skewed: Math.abs(c.baseline - c.charted_all_share) >= 0.05 };
+}
 /** Error function (Abramowitz-Stegun 7.1.26), enough for a two-digit probability. */
 function phi(z: number): number {
   const x = Math.abs(z) / Math.SQRT2, t = 1 / (1 + 0.3275911 * x);
@@ -138,7 +143,7 @@ export interface Term { name: string; what: string; why: string; how: string; re
 export const TERMS = {
   raw: { name: "Before adjustment", what: "The plain share among the idea's own games.", why: "With few games it jumps around. Three of four games is 75%, but one more game could change it a lot.", how: "Games that did it, divided by games we could check.", read: "Trust it only when there are many games." },
   adjusted: { name: "Adjusted estimate", what: "The same share, corrected for a small number of games.", why: "Without it, ideas with three or four lucky games would top every list.", how: "The idea's own games are averaged with similar games outside it. The fewer games of its own, the more the similar games count.", read: "Our best single guess today. It moves as more games are seen." },
-  range: { name: "Likely range", what: "Where the true share probably lies: 90% likely inside.", why: "Two ideas with the same estimate can be known very differently well.", how: "The middle 90% of all values that fit both the idea's games and the similar games.", read: "Narrow = we know it well. Wide = open question. It covers chance among the games we see, not missing data such as reviews." },
+  range: { name: "Likely range", what: "Where the true share probably lies: 90% likely inside.", why: "Two ideas with the same estimate can be known very differently well.", how: "The middle 90% of all values that fit both the idea's games and the similar games.", read: "Narrow = we know it well. Wide = open question. It covers chance among the games we see, not missing data such as reviews or games whose traits we do not know." },
   borrowed: { name: "Own evidence", what: "How much of the estimate comes from the idea's own games. The rest is borrowed from similar games.", why: "An idea can look good only because games like it do well.", how: "Independent games, divided by independent games plus the weight given to similar games.", read: "Above 50% the idea speaks for itself. Below 50% treat it as a guess." },
   effective: { name: "Independent games", what: "The number of games after counting several games of one publisher as less than one each.", why: "Ten games of one big publisher do well for the same reason. They are not ten separate proofs.", how: "The number of games, reduced by how alike games of one publisher are in this market.", read: "Compare it with the number of games: a big gap means few publishers." },
   baseline: { name: "Average game", what: "The same share for all charted games in this market with known traits.", why: "A 60% share means little if every second game reaches it anyway.", how: "Counted from the same charts and days.", read: "Only the distance to this line is interesting." },

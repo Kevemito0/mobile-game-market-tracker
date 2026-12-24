@@ -277,7 +277,7 @@ def test_outliers_cannot_dominate_the_rating_estimate():
 # --- rankings and research ------------------------------------------------------------------------------
 
 def rec(key, lo, hi, mean=0.6, own=0.6, status="early_signal", band="60-80", pos=1, **kw):
-    e = {**post(3, 5), "lo90": lo, "hi90": hi, "mean": mean, "own": own, "base": 0.5, "shift": 0.0, "games": 5, "parent_from": "x"}
+    e = {**post(3, 5), "lo90": lo, "lo_plain": lo, "hi90": hi, "mean": mean, "own": own, "base": 0.5, "shift": 0.0, "games": 5, "parent_from": "x"}
     return {"opp_key": key, "primary": e, "_o": {"scope": "all", "is_primary": True, "status": status, "band": band, "position": pos, "competition": 70, "comparable": None,
                                                  "novelty": None, "feasibility": 80, "feas_team": "1 person", "comparables": [], "n_games": 5, "quality": {}, **kw}}
 
@@ -291,6 +291,26 @@ def test_careful_and_explore_orders():
     assert x == {"solid": None, "wide": 1, "thin": 1, "below": None, "other band": None}
     text = " ".join(bayes.moves(rows[0], P))
     assert "Moves up in the careful order (2 → 1)" in text and "5 points above" in text and "not a finding" in " ".join(bayes.moves(rows[1], P))
+
+
+def test_borrowed_evidence_alone_cannot_lead_the_careful_order():
+    """Two lucky games among strong neighbours against a well observed, moderately better group."""
+    thin, solid = post(2, 2, m=0.6, K=30, base=0.3), post(60, 140, m=0.3, K=30, base=0.3)
+    assert thin["lo90"] > solid["lo90"] and thin["lo_plain"] < 0.3 < solid["lo_plain"]
+    rows = [rec("thin", 0, 0), rec("solid", 0, 0)]
+    for r, e in zip(rows, (thin, solid)):
+        r["primary"].update(e)
+    bayes.rank_views(rows, P)
+    assert [r["careful_position"] for r in rows] == [2, 1] and "without help from similar games" in bayes.moves(rows[0], P)[0]
+
+
+def test_checks_compare_labelled_games_with_all_charted_games():
+    def hide(con, slots):
+        for i in range(1, 201):
+            if min(x["r"] for x in slots[i]) > 40:                                         # only well placed games got their traits
+                con[i - 1]["items_supported"] = con[i - 1]["items_confirmed"] = []
+    c = solve(*market(extra=hide))[1]["all"]["top"]
+    assert c["charted_all"] == 200 and c["games"] < 200 and c["baseline"] > c["charted_all_share"] + 0.05
 
 
 def test_research_priority_is_a_labelled_heuristic_with_real_actions():
