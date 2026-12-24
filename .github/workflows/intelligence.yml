@@ -120,7 +120,7 @@ jobs:
           set -euo pipefail
           python -m tracker dataset | tee dataset.json
           { echo '### Dataset'; echo '```json'; head -c 6000 dataset.json; echo; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-      - name: Page data (search, briefing)
+      - name: Page data (search, briefing, maps)
         if: steps.need.outputs.run == 'true'
         run: |
           set -euo pipefail

@@ -1,6 +1,7 @@
 pytest>=8
 psycopg[binary]>=3.1
 numpy>=1.26
+umap-learn>=0.5.7,<0.7
 scikit-learn>=1.5,<1.8
 mlxtend>=0.23,<0.24
 PyYAML>=6

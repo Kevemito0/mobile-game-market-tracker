@@ -46,6 +46,10 @@ const Turkiye = lazyPage(() => import("./pages/Turkiye"));
 const GooglePlay = lazyPage(() => import("./pages/GooglePlay"));
 const Briefing = lazyPage(() => import("./pages/Briefing"));
 const Sources = lazyPage(() => import("./pages/Sources"));
+const Universe = lazyPage(() => import("./pages/Universe"));
+const Network = lazyPage(() => import("./pages/Network"));
+const Heatmap = lazyPage(() => import("./pages/Heatmap"));
+const Regions = lazyPage(() => import("./pages/Regions"));
 const Settings = lazyPage(() => import("./pages/Settings"));
 
 /** One boundary per route: a failing page shows a message inside the layout, navigation still works. */
@@ -109,9 +113,11 @@ function Gate() {
             <Route path="/briefing" element={<Briefing />} />
             <Route path="/sources" element={<Sources />} />
             <Route path="/settings" element={<Settings />} />
-            {/* pages that arrive with the next checkpoints */}
-            <Route path="/universe" element={<Navigate to="/intelligence" replace />} />
-            <Route path="/regions" element={<Navigate to="/turkiye" replace />} />
+            <Route path="/universe" element={<Universe />} />
+            <Route path="/network" element={<Network />} />
+            <Route path="/heatmap" element={<Heatmap />} />
+            <Route path="/regions" element={<Regions />} />
+            {/* arrives with the next checkpoint */}
             <Route path="/replay" element={<Navigate to="/trends" replace />} />
             <Route path="*" element={<Page title="Page not found"><Empty icon="search" title="This address does not exist."><a className="link" href="#/">Go to the dashboard</a></Empty></Page>} />
           </Routes>

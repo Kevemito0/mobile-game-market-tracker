@@ -4,8 +4,9 @@ from __future__ import annotations
 import time
 
 from . import briefing
+from .intel import atlas
 
-STEPS = (("search", lambda s: s.rpc("search_refresh", {})), ("briefing", briefing.run))
+STEPS = (("search", lambda s: s.rpc("search_refresh", {})), ("briefing", briefing.run), ("atlas", atlas.run))
 
 
 def run(store) -> dict:

@@ -12,12 +12,14 @@ export const NAV: NavGroup[] = [
     { to: "/games", icon: "games", label: "Games", text: "Every game we track, by store, genre, tag and release year.", words: "explorer catalog" },
     { to: "/new", icon: "newgames", label: "New Releases", text: "Recently released games, and older games we only just spotted.", words: "new games" },
     { to: "/calendar", icon: "calendar", label: "Release Calendar", text: "Release dates by day or month, with what each date is based on.", words: "upcoming dates" },
+    { to: "/universe", icon: "universe", label: "Game Universe", text: "A map of all games. Alike games lie close together.", words: "map similar embedding projection visual" },
     { to: "/developers", icon: "developers", label: "Developers", text: "Who makes the games, how often they release and how their games do.", words: "publishers companies studios" },
     { to: "/intelligence", icon: "intelligence", label: "Similar Games", text: "Games with alike descriptions, groups of games, and AI suggestions to check.", words: "clusters groups twins intelligence" },
   ] },
   { key: "market", label: "Market", items: [
     { to: "/rankings", icon: "rankings", label: "Rankings", text: "Any store list, by country and day.", words: "charts top free grossing paid" },
     { to: "/explorer", icon: "explorer", label: "Countries", text: "The same list side by side in different countries.", words: "regions markets compare" },
+    { to: "/regions", icon: "regions", label: "World Map", text: "What each country plays, and Türkiye against other regions.", words: "regions world turkey europe asia" },
     { to: "/turkiye", icon: "turkiye", label: "Türkiye", text: "Turkish App Store lists and how they compare with other countries.", words: "turkey turkiye" },
     { to: "/play", icon: "play", label: "Google Play", text: "Google's own collections in 11 countries, and Android vs iOS.", words: "android editorial" },
     { to: "/genres", icon: "genres", label: "Genres", text: "Genres, their subgenres, new releases and store differences.", words: "categories" },
@@ -28,6 +30,8 @@ export const NAV: NavGroup[] = [
   { key: "intelligence", label: "Intelligence", items: [
     { to: "/radar", icon: "radar", label: "Opportunity Radar", text: "Kinds of games worth a closer look: what speaks for and against each, and what is unknown.", words: "ideas scores opportunities" },
     { to: "/trend-radar", icon: "trendradar", label: "Trend Radar", text: "Genres, mechanics and themes that gain or lose room, and what we cannot judge yet.", words: "growing emerging declining alerts" },
+    { to: "/network", icon: "network", label: "Mechanic Network", text: "Which mechanics, themes and core loops appear together.", words: "graph links combinations lift" },
+    { to: "/heatmap", icon: "heatmap", label: "Heatmap", text: "Genres, mechanics, themes and countries against each other.", words: "matrix grid table" },
     { to: "/market-gaps", icon: "gaps", label: "Market Gaps", text: "Few but well-placed games, missing traits and regional differences, with risks.", words: "market opportunities gaps underserved" },
   ] },
   { key: "research", label: "Research", items: [
@@ -69,7 +73,7 @@ export function activeItem(pathname: string, search: string): string | null {
 
 /* Filters stay when you leave a page and come back through the menu. A picked day or one opened item does not:
  * an old day must never look like today. */
-const FORGET = ["day", "opp", "id", "from", "to", "tab", "q", "cmp"];
+const FORGET = ["day", "opp", "id", "from", "to", "tab", "q", "cmp", "game", "node", "link", "cell"];
 const KEY = "filters:";
 export function rememberFilters(pathname: string, search: string) {
   const sp = new URLSearchParams(search);

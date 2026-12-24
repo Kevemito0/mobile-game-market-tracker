@@ -105,7 +105,9 @@ RPC_FUNCTIONS = {"start_collection_run", "finish_collection_run", "ingest_chart_
                  "ingest_genre_list", "genre_list_queue",
                  # 0029-0031: storage, discovery, companies, history of knowledge, checks (service role)
                  "storage_snapshot", "storage_status", "cohort_refresh", "ingest_related", "related_due", "store_developer_ids", "company_refresh",
-                 "trait_snapshot", "traits_known_on", "leakage_checks", "text_labels_page", "relabel_texts", "review_queue_build", "quality_refresh", "health_refresh", "search_refresh", "briefing_context", "briefing_store"}
+                 "trait_snapshot", "traits_known_on", "leakage_checks", "text_labels_page", "relabel_texts", "review_queue_build", "quality_refresh", "health_refresh", "search_refresh", "briefing_context", "briefing_store",
+                 # 0036: maps
+                 "atlas_context", "view_store"}
 
 
 @pytest.fixture

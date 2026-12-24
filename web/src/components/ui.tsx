@@ -34,10 +34,10 @@ export function Section({ title, hint, action, children }: { title: ReactNode; h
   );
 }
 
-export function Card({ title, children, footer, className = "", pad = true }: { title?: ReactNode; children: ReactNode; footer?: ReactNode; className?: string; pad?: boolean }) {
+export function Card({ title, action, children, footer, className = "", pad = true }: { title?: ReactNode; action?: ReactNode; children: ReactNode; footer?: ReactNode; className?: string; pad?: boolean }) {
   return (
     <section className={`min-w-0 overflow-hidden rounded-2xl border border-line bg-panel shadow-[0_1px_2px_rgba(0,0,0,.04)] ${className}`}>
-      {title && <h2 className="border-b border-line px-4 py-3 font-semibold">{title}</h2>}
+      {title && <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3"><h2 className="min-w-0 font-semibold">{title}</h2>{action}</div>}
       <div className={pad ? "p-4" : ""}>{children}</div>
       {footer && <div className="border-t border-line bg-sunken/40 px-4 py-2.5 text-xs text-muted">{footer}</div>}
     </section>
@@ -238,6 +238,17 @@ export function Chips<T extends string>({ value, options, onChange, label }: {
           </button>
         );
       })}
+    </div>
+  );
+}
+
+/** Filters that stay folded on a phone, so that the picture is on the first screen. Always open on wider screens. */
+export function Filters({ active = 0, className = "", children }: { active?: number; className?: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div>
+      <button type="button" className="btn w-full justify-between md:hidden" aria-expanded={open} onClick={() => setOpen(!open)}><span>Filters{active > 0 && <span className="text-muted"> · {active} set</span>}</span><span aria-hidden="true">{open ? "▴" : "▾"}</span></button>
+      <div className={`${open ? "mt-2" : "max-md:hidden"} grid grid-cols-2 gap-2 ${className}`}>{children}</div>
     </div>
   );
 }

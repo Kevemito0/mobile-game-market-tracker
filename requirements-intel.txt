@@ -3,3 +3,4 @@ numpy>=1.26
 scikit-learn>=1.5,<1.8
 sentence-transformers>=3.3,<4
 mlxtend>=0.23,<0.24
+umap-learn>=0.5.7,<0.7      # Game Universe map; the page data still builds without it

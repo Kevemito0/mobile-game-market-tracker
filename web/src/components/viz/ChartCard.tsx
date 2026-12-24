@@ -46,6 +46,21 @@ export function InView({ children, minHeight = 240 }: { children: ReactNode; min
   return <div ref={ref} style={on ? undefined : { minHeight }}>{on ? children : <div className="h-full animate-pulse rounded-2xl bg-sunken" style={{ minHeight }} />}</div>;
 }
 
+/** The seven questions behind a chart or a page, folded away until asked for. */
+export function About({ explain, title = "About this chart" }: { explain: Explain; title?: string }) {
+  return (
+      <details className="mt-2 text-sm">
+        <summary className="cursor-pointer text-xs font-semibold text-muted">{title}</summary>
+        <dl className="mt-2 space-y-2 text-[13px]">
+          {([["What am I looking at?", explain.shows], ["How should I read it?", explain.interpret], ["How was this calculated?", explain.how], ["Why does it matter?", explain.why],
+            ["What could mislead me?", explain.limits], ["What should I look at next?", explain.next ?? "Open the table for the exact numbers, then one game or genre behind them to see its evidence."], ["Where does the data come from?", explain.sources]] as const).map(([q, a]) => (
+            <div key={q}><dt className="font-semibold">{q}</dt><dd className="text-muted">{a}</dd></div>
+          ))}
+        </dl>
+      </details>
+  );
+}
+
 /** One chart: title, the chart, an automatic key takeaway, an explanation, and table / CSV / full-screen. */
 export function ChartCard({ title, subtitle, takeaway, explain, table, csvName, children, actions }: {
   title: string; subtitle?: ReactNode; takeaway?: Takeaway | null; explain: Explain; table?: TableSpec;
@@ -91,15 +106,7 @@ export function ChartCard({ title, subtitle, takeaway, explain, table, csvName, 
           {takeaway.text}
         </p>
       )}
-      <details className="mt-2 text-sm">
-        <summary className="cursor-pointer text-xs font-semibold text-muted">About this chart</summary>
-        <dl className="mt-2 space-y-2 text-[13px]">
-          {([["What am I looking at?", explain.shows], ["How should I read it?", explain.interpret], ["How was this calculated?", explain.how], ["Why does it matter?", explain.why],
-            ["What could mislead me?", explain.limits], ["What should I look at next?", explain.next ?? "Open the table for the exact numbers, then one game or genre behind them to see its evidence."], ["Where does the data come from?", explain.sources]] as const).map(([q, a]) => (
-            <div key={q}><dt className="font-semibold">{q}</dt><dd className="text-muted">{a}</dd></div>
-          ))}
-        </dl>
-      </details>
+      <About explain={explain} />
     </>
   );
 
