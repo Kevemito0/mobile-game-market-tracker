@@ -84,6 +84,7 @@ def history(plain):
     run = rpc("start_collection_run", {"trigger": "manual"})
     db.execute("insert into apps (store_id, store_app_id) select 'apple_app_store', 's' || i from generate_series(1, 100) i on conflict do nothing")
     ids = {int(n[1:]): a for a, n in db.execute("select app_id, store_app_id from apps where store_app_id ~ '^s[0-9]+$' and store_id = 'apple_app_store'").fetchall()}
+    was = [r[0] for r in db.execute("select chart_id from charts where active").fetchall()]
     db.execute("update charts set active = chart_id in (select chart_id from charts where store_id = 'apple_app_store' and is_ranking order by chart_id limit 3)")
     ch = [r[0] for r in db.execute("select chart_id from charts where active order by 1")]
     today = dt.datetime.now(dt.timezone.utc).date()
@@ -101,7 +102,7 @@ def history(plain):
     yield {"db": db, "rpc": rpc, "ids": ids, "today": today, "day": day, "rating": rating}
     db.execute("truncate chart_snapshots, app_metrics, training_horizons, training_games, training_outcomes cascade")
     db.execute("alter table app_metrics enable trigger user")
-    db.execute("update charts set active = true")
+    db.execute("update charts set active = chart_id = any(%s)", [was])
 
 
 START = list(range(1, 100))
