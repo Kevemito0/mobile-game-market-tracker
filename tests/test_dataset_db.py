@@ -377,3 +377,10 @@ def test_only_dashboard_users_read_and_only_the_service_writes(d):
             d.db.execute("insert into quality_findings (check_key, subject, detail) values ('storage', 'x', 'y')")
     finally:
         reset(d.db)
+
+
+def test_new_games_per_day_uses_the_days_since_the_first_collection(d):
+    for i, ago in enumerate([2, 2, 2, 1, 0, 0, 0]):          # three on the first day do not count; four on the two days after it
+        a = d.app("apple_app_store", str(i + 1), f"G{i}", "Dev")
+        d.db.execute("update apps set first_seen_at = ((now() at time zone 'UTC')::date - %s + time '00:00') at time zone 'UTC' where app_id = %s", [ago, a])
+    assert d.rpc("storage_status", {})["new_games_per_day"] == 2
