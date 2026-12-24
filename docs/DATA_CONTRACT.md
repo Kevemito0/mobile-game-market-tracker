@@ -82,3 +82,9 @@ longest unread first (all 16 in about four days). Decision D1a.
 * `new_games` counts games no source had shown before that list was stored. The pilot is judged on it:
   fewer than 10 per list on average means no expansion.
 * After two days with a refusal (403 / 429) `genre_list_queue()` returns nothing.
+
+## Opportunity scores (0025)
+- `opportunities_latest` (last published run), `opportunity_snapshots` (daily, frozen), `score_runs_valid`, `score_configs`, `genre_list_rotation`.
+  Read-only; written by `python -m tracker scores`. A null component is *not measured* and must never be shown as 0. `position` is only
+  comparable inside one `scope` and `band`. `provisional` must be labelled provisional. Formulas: OPPORTUNITY_SCORING.md.
+- `opportunity_watch`, `opportunity_notes`, `opportunity_feedback`: personal rows, own rows only; feedback is append-only.

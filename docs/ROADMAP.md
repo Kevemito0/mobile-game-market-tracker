@@ -23,10 +23,10 @@ database requests; RLS and private sign-in stay as they are.
 - 3C.3.1 validation (migration 0022): store-specific evidence only, four separate quality levels, grouped
   findings, verification queue, multilingual keywords, Xiaomi descriptions, integrity and freshness checks.
 
-## Phase 3C.4 Opportunity scoring
-- Weights as specified (25/20/15/15/10/10/5), each component documented, configurable in a table,
-  shown with its inputs. A component without data is shown as missing and the score is not
-  computed, never filled with a default.
+## Phase 3C.4 - Opportunity scoring (done, waiting for review)
+
+Seven weighted components with explicit missing data, statuses, daily frozen snapshots and the Opportunity Radar page: `docs/OPPORTUNITY_SCORING.md`.
+Not started, needs approval: 3C.5, prediction models, preference learning, idea generation, review collection.
 
 ## Phase 3C.5 Bayesian estimates
 - Beta-Binomial rates (e.g. share of games with a mechanic that reach the top 50), with credible

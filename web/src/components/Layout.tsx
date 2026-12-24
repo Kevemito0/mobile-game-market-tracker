@@ -23,6 +23,7 @@ const ICONS: Record<string, string> = {
   genres: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
   analytics: "M12 3a9 9 0 109 9h-9zM15 3.5A9 9 0 0120.5 9H15z",
   gaps: "M4 20V4M4 20h16M8 15l3-4 3 2 5-6M17 7h2v2",
+  radar: "M12 21a9 9 0 100-18 9 9 0 000 18zM12 16a4 4 0 100-8 4 4 0 000 8zM12 12l6-6",
   mechanics: "M7 7m-3 0a3 3 0 106 0 3 3 0 10-6 0M17 7m-3 0a3 3 0 106 0 3 3 0 10-6 0M12 17m-3 0a3 3 0 106 0 3 3 0 10-6 0M9 9l2 5M15 9l-2 5M10 7h4",
   intelligence: "M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8zM18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z",
 };
@@ -31,6 +32,7 @@ const NAV = [
   { to: "/", key: "overview", label: "Home" },
   { to: "/rankings", key: "rankings", label: "Rankings" },
   { to: "/analytics", key: "analytics", label: "Analytics" },
+  { to: "/radar", key: "radar", label: "Opportunity Radar" },
   { to: "/trends", key: "trends", label: "Trends" },
   { to: "/explorer", key: "explorer", label: "Countries" },
   { to: "/watchlist", key: "watchlist", label: "Watchlist" },
@@ -51,7 +53,7 @@ const NAV = [
 ];
 
 /** Phone tab bar: four main pages and "More" for the rest. */
-const TABS = [NAV[0], NAV[1], NAV[2], NAV[5], { to: "/more", key: "more", label: "More" }];
+const TABS = [NAV[0], NAV[1], NAV[2], NAV.find((n) => n.key === "watchlist")!, { to: "/more", key: "more", label: "More" }];
 
 export function Icon({ name, className = "h-5 w-5" }: { name: string; className?: string }) {
   return (
@@ -92,7 +94,7 @@ export function Layout({ children }: { children: ReactNode }) {
           <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="h-7 w-7" />
           <span className="font-semibold leading-tight">Market Tracker<span className="block text-xs font-normal text-muted">Mobile game market</span></span>
         </Link>
-        <nav aria-label="Main" className="flex-1 space-y-0.5 px-3">
+        <nav aria-label="Main" className="min-h-0 flex-1 space-y-0.5 overflow-y-auto px-3">
           {NAV.map((n) => (
             <NavLink key={n.to} to={n.to} end={n.to === "/"}
               className={({ isActive }) => `flex items-center gap-3 rounded-lg px-3 py-2 text-sm ${isActive ? "bg-accent/12 font-medium text-accent" : "text-muted hover:bg-sunken hover:text-fg"}`}>

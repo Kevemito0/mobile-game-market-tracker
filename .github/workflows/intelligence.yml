@@ -55,7 +55,7 @@ jobs:
           run=true
           if [ "$EVENT" = "schedule" ]; then
             pip install -q -r requirements.txt
-            if python -m tracker health --step "market gaps" --max-age 14; then run=false; fi
+            if python -m tracker health --step "opportunity scores" --max-age 14; then run=false; fi
           fi
           echo "run=$run" >> "$GITHUB_OUTPUT"
         env:
@@ -96,6 +96,12 @@ jobs:
           set -euo pipefail
           python -m tracker gaps | tee gaps.json
           { echo '### Market gaps'; echo '```json'; head -c 6000 gaps.json; echo; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Opportunity scores
+        if: steps.need.outputs.run == 'true'
+        run: |
+          set -euo pipefail
+          python -m tracker scores | tee scores.json
+          { echo '### Opportunity scores'; echo '```json'; head -c 6000 scores.json; echo; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Pipeline freshness
         if: always() && steps.need.outputs.run == 'true'
         run: |

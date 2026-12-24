@@ -3,6 +3,7 @@ import { Icon } from "../components/Layout";
 import { Page } from "../components/ui";
 
 const ITEMS = [
+  { to: "/radar", icon: "radar", title: "Opportunity Radar", text: "Game ideas worth a closer look: what supports them, what speaks against them, and what is still unknown." },
   { to: "/trends", icon: "trends", title: "Trends", text: "Games rising, falling or staying on the charts, with the evidence for each." },
   { to: "/new", icon: "newgames", title: "New games", text: "Recently released games, and older games we only just spotted." },
   { to: "/calendar", icon: "calendar", title: "Release calendar", text: "Release dates by day or month, with what each date is based on." },

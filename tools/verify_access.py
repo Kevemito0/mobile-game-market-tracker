@@ -55,6 +55,10 @@ RELATIONS = ["stores", "sources", "charts", "collection_runs", "chart_snapshots"
              "gap_segments_latest", "gap_findings_latest", "app_reviews", "review_aspects", "review_aspect_stats",
              # 0022 data integrity
              "gap_runs_valid", "intel_verification_queue",
+             # 0025 opportunity scores and personal rows
+             "genre_list_rotation",
+             "score_configs", "score_runs", "score_runs_valid", "opportunities", "opportunities_latest", "opportunity_history",
+             "opportunity_snapshots", "opportunity_watch", "opportunity_notes", "opportunity_feedback",
              # 0024 genre lists
              "genre_lists", "genre_list_snapshots", "genre_list_entries"]
 FUNCTIONS = ["start_collection_run", "finish_collection_run", "ingest_chart_snapshot", "ingest_app_snapshots",
@@ -74,6 +78,7 @@ FUNCTIONS = ["start_collection_run", "finish_collection_run", "ingest_chart_snap
              "intel_embeddings_page", "intel_labels", "intel_store_attr_stats", "intel_store_clusters", "intel_store_eval",
              "intel_snapshot_quality", "mech_refresh", "mech_transactions", "mech_store_results", "mech_combo",
              "intel_derive_rules", "gap_concepts", "gap_slots", "gap_context", "gap_store_results", "gap_apply_feasibility",
+             "score_context", "score_cohort", "score_series", "score_rating_growth", "score_integrity", "score_store", "score_config_add",
              "gap_edit", "ingest_reviews", "gap_integrity", "gap_store_queue", "pipeline_health", "store_description_queue",
              "ingest_genre_list", "genre_list_queue"]
 # real argument names, so a refused call is refused for permission, not for a wrong signature

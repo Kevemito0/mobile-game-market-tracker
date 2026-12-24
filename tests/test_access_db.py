@@ -14,6 +14,8 @@ from tracker.models import ChartResult, Entry, now_utc
 from tracker.storage import RpcStore
 
 DASHBOARD_FUNCTIONS = {"is_dashboard_user", "dashboard_status", "analytics_cfg",
+                       # 0025: checks can_review_intel() itself
+                       "score_config_add",
                        # 0007: each checks can_import_external() itself; tables stay read-only
                        "can_import_external", "import_external_report", "delete_external_report",
                        "record_game_mechanic", "delete_game_mechanic", "opportunity_genre_inputs",
@@ -166,7 +168,8 @@ def test_authenticated_privileges_are_exactly_the_dashboard_set(market):
         "select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace "
         "where n.nspname = 'public' and c.relkind in ('r', 'v', 'm', 'p') "
         "and has_table_privilege('authenticated', c.oid, 'insert,update,delete,truncate')").fetchall()
-    assert writes == [("watchlist",)]
+    # personal rows only (own-row policies: test_watchlist_is_private_per_user, test_score_db.test_personal_rows_belong_to_one_user)
+    assert {w[0] for w in writes} == {"watchlist", "opportunity_watch", "opportunity_notes", "opportunity_feedback"}
     funcs = {r[0] for r in market.execute(
         "select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace "
         "where n.nspname = 'public' and has_function_privilege('authenticated', p.oid, 'execute')").fetchall()}

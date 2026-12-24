@@ -23,6 +23,7 @@ const MatchReview = lazyPage(() => import("./pages/MatchReview"));
 const Intelligence = lazyPage(() => import("./pages/Intelligence"));
 const Mechanics = lazyPage(() => import("./pages/Mechanics"));
 const MarketGaps = lazyPage(() => import("./pages/MarketGaps"));
+const Radar = lazyPage(() => import("./pages/Radar"));
 const Analytics = lazyPage(() => import("./pages/Analytics"));
 const Trends = lazyPage(() => import("./pages/Trends"));
 const Explorer = lazyPage(() => import("./pages/Explorer"));
@@ -84,6 +85,7 @@ function Gate() {
             <Route path="/intelligence" element={<Intelligence />} />
             <Route path="/mechanics" element={<Mechanics />} />
             <Route path="/market-gaps" element={<MarketGaps />} />
+            <Route path="/radar" element={<Radar />} />
             <Route path="/analytics" element={<Analytics />} />
             <Route path="/analytics/:tab" element={<Analytics />} />
             <Route path="*" element={<FullPage text="Page not found." />} />
