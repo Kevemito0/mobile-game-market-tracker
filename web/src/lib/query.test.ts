@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { clearQueryCache, fetchQuery, isTransient } from "./query";
+import { clearQueryCache, fetchQuery, isTransient, refreshQuery } from "./query";
 
 describe("fetchQuery", () => {
   it("deduplicates concurrent requests and caches the answer", async () => {
@@ -38,5 +38,16 @@ describe("fetchQuery", () => {
     await expect(fetchQuery("k4", async () => { n++; throw new Error('date/time field value out of range: "2026-13-45"'); })).rejects.toThrow();
     expect(n).toBe(1);
     expect(isTransient("permission denied for table x")).toBe(false);
+  });
+  it("after a change, never settles for an answer asked for before it", async () => {
+    clearQueryCache();
+    let saved = 0, reads = 0;
+    const read = async () => { reads++; const now = saved; await new Promise((r) => setTimeout(r, 20)); return now; };
+    const early = fetchQuery("k6", read);
+    saved = 1;
+    const [a, b] = await Promise.all([refreshQuery("k6", read), refreshQuery("k6", read)]);
+    expect([await early, a, b]).toEqual([0, 1, 1]);
+    expect(reads).toBe(2);                                  // two buttons share the one new read
+    expect(await fetchQuery("k6", read)).toBe(1);
   });
 });

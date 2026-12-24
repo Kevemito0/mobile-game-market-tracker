@@ -13,7 +13,8 @@ from tracker.catalog import build_catalog
 from tracker.models import ChartResult, Entry, now_utc
 from tracker.storage import RpcStore
 
-DASHBOARD_FUNCTIONS = {"company_decide", "quick_review_cards", "quick_review_submit", "import_preview", "import_run", "import_undo", "import_decide",
+DASHBOARD_FUNCTIONS = {"replay_chart", "replay_day", "similarity_matrix",   # 0037: read-only, for the owner
+                       "company_decide", "quick_review_cards", "quick_review_submit", "import_preview", "import_run", "import_undo", "import_decide",
                        "is_dashboard_user", "dashboard_status", "analytics_cfg",
                        # 0025: checks can_review_intel() itself
                        "score_config_add",

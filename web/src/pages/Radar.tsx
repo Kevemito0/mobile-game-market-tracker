@@ -1,3 +1,4 @@
+import { SaveButton as KeepButton } from "../components/Save";
 import { SourceButton } from "../components/SourceInspector";
 import { useTaxonomy, type Tax } from "../lib/taxonomy";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
@@ -303,6 +304,7 @@ function OppCard({ run, o, d, tax, games, mine, reload, open, b, order, cmp, tog
         <Help>{d.trend.warnings.includes("insufficient_history") ? `Trend notes need ${d.trend.days_needed} complete chart days; we have ${d.trend.days ?? 0}.` : "From the Trend Radar, App Store in all countries. These notes do not change the score."}</Help></div>}
       {o.missing.length > 0 && <p className="mt-3 text-sm text-muted"><b className="font-semibold text-fg">Not measured:</b> {o.missing.map((k) => COMPONENTS.find((c) => c.key === k)!.label.toLowerCase()).join(", ")}</p>}
       <div className="mt-3 flex gap-2">
+        <KeepButton compact kind="opportunity" id={o.opp_key} title={o.name} payload={{ scope: o.scope }} />
         {!open && <button className="btn flex-1" aria-expanded={more} onClick={() => setMore(!more)}>{more ? "Show less" : "Show all the evidence"}</button>}
         <button className="btn" aria-pressed={chosen} disabled={!chosen && cmp.length >= MAX_COMPARE} title={!chosen && cmp.length >= MAX_COMPARE ? `At most ${MAX_COMPARE} ideas` : undefined} onClick={() => toggle(o.opp_key)}>{chosen ? "Added ✓" : "Compare"}</button>
       </div>

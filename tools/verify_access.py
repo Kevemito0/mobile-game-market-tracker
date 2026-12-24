@@ -75,7 +75,7 @@ RELATIONS = ["stores", "sources", "charts", "collection_runs", "chart_snapshots"
              "view_data", "market_briefings", "user_prefs", "research_folders", "research_items", "preference_events",
              # 0036 history of the map
              "projection_runs"]
-FUNCTIONS = ["atlas_context", "view_store", "briefing_store", "briefing_context", "search_refresh", "research_item_log", "storage_snapshot", "storage_status", "cohort_refresh", "ingest_related", "related_due", "store_developer_ids", "company_refresh", "company_decide", "trait_snapshot",
+FUNCTIONS = ["replay_chart", "replay_day", "similarity_matrix", "atlas_context", "view_store", "briefing_store", "briefing_context", "search_refresh", "research_item_log", "storage_snapshot", "storage_status", "cohort_refresh", "ingest_related", "related_due", "store_developer_ids", "company_refresh", "company_decide", "trait_snapshot",
              "traits_known_on", "leakage_checks", "text_labels_page", "relabel_texts", "review_queue_build", "quick_review_cards", "quick_review_submit", "import_preview", "import_run",
              "import_undo", "import_decide", "quality_refresh", "health_refresh", "trend_ingest", "trend_panel", "trend_context", "trend_links", "trend_store", "trend_integrity",
              "start_collection_run", "finish_collection_run", "ingest_chart_snapshot", "ingest_app_snapshots",

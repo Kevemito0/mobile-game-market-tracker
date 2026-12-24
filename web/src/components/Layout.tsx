@@ -5,6 +5,7 @@ import { signOut } from "../lib/hooks";
 import { useAuth, useTheme } from "../lib/hooks";
 import { activeItem, NAV, rememberFilters, SHORT, TABS, withFilters } from "../lib/nav";
 import { useScrollMemory } from "../lib/scroll";
+import { CompareTray } from "./Save";
 import { Icon } from "./Icon";
 import { SourceProvider } from "./SourceInspector";
 
@@ -102,6 +103,7 @@ export function Layout({ children }: { children: ReactNode }) {
             );
           })}
         </nav>
+        {loc.pathname !== "/compare" && <CompareTray />}
         {searching && <Suspense fallback={null}><Search onClose={() => setSearching(false)} /></Suspense>}
       </div>
     </SourceProvider>

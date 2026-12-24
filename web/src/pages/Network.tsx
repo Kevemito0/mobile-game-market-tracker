@@ -12,6 +12,7 @@ import { useTaxonomy, type Tax } from "../lib/taxonomy";
 import { GameList } from "../components/Games";
 import { Word } from "../components/Glossary";
 import { Icon } from "../components/Icon";
+import { SaveButton } from "../components/Save";
 import { SourceButton } from "../components/SourceInspector";
 import { About } from "../components/viz/ChartCard";
 import { Badge, Card, Chips, Empty, ErrorBox, Filters, Loading, Note, Page, Select } from "../components/ui";
@@ -180,6 +181,7 @@ function Pair({ e, ix, trust, proof, tax, close }: { e: Edge; ix: Map<string, G[
       {e.made && <p className="mt-2 text-sm text-muted">{e.made}. The link says nothing about what games choose to combine.</p>}
       {proof && !e.made && <p className="mt-2 text-sm text-muted">Compared only within the same genre and store: {proof.observed} seen, {proof.expected.toFixed(1)} expected ({x1(proof.ratio_low)} to {x1(proof.ratio_high)}). {proof.verdict === "as_expected" ? "So most of this link comes from the genre itself." : proof.verdict === "rarer" ? "Rarer than the genres would suggest." : "More common even within the same genre."}</p>}
       <div className="mt-2 flex flex-wrap gap-x-3 text-sm"><Link className="link" to={`/mechanics?tab=combos&traits=${e.a},${e.b}`}>Explore the combination</Link></div>
+      <div className="mt-3"><SaveButton kind="trait" id={`${e.a}|${e.b}`} title={`${tax.label(e.a)} + ${tax.label(e.b)}`} /></div>
       <h3 className="mb-1 mt-3 text-sm font-semibold">Games with both</h3><GameList key={`${e.a}${e.b}`} games={[...both].sort((x, y) => (x.best ?? 9999) - (y.best ?? 9999))} />
     </Card>
   );
@@ -190,6 +192,7 @@ function Node({ t, es, games, total, tax, metric, pick, close }: { t: string; es
     <Card>
       <div className="flex items-start justify-between gap-2"><div><h2 className="font-semibold">{tax.label(t)}</h2><p className="text-sm text-muted">{games.length} games, {pct(games.length / total)} of those with known traits</p></div><Close f={close} /></div>
       {tax.get(t)?.description && <p className="mt-1 text-sm">{tax.get(t)!.description}</p>}
+      <div className="mt-3"><SaveButton kind="trait" id={t} title={tax.label(t)} /></div>
       <h3 className="mt-3 text-sm font-semibold">Goes together with</h3>
       {mine.length ? <ul className="divide-y divide-line text-sm">{mine.slice(0, 10).map((e) => <li key={e.a + e.b}><button type="button" onClick={() => pick(e)} className="flex min-h-10 w-full items-center justify-between gap-2 text-left hover:text-accent"><span className="min-w-0 truncate">{tax.label(e.a === t ? e.b : e.a)}</span><span className="shrink-0 tabular-nums text-muted">{shownAs(e, metric)} · {e.n} games</span></button></li>)}</ul> : <p className="text-sm text-muted">Nothing passes the current filters.</p>}
       <h3 className="mb-1 mt-3 text-sm font-semibold">Games</h3><GameList key={t} games={[...games].sort((x, y) => (x.best ?? 9999) - (y.best ?? 9999))} />

@@ -1,6 +1,6 @@
 import { StrictMode, Suspense, useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { HashRouter, Route, Routes, useLocation, Navigate } from "react-router-dom";
+import { HashRouter, Route, Routes, useLocation } from "react-router-dom";
 import "./index.css";
 import { configError } from "./lib/supabase";
 import { AuthProvider, FullPage, RefProvider, useAsync, useAuth } from "./lib/hooks";
@@ -50,6 +50,9 @@ const Universe = lazyPage(() => import("./pages/Universe"));
 const Network = lazyPage(() => import("./pages/Network"));
 const Heatmap = lazyPage(() => import("./pages/Heatmap"));
 const Regions = lazyPage(() => import("./pages/Regions"));
+const Replay = lazyPage(() => import("./pages/Replay"));
+const Compare = lazyPage(() => import("./pages/Compare"));
+const Research = lazyPage(() => import("./pages/Research"));
 const Settings = lazyPage(() => import("./pages/Settings"));
 
 /** One boundary per route: a failing page shows a message inside the layout, navigation still works. */
@@ -117,8 +120,9 @@ function Gate() {
             <Route path="/network" element={<Network />} />
             <Route path="/heatmap" element={<Heatmap />} />
             <Route path="/regions" element={<Regions />} />
-            {/* arrives with the next checkpoint */}
-            <Route path="/replay" element={<Navigate to="/trends" replace />} />
+            <Route path="/replay" element={<Replay />} />
+            <Route path="/compare" element={<Compare />} />
+            <Route path="/research" element={<Research />} />
             <Route path="*" element={<Page title="Page not found"><Empty icon="search" title="This address does not exist."><a className="link" href="#/">Go to the dashboard</a></Empty></Page>} />
           </Routes>
         </Suspense>

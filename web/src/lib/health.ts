@@ -108,6 +108,15 @@ export interface Company {
 }
 export interface CompanyDetail extends Company { accounts: { account_id: number; store: string; name: string; games: number; id_known: boolean }[]; app_ids: number[]; genres: [string, number][]; traits: [string, number][]; parent_id: number | null }
 export interface Relation { relation_id: number; kind: string; method: string; evidence: Record<string, unknown>; a: number; a_name: string; a_store: string; a_games: number; b: number; b_name: string; b_store: string; b_games: number }
+/** Plain reasons to look at a developer. Each is a count in our own data; none says anything about its size, money or staff. */
+export function reasons(c: Company): string[] {
+  const out: string[] = [], n = (x: number, w: string) => `${x} ${w}${x === 1 ? "" : "s"}`;
+  if (c.top25 > 0 && c.games <= 3) out.push(c.games === 1 ? "Its only game we know reached a top 25" : `${c.top25} of ${c.games} games reached a top 25`);
+  if (c.new_charted > 0) out.push(`${n(c.new_charted, "new game")} on a ranking`);
+  if (c.games >= 3 && c.charted / c.games >= 0.6) out.push(`${c.charted} of ${c.games} games ranked`);
+  if (c.top25 > 0 && c.countries.length >= 6) out.push(`seen in ${c.countries.length} countries`);
+  return out;
+}
 export type CompanySort = "games" | "best" | "recent" | "active";
 const C_COLS = "company_id,name,games,stores,countries,first_release,last_release,releases_12m,releases_per_year,charted,best_rank,top25,on_charts_now,new_charted,diversity,small_strong";
 export const companyApi = {
@@ -121,6 +130,16 @@ export const companyApi = {
     const r = await q.order(col, { ascending: asc, nullsFirst: false }).order("company_id").limit(60);
     if (missing(r.error)) return [];
     return must(r) as Company[];
+  },
+  /** Developers whose games reached a ranking: the pool for "Interesting". */
+  async charted(): Promise<Company[]> {
+    const r = await db().from("company_stats").select(C_COLS).gt("charted", 0).order("best_rank").order("company_id").limit(1000);
+    return missing(r.error) ? [] : (must(r) as Company[]);
+  },
+  /** The company a store page belongs to. */
+  async of(appId: number): Promise<{ company_id: number; name: string } | null> {
+    const r = await db().from("company_stats").select("company_id,name").contains("app_ids", [appId]).limit(1).maybeSingle();
+    return missing(r.error) ? null : (must(r) as { company_id: number; name: string } | null);
   },
   async get(id: number): Promise<CompanyDetail | null> {
     const r = await db().from("company_stats").select("*").eq("company_id", id).maybeSingle();

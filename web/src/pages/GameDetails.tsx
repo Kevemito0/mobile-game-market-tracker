@@ -1,7 +1,7 @@
 import { useParams, Link } from "react-router-dom";
 import { api, type Profile } from "../lib/data";
 import { useAsync, useRef_ } from "../lib/hooks";
-import { CHINA_STORES, chartShort, countryName, date, dateTime, DASH, flag, genreName, num, rating, storeName } from "../lib/format";
+import { CHINA_STORES, chartShort, countryName, date, DASH, flag, genreName, num, rating, storeName } from "../lib/format";
 import { RankChart } from "../components/LineChart";
 import { ErrorBoundary } from "../components/ErrorBoundary";
 
@@ -10,6 +10,7 @@ const GamePerformance = lazy(() => import("../components/GamePerformance"));
 import { Card, Empty, GameIcon, Help, Load, Move, Note, Page, Section } from "../components/ui";
 import { Mechanics } from "../components/Mechanics";
 import { CrossStore } from "../components/CrossStore";
+import { CoreLoop, GameActions, GameFacts, GameSources, RelatedIdeas } from "../components/GameReport";
 import { StoreButtons } from "../components/StoreButtons";
 import { GameProfile, LocalizedTitles, ReleaseCheck, SimilarGames } from "../components/GameProfile";
 import { DescriptionTwins, GameDNA } from "../components/Intel";
@@ -46,10 +47,10 @@ export default function GameDetails() {
   const q = useAsync(async () => {
     const [app, watch, meta] = await Promise.all([api.app(appId), api.watchlist(), api.meta([appId])]);
     if (!app) return null;
-    const [media, description, verification] = await Promise.all([api.media(appId), api.description(appId),
-      api.verification(appId).catch(() => null)]);
+    const [media, description, verification, play] = await Promise.all([api.media(appId), api.description(appId),
+      api.verification(appId).catch(() => null), app.store_id === "google_play" ? api.playApps([appId]).then((m) => m.get(appId) ?? null) : Promise.resolve(null)]);
     const base = { app, watched: watch.some((w) => w.app_id === appId), icon: meta.get(appId)?.icon ?? null,
-      en: meta.get(appId)?.en ?? null, media, description, verification };
+      en: meta.get(appId)?.en ?? null, media, description, verification, play };
     if (!analytics) {
       return { ...base, snaps: await api.snapshots(appId), profiles: [] as Profile[], stats: [], history: [], genres: [], ratings: [] };
     }
@@ -108,21 +109,26 @@ export default function GameDetails() {
               <StoreButtons appId={appId} store={store} storeAppId={g.app.store_app_id} url={url} country={p?.country ?? (snap?.country as string | undefined)} />
             </div>
 
+            <GameActions appId={appId} name={name} />
+
             <LocalizedTitles appId={appId} shown={name} />
 
             <Gallery media={g.media} name={name} />
 
-            <Card>
-              <h2 className="mb-2 font-semibold">In short</h2>
+            <GameFacts appId={appId} store={store} developer={developer} genre={genre?.normalized_genre} v={g.verification} first={g.app.first_seen_at} updated={g.play?.updated_raw ?? null}
+              release={g.verification?.store_date ?? p?.release_date ?? (snap?.release_date as string | undefined) ?? null} positions={
               <ul className="space-y-1.5 text-[15px]">
                 {analytics && (onNow.length
                   ? <li>At our last reading it was on <b>{onNow.length} {onNow.length === 1 ? "list" : "lists"}</b>, highest at <b>#{onNow[0].current_rank}</b> ({chartShort(chartById.get(onNow[0].chart_id)!)}).</li>
                   : <li>At our last reading it was on none of the lists we track.</li>)}
                 {best && <li>Its best position so far is <b>#{best.best_rank}</b> ({chartShort(chartById.get(best.chart_id)!)}, {date(best.best_rank_date)}). <SourceButton target={{ kind: "rank", chartId: best.chart_id, appId, name, rank: best.best_rank, day: best.best_rank_date, mode: "best" }} /></li>}
-                <li>{g.verification?.store_date ? <>Released on <b>{date(g.verification.store_date)}</b> (store listing).</> : p?.release_date ? <>Released on <b>{date(p.release_date)}</b>.</> : snap?.release_date ? <>Released on <b>{date(String(snap.release_date))}</b>.</> : "The store does not give a release date."}</li>
-                <li>We first saw it on {dateTime(g.app.first_seen_at)}.</li>
-              </ul>
-            </Card>
+              </ul>} />
+
+            <GameProfile appId={appId} englishText={g.description?.body_en ?? null} englishBasis={g.description?.basis ?? null} />
+
+            <CoreLoop appId={appId} />
+
+            <GameDNA appId={appId} />
 
             <Section title="Performance" hint={<>Ranking history, positions and ratings. <Help>Each point is one collected day. #1 is at the top, so a line going up means the game is climbing. A gap means the game was not on that list that day, or we could not collect it.</Help></>}>
               {!analytics ? <Card><Empty title="History needs the analytics update." /></Card> : (
@@ -189,17 +195,17 @@ export default function GameDetails() {
 
             <About d={g.description} store={store} />
 
-            <GameProfile appId={appId} englishText={g.description?.body_en ?? null} englishBasis={g.description?.basis ?? null} />
-
             <ReleaseCheck v={g.verification} />
 
-            <GameDNA appId={appId} />
+            <RelatedIdeas appId={appId} />
 
             <SimilarGames appId={appId} />
 
             <DescriptionTwins appId={appId} />
 
             <Mechanics appId={appId} />
+
+            <GameSources profiles={profiles} store={store} storeAppId={g.app.store_app_id} />
 
             {CHINA_STORES.has(store) && <Note>{storeName(store)} uses a 10-point rating scale. Ratings from different stores can't be compared directly.</Note>}
             {genre && genre.original_genre && genre.original_genre !== genre.normalized_genre && (

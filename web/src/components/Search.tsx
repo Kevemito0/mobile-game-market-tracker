@@ -2,8 +2,10 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../lib/data";
 import { useQuery } from "../lib/query";
-import { DIM_LABEL, loadIndex, search, type Hit, type Kind } from "../lib/search";
+import { DIM_LABEL, loadIndex, prepare, search, type Hit, type Kind } from "../lib/search";
 import { ALL_PAGES } from "../lib/nav";
+import { itemLink, KINDS } from "../lib/workspace";
+import { useResearch } from "./Save";
 import { Icon } from "./Icon";
 import { Sheet } from "./Sheet";
 import { ErrorBox, GameIcon, Loading } from "./ui";
@@ -19,7 +21,9 @@ export default function Search({ onClose }: { onClose: () => void }) {
   const [text, setText] = useState("");
   const [at, setAt] = useState(0);
   const idx = useQuery("view:search", loadIndex, { ttlMs: 30 * 60_000 });
-  const res = useMemo(() => (idx.data ? search(idx.data, text, { game: 7, trait: 6, developer: 4, page: 4 }) : null), [idx.data, text]);
+  const mine = useResearch();
+  const all = useMemo(() => idx.data && [...idx.data, ...prepare((mine.data?.items ?? []).filter((i) => !i.archived).map((i) => ({ kind: "saved" as const, id: String(i.item_id), to: itemLink(i) ?? "/research", title: i.title, sub: `Saved: ${KINDS[i.kind].one}${i.tags.length ? `, ${i.tags.join(", ")}` : ""}`, also: i.tags, weight: 0.03 })))], [idx.data, mine.data]);
+  const res = useMemo(() => (all ? search(all, text, { game: 7, saved: 4, trait: 6, developer: 4, page: 4 }) : null), [all, text]);
   // the group with the best match comes first
   const groups = GROUPS.map((g) => ({ ...g, hits: res?.[g.kind] ?? [] })).filter((g) => g.hits.length).sort((a, b) => b.hits[0].score - a.hits[0].score);
   const flat = groups.flatMap((g) => g.hits);

@@ -20,6 +20,9 @@ const cache = new Map<string, Entry<unknown>>();
 /** How many parts on screen wait for each key. */
 const waiting = new Map<string, number>();
 
+/** Every part on screen that shows a key hears about its new data, whoever asked for it. */
+const shown = new Map<string, Set<(data: unknown) => void>>();
+
 /** The database cancelled the query because it ran too long (or is overloaded). */
 export function isServerTimeout(message: string): boolean {
   return /57014|statement timeout|canceling statement|too many connections|53300/i.test(message);
@@ -59,7 +62,7 @@ export function fetchQuery<T>(key: string, fn: () => Promise<T>, opts: { retries
     }
   };
   const promise = run().then(
-    (data) => { cache.set(key, { data, at: Date.now() }); return data; },
+    (data) => { cache.set(key, { data, at: Date.now() }); shown.get(key)?.forEach((f) => f(data)); return data; },
     (err) => {
       const cur = cache.get(key);
       const msg = err instanceof Error ? err.message : String(err);
@@ -69,6 +72,16 @@ export function fetchQuery<T>(key: string, fn: () => Promise<T>, opts: { retries
   );
   cache.set(key, { ...(e ?? { at: 0 }), promise });
   return promise;
+}
+
+/** After a change: read again, and never settle for an answer that was asked for before the change. */
+const after = new Map<string, Promise<unknown>>();
+export function refreshQuery<T>(key: string, fn: () => Promise<T>): Promise<T> {
+  const running = cache.get(key)?.promise;
+  if (!running) return fetchQuery(key, fn, { force: true });
+  let next = after.get(key) as Promise<T> | undefined;
+  if (!next) { next = running.catch(() => undefined).then(() => { after.delete(key); return fetchQuery(key, fn, { force: true }); }); after.set(key, next); }
+  return next;
 }
 
 export function cachedData<T>(key: string): T | undefined {
@@ -106,6 +119,8 @@ export function useQuery<T>(key: string, fn: () => Promise<T>, opts: { ttlMs?: n
     if (!enabled) return;
     let live = true;
     waiting.set(key, (waiting.get(key) ?? 0) + 1);
+    const hear = (data: unknown) => { if (live) setState({ key, data: data as T, error: null, loading: false }); };
+    shown.set(key, (shown.get(key) ?? new Set()).add(hear));
     const have = cachedData<T>(key);
     setState({ key, data: have, error: null, loading: true });
     const force = forceRef.current;
@@ -114,7 +129,7 @@ export function useQuery<T>(key: string, fn: () => Promise<T>, opts: { ttlMs?: n
       (data) => { if (live) setState({ key, data, error: null, loading: false }); },
       (e: unknown) => { if (live) setState({ key, data: have, error: e instanceof Error ? e.message : String(e), loading: false }); },
     );
-    return () => { live = false; const n = (waiting.get(key) ?? 1) - 1; if (n > 0) waiting.set(key, n); else waiting.delete(key); };
+    return () => { live = false; shown.get(key)?.delete(hear); if (!shown.get(key)?.size) shown.delete(key); const n = (waiting.get(key) ?? 1) - 1; if (n > 0) waiting.set(key, n); else waiting.delete(key); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, tick, enabled]);
 

@@ -25,6 +25,7 @@ export const NAV: NavGroup[] = [
     { to: "/genres", icon: "genres", label: "Genres", text: "Genres, their subgenres, new releases and store differences.", words: "categories" },
     { to: "/mechanics", icon: "mechanics", label: "Mechanics", text: "Which gameplay traits are common, which go together, which are rarely combined.", words: "traits combinations rules" },
     { to: "/trends", icon: "trends", label: "Game Trends", text: "Games rising, falling or staying on the lists, with the evidence.", words: "rising falling" },
+    { to: "/replay", icon: "replay", label: "Market Replay", text: "Any recorded day again: positions, new and departed games.", words: "history time travel past" },
     { to: "/analytics", icon: "analytics", label: "Analytics", text: "Charts about genres, releases and countries over time.", words: "graphs statistics" },
   ] },
   { key: "intelligence", label: "Intelligence", items: [
@@ -32,10 +33,12 @@ export const NAV: NavGroup[] = [
     { to: "/trend-radar", icon: "trendradar", label: "Trend Radar", text: "Genres, mechanics and themes that gain or lose room, and what we cannot judge yet.", words: "growing emerging declining alerts" },
     { to: "/network", icon: "network", label: "Mechanic Network", text: "Which mechanics, themes and core loops appear together.", words: "graph links combinations lift" },
     { to: "/heatmap", icon: "heatmap", label: "Heatmap", text: "Genres, mechanics, themes and countries against each other.", words: "matrix grid table" },
+    { to: "/compare", icon: "compare", label: "Game Comparison", text: "Up to five games side by side.", words: "versus side by side" },
     { to: "/market-gaps", icon: "gaps", label: "Market Gaps", text: "Few but well-placed games, missing traits and regional differences, with risks.", words: "market opportunities gaps underserved" },
   ] },
   { key: "research", label: "Research", items: [
     { to: "/radar?tab=research", icon: "next", label: "Research Next", text: "Where an hour of research may teach you the most.", words: "priority to do" },
+    { to: "/research", icon: "research", label: "Saved Research", text: "Your saved games, ideas, notes and followed developers.", words: "notes folders tags bookmarks favorites follow" },
     { to: "/reports", icon: "reports", label: "External Reports", text: "Outside estimates, benchmarks and search interest, kept apart from our data.", words: "market reports benchmarks" },
     { to: "/market", icon: "market", label: "Market Estimates", text: "Downloads, spending and genre growth as other sources estimate them.", words: "market intelligence revenue downloads" },
     { to: "/opportunities", icon: "opportunities", label: "Genre Evidence", text: "All we know about each genre side by side, and what is missing.", words: "opportunity explorer" },
@@ -73,7 +76,7 @@ export function activeItem(pathname: string, search: string): string | null {
 
 /* Filters stay when you leave a page and come back through the menu. A picked day or one opened item does not:
  * an old day must never look like today. */
-const FORGET = ["day", "opp", "id", "from", "to", "tab", "q", "cmp", "game", "node", "link", "cell"];
+const FORGET = ["day", "opp", "id", "from", "to", "tab", "q", "cmp", "game", "node", "link", "cell", "g", "lens", "trait"];
 const KEY = "filters:";
 export function rememberFilters(pathname: string, search: string) {
   const sp = new URLSearchParams(search);

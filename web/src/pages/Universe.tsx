@@ -11,6 +11,7 @@ import { useQuery } from "../lib/query";
 import { useTaxonomy, type Tax } from "../lib/taxonomy";
 import { Icon } from "../components/Icon";
 import { FindGame, GameList, WatchButton } from "../components/Games";
+import { CompareButton } from "../components/Save";
 import { SourceButton } from "../components/SourceInspector";
 import { About } from "../components/viz/ChartCard";
 import { Badge, Card, Empty, ErrorBox, GameIcon, Loading, Note, Page, Select } from "../components/ui";
@@ -122,7 +123,7 @@ function Picked({ g, near, tax, close }: { g: G; near: { data: { g: G; s: number
     <Card>
       <div className="flex items-start gap-3"><GameIcon src={icon.data?.get(g.id)?.icon} name={g.name} size={52} /><div className="min-w-0 flex-1"><h2 className="font-semibold leading-snug">{g.name}</h2><p className="text-sm text-muted">{[g.dev, g.genre && tax.label(g.genre), g.released && date(g.released)].filter(Boolean).join(" · ")}</p></div><button type="button" className="icon-btn -mr-2 -mt-2" aria-label="Close" onClick={close}><Icon name="close" /></button></div>
       <div className="mt-2 flex flex-wrap gap-1.5">{traits.length ? traits.map((t) => <Badge key={t} tone={g.sure.has(t) ? "ver" : "ai"}>{tax.label(t)}{g.sure.has(t) ? "" : " · AI"}</Badge>) : <Badge tone="none">Traits not known</Badge>}</div>
-      <div className="mt-3 flex flex-wrap gap-2"><Link className="btn" to={`/game/${g.id}`}>Open</Link><WatchButton id={g.id} /></div>
+      <div className="mt-3 flex flex-wrap gap-2"><Link className="btn" to={`/game/${g.id}`}>Open</Link><WatchButton id={g.id} /><CompareButton id={g.id} /></div>
       {!g.xy && <p className="mt-2 text-sm text-muted">This game is not on the map: no description to compare yet.</p>}
       <h3 className="mt-4 text-sm font-semibold">Most alike descriptions</h3>
       <p className="mb-1 text-xs text-muted">Compared in full, not by the distance on the map. 1 = the same text.</p>

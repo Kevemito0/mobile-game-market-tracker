@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { date } from "../lib/format";
 
 export interface Series { key: string; label: string; points: { x: string; y: number }[] }
@@ -13,6 +13,9 @@ const COLORS = ["var(--c1)", "var(--c2)", "var(--c3)", "var(--c4)", "var(--c5)",
  * gaps are never interpolated.
  */
 export function RankChart({ series, height = 220 }: { series: Series[]; height?: number }) {
+  // drawn at the real width, so that the labels keep their size on a phone
+  const box = useRef<HTMLElement>(null), [W, setW] = useState(640);
+  useEffect(() => { const el = box.current; if (!el) return; const ro = new ResizeObserver(() => setW(Math.max(240, el.clientWidth))); ro.observe(el); return () => ro.disconnect(); }, [series.length > 0]);
   const [hover, setHover] = useState<number | null>(null);
   const { days, maxRank } = useMemo(() => {
     const all = new Set<string>();
@@ -22,7 +25,7 @@ export function RankChart({ series, height = 220 }: { series: Series[]; height?:
   }, [series]);
 
   if (!days.length) return null;
-  const W = 640, H = height, L = 36, R = 12, T = 10, B = 26;
+  const H = height, L = 36, R = 12, T = 10, B = 26;
   const x = (i: number) => (days.length === 1 ? (L + W - R) / 2 : L + (i * (W - L - R)) / (days.length - 1));
   const top = 1, bottom = Math.max(maxRank, 10);
   const y = (r: number) => T + ((r - top) * (H - T - B)) / (bottom - top);
@@ -30,7 +33,7 @@ export function RankChart({ series, height = 220 }: { series: Series[]; height?:
   const idx = new Map(days.map((d, i) => [d, i]));
 
   return (
-    <figure>
+    <figure ref={box}>
       <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img"
         aria-label={`Rank history over ${days.length} observed days`}
         onMouseLeave={() => setHover(null)}

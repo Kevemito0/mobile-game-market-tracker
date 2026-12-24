@@ -1,3 +1,4 @@
+import { SaveButton } from "../components/Save";
 import { SourceButton } from "../components/SourceInspector";
 import { useMemo, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -138,7 +139,7 @@ function SegCard({ s, names, label, win, open }: { s: Seg; names: Names; label: 
   return (
     <Card>
       <div className="flex items-start justify-between gap-3"><div className="min-w-0"><h3 className="text-lg font-semibold leading-snug">{s.name}</h3><p className="text-sm text-muted">{TYPE_LABEL[s.seg_type]} · {scopeName(s.scope)}{s.items.length > 1 ? ` · ${s.items.map(label).join(" and ")}` : ""}</p></div></div>
-      <div className="mt-2 flex flex-wrap items-center gap-1.5"><SourceButton target={{ kind: "calc", topic: "trend", title: s.name, facts: [["Days used", `${s.days}`], ["Until", date(s.last_day)], ["Games", num(s.games)], ["Market", scopeName(s.scope)]] }} /><Badge tone={st.tone}>{st.label}</Badge><Badge tone={QUALITY[s.quality].tone}>{QUALITY[s.quality].label}</Badge>{(s.driver === "single_game" || s.driver === "single_publisher") && <Badge tone="warn">{s.driver === "single_game" ? "One game drives this" : "One publisher drives this"}</Badge>}{s.warnings.includes("collection_change") && <Badge tone="warn">Our collection changed</Badge>}</div>
+      <div className="mt-2 flex flex-wrap items-center gap-1.5"><SaveButton compact kind="trend" id={`${s.scope}|${s.seg_type}|${s.items.join("|")}`} title={`${s.name} (${scopeName(s.scope)})`} /><SourceButton target={{ kind: "calc", topic: "trend", title: s.name, facts: [["Days used", `${s.days}`], ["Until", date(s.last_day)], ["Games", num(s.games)], ["Market", scopeName(s.scope)]] }} /><Badge tone={st.tone}>{st.label}</Badge><Badge tone={QUALITY[s.quality].tone}>{QUALITY[s.quality].label}</Badge>{(s.driver === "single_game" || s.driver === "single_publisher") && <Badge tone="warn">{s.driver === "single_game" ? "One game drives this" : "One publisher drives this"}</Badge>}{s.warnings.includes("collection_change") && <Badge tone="warn">Our collection changed</Badge>}</div>
       <dl className="mt-3 grid grid-cols-3 gap-x-4 gap-y-3 text-sm">
         <Fact k="Change a week" v={<>{signed(w)}{win === 28 && s.growth_lo !== null && s.growth_hi !== null && <span className="block text-xs font-normal text-muted">{signed(s.growth_lo)} to {signed(s.growth_hi)}</span>}</>} />
         <Fact k="Change in share" v={points(win === 28 ? s.change_pp : s.windows?.[String(win)]?.points)} />
