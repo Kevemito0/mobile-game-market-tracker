@@ -189,7 +189,7 @@ class RpcStore:
 # Steps that rebuild their own tables in one transaction, so a second attempt is safe. The free database slows
 # down by up to 100 times when its CPU allowance is used up, and then recovers.
 REPEATABLE = {"intel_derive_rules", "mech_refresh", "training_step", "trend_ingest", "cohort_refresh", "company_refresh", "trait_snapshot",
-              "quality_refresh", "health_refresh", "review_queue_build", "search_refresh", "briefing_context", "briefing_store", "atlas_context", "view_store"}
+              "quality_refresh", "health_refresh", "review_queue_build", "search_refresh", "briefing_context", "briefing_store", "atlas_context", "view_store", "lab_refresh"}
 RETRY_PAUSE = 90
 
 

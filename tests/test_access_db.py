@@ -13,7 +13,8 @@ from tracker.catalog import build_catalog
 from tracker.models import ChartResult, Entry, now_utc
 from tracker.storage import RpcStore
 
-DASHBOARD_FUNCTIONS = {"replay_chart", "replay_day", "similarity_matrix",   # 0037: read-only, for the owner
+DASHBOARD_FUNCTIONS = {"lab_similar",   # 0038: read-only, for the owner
+                       "replay_chart", "replay_day", "similarity_matrix",   # 0037: read-only, for the owner
                        "company_decide", "quick_review_cards", "quick_review_submit", "import_preview", "import_run", "import_undo", "import_decide",
                        "is_dashboard_user", "dashboard_status", "analytics_cfg",
                        # 0025: checks can_review_intel() itself
@@ -174,7 +175,8 @@ def test_authenticated_privileges_are_exactly_the_dashboard_set(market):
         "and has_table_privilege('authenticated', c.oid, 'insert,update,delete,truncate')").fetchall()
     # personal rows only (own-row policies: test_watchlist_is_private_per_user, test_score_db.test_personal_rows_belong_to_one_user, test_trends_db.test_access)
     assert {w[0] for w in writes} == {"watchlist", "opportunity_watch", "opportunity_notes", "opportunity_feedback", "trend_alert_state",
-                                       "user_prefs", "research_folders", "research_items"}   # 0035: tests/test_views_db.py
+                                       "user_prefs", "research_folders", "research_items",   # 0035: tests/test_views_db.py
+                                       "lab_profiles", "lab_concepts", "lab_experiments", "lab_feedback"}   # 0038: tests/test_lab_db.py
     funcs = {r[0] for r in market.execute(
         "select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace "
         "where n.nspname = 'public' and has_function_privilege('authenticated', p.oid, 'execute')").fetchall()}

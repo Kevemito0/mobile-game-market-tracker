@@ -60,10 +60,10 @@ def test_workspace_is_private_and_logged(d):
 
 def test_no_analysis_reads_personal_rows(d):
     """A personal taste must never become market evidence."""
-    bad = d.db.execute("""select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname <> 'research_item_log'
+    bad = d.db.execute("""select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname not in ('research_item_log', 'lab_concept_change')
         and p.prosrc ~ '(research_items|research_folders|preference_events|user_prefs)'""").fetchall()
     assert bad == []
     assert d.db.execute("""select viewname from pg_views where schemaname = 'public' and definition ~ '(research_items|preference_events|user_prefs)'""").fetchall() == []
     import glob
     for f in glob.glob("tracker/**/*.py", recursive=True):
-        assert not any(t in open(f, encoding="utf-8").read() for t in ("research_items", "preference_events", "user_prefs")), f
+        assert not any(t in open(f, encoding="utf-8").read() for t in ("research_items", "preference_events", "user_prefs", "lab_concepts", "lab_feedback", "lab_experiments")), f
