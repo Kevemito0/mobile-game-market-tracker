@@ -49,13 +49,13 @@ export function WatchButton({ id, compact }: { id: number; compact?: boolean }) 
 }
 
 /** Type a name, pick a game. Looks only through games already in memory. */
-export function FindGame({ games, onPick, label, none = "No game found.", className = "" }: { games: G[]; onPick: (id: number) => void; label: string; none?: string; className?: string }) {
+export function FindGame({ games, onPick, label, none = "No game found.", hint = "Name", className = "" }: { games: G[]; onPick: (id: number) => void; label: string; none?: string; hint?: string; className?: string }) {
   const [s, setS] = useState(""), q = norm(s);
   const flat = useMemo(() => games.map((g) => ({ g, f: norm(`${g.name} ${g.others}`) })), [games]);
   const hits = q.length < 2 ? [] : flat.filter((x) => x.f.includes(q)).sort((x, y) => Number(y.f.startsWith(q)) - Number(x.f.startsWith(q)) || (x.g.best ?? 9999) - (y.g.best ?? 9999)).slice(0, 7);
   return (
     <div className={`relative ${className}`} onKeyDown={(e) => { if (e.key === "Escape") setS(""); }}>
-      <label className="flex flex-col gap-1 text-xs font-semibold text-muted">{label}<input type="search" className="field" value={s} onChange={(e) => setS(e.target.value)} placeholder="Name" autoComplete="off" /></label>
+      <label className="flex flex-col gap-1 text-xs font-semibold text-muted">{label}<input type="search" className="field" value={s} onChange={(e) => setS(e.target.value)} placeholder={hint} autoComplete="off" /></label>
       {q.length >= 2 && <ul className="absolute inset-x-0 top-full z-20 mt-1 overflow-hidden rounded-xl border border-line bg-panel shadow-lg">{hits.length ? hits.map(({ g }) => <li key={g.id}><button type="button" className="block min-h-11 w-full truncate px-3 text-left text-sm hover:bg-sunken" onClick={() => { onPick(g.id); setS(""); }}>{g.name} <span className="text-muted">{g.dev}</span></button></li>) : <li className="px-3 py-3 text-sm text-muted">{none}</li>}</ul>}
     </div>
   );

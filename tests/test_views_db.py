@@ -49,8 +49,8 @@ def test_workspace_is_private_and_logged(d):
         as_(db, OTHER, "insert into research_items (user_id, kind, ref, title) values (%s, 'game', '1', 'x')", UID)
     with pytest.raises(errors.ForeignKeyViolation):          # somebody else's folder
         as_(db, OTHER, "insert into research_items (kind, ref, title, folder_id) values ('game', '1', 'x', %s)", folder)
-    with pytest.raises(errors.InsufficientPrivilege):        # the log is written by the database only
-        as_(db, UID, "insert into preference_events (user_id, kind, ref, action) values (%s, 'game', '1', 'saved')", UID)
+    with pytest.raises(errors.InsufficientPrivilege):        # nobody writes into somebody else's log (0039: into one's own, yes)
+        as_(db, OTHER, "insert into preference_events (user_id, kind, ref, action) values (%s, 'game', '1', 'saved')", UID)
     assert as_(db, UID, "delete from research_folders where folder_id = %s", folder) == 1
     assert as_(db, UID, "select folder_id, user_id::text from research_items") == [(None, UID)]
     assert as_(db, UID, "delete from research_items") == 1
@@ -60,10 +60,10 @@ def test_workspace_is_private_and_logged(d):
 
 def test_no_analysis_reads_personal_rows(d):
     """A personal taste must never become market evidence."""
-    bad = d.db.execute("""select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname not in ('research_item_log', 'lab_concept_change')
+    bad = d.db.execute("""select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname <> all (array['research_item_log', 'lab_concept_change', 'lab_experiment_change', 'lab_profile_log', 'preference_copy', 'taste_activate', 'taste_reset'])   -- they write or clear the user's own rows
         and p.prosrc ~ '(research_items|research_folders|preference_events|user_prefs)'""").fetchall()
     assert bad == []
     assert d.db.execute("""select viewname from pg_views where schemaname = 'public' and definition ~ '(research_items|preference_events|user_prefs)'""").fetchall() == []
     import glob
     for f in glob.glob("tracker/**/*.py", recursive=True):
-        assert not any(t in open(f, encoding="utf-8").read() for t in ("research_items", "preference_events", "user_prefs", "lab_concepts", "lab_feedback", "lab_experiments")), f
+        assert not any(t in open(f, encoding="utf-8").read() for t in ("research_items", "preference_events", "user_prefs", "lab_concepts", "lab_feedback", "lab_experiments", "taste_models")), f

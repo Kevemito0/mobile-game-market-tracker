@@ -80,6 +80,8 @@ The figures of a group are those of the Opportunity Radar, unchanged, and always
 
 Base 1 day + main mechanic + 0.7 x second mechanic + features + 0.5 day for each missing step of art, times 1 (experienced), 1.3 or 1.8 (beginner). Shown as 0.8 to 1.6 times that. These are our own rules, never measured against real projects.
 
+**Limits stay in force.** Days, budget, team and technical limits are checked after every generation and every change, also for locked parts. When a change does not fit, nothing is altered: the page names the limit, offers a smaller version, and only a button of yours loosens the limit. Tested for 1, 3, 7 and 14 days (`limits.test.ts`). Your own pace: [PERSONAL.md](PERSONAL.md).
+
 ## Test results
 
 Shares are read with a 95 % Wilson range. "Reached" or "missed" is said only when the whole range is on one side of the target. Averages of a few people are called a hint. Empty means not measured. Tests cannot be deleted; an idea with tests can only be archived.
@@ -97,4 +99,4 @@ Import: one row per tester; unknown columns are ignored and named. Never enter n
 - Most ideas have about three of seven market questions answered: no reviews, too few days for trends, no downloads or revenue.
 - Google Play gives no ranking, so all demand figures come from the App Store and the Chinese stores.
 - Turkish text is read with word lists; an unusual wording is missed, therefore the user confirms before the check.
-- Exported design sentences are English; headings can be Turkish.
+- The Lab speaks English and Turkish, exports too. Text you typed is never translated.

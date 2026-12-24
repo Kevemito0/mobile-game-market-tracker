@@ -37,12 +37,16 @@ export const NAV: NavGroup[] = [
     { to: "/market-gaps", icon: "gaps", label: "Market Gaps", text: "Few but well-placed games, missing traits and regional differences, with risks.", words: "market opportunities gaps underserved" },
   ] },
   { key: "lab", label: "Game Idea Lab", items: [
+    { to: "/lab/for-you", icon: "foryou", label: "For You", text: "Ideas that fit you, kept apart from what the market shows.", words: "recommendations personal suggestions game idea lab oneri" },
+    { to: "/lab/choose", icon: "choose", label: "Which would you rather build?", text: "Pick between two ideas and teach the Lab your taste.", words: "compare pair prefer game idea lab karsilastir" },
     { to: "/lab", icon: "lab", label: "Generate Ideas", text: "New game ideas from your limits, design rules and what we see in the stores.", words: "game idea lab concept generator brainstorm fikir" },
     { to: "/lab/validate", icon: "review", label: "Idea Validator", text: "Describe your own idea in Turkish or English and get honest feedback.", words: "check my idea game idea lab critique fikir" },
     { to: "/lab/builder", icon: "mechanics", label: "Concept Builder", text: "Change every part of an idea and shape its core loop.", words: "edit concept core loop designer game idea lab" },
     { to: "/lab/compare", icon: "compare", label: "Concept Comparison", text: "Up to four ideas side by side.", words: "compare ideas game idea lab" },
     { to: "/lab/ideas", icon: "folder", label: "My Ideas", text: "Your saved ideas with notes, status and every earlier version.", words: "library saved concepts game idea lab" },
     { to: "/lab/planner", icon: "calendar", label: "Prototype Planner", text: "What to build in one, three, seven or fourteen days, for Unity or Godot.", words: "prototype mvp plan unity godot game idea lab" },
+    { to: "/lab/me", icon: "me", label: "My Design Profile", text: "What you told the Lab, what it learned, and how to correct it.", words: "taste preferences privacy reset export game idea lab zevk" },
+    { to: "/lab/teach", icon: "teach", label: "Teach the Lab", text: "Nine short questions about your taste.", words: "onboarding setup preferences game idea lab ogret" },
     { to: "/lab/tests", icon: "health", label: "Experiment Results", text: "What happened when real people played your prototype.", words: "playtest experiments validation game idea lab" },
   ] },
   { key: "research", label: "Research", items: [

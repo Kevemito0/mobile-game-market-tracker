@@ -1,13 +1,17 @@
 /** Reads and writes of the Idea Lab. Ideas live in the user's own rows (migration 0038) and in this browser tab; nothing else sees them. */
 import { useMemo, useSyncExternalStore } from "react";
-import { useAtlas } from "../lib/atlas";
+import { useAtlas, type Atlas } from "../lib/atlas";
 import { must } from "../lib/data";
 import { useAuth } from "../lib/hooks";
+import { useLang, withLang, type Lang } from "../lib/lang";
 import { onClear, refreshQuery, useQuery } from "../lib/query";
 import { db } from "../lib/supabase";
 import { useTaxonomy } from "../lib/taxonomy";
+import { traitName } from "./design";
+import "./tr";
 import { makeCtx, traitsOfSpec, type Ctx, type OppRow } from "./engine";
-import { makeReport, specKey, specOf } from "./generate";
+import { langOf, relang } from "./relang";
+import { makeReport, specKey, specOf, type Block } from "./generate";
 import type { Results, TestPlan } from "./plan";
 import { DEFAULT_PROFILE, ENGINE_VERSION, type Concept, type Design, type Profile, type Report, type Request, type Status } from "./types";
 
@@ -32,18 +36,26 @@ export const labApi = {
   experiments: async () => must(await db().from("lab_experiments").select("experiment_id,concept_id,concept_version,name,plan,results,interpretation,decision,created_at,updated_at").order("created_at", { ascending: false }).limit(500)) as Experiment[],
   addExperiment: async (e: Pick<Experiment, "concept_id" | "concept_version" | "name" | "plan">) => must(await db().from("lab_experiments").insert(e).select("experiment_id").single()) as { experiment_id: number },
   updateExperiment: async (id: number, p: Partial<Pick<Experiment, "name" | "plan" | "results" | "interpretation" | "decision">>) => { must(await db().from("lab_experiments").update(p).eq("experiment_id", id)); },
-  feedback: async (action: "more" | "less", traits: string[]) => { must(await db().from("lab_feedback").insert({ action, traits })); },
   /** Only trait names travel, never the idea. */
   similar: async (sets: string[][]) => must(await db().rpc("lab_similar", { payload: { sets, limit: 25 } })) as ({ used: string[]; games: [number, number][] } | null)[],
   opps: async () => { const out: OppRow[] = []; for (let from = 0; from < 5000; from += 1000) { const r = must(await db().from("opportunities_latest").select("opp_key,name,opp_type,items,n_games,demand,demand_low,demand_high,competition,coverage,confidence,status").eq("scope", "all").order("opp_key").range(from, from + 999)) as unknown as OppRow[]; out.push(...r); if (r.length < 1000) break; } return out; },
 };
 
 /** Everything the engine needs, prepared once per visit. */
+let base: { atlas: Atlas; label: (k: string) => string; opps: OppRow[]; ctx: Partial<Record<Lang, Ctx>> } | null = null;
+/** The prepared data in one language. Labels and sentences about pairs live in it, so each language has its own. */
+export function ctxFor(l: Lang): Ctx | null {
+  if (!base) return null; const b = base;
+  return (b.ctx[l] ??= withLang(l, () => makeCtx(b.atlas, (k) => traitName(k, b.label), l === "en" ? b.opps : b.opps.map((o) => ({ ...o, name: o.items.map((i) => traitName(i, b.label)).join(" + ") })))));
+}
 export function useLab(): { ctx: Ctx | null; error: string | null; loading: boolean; reload: () => void; empty: boolean } {
-  const atlas = useAtlas(), tax = useTaxonomy(), opps = useQuery("lab-opps", labApi.opps, { ttlMs: 30 * 60_000 });
-  const ctx = useMemo(() => (atlas.data && tax.ready && opps.data ? makeCtx(atlas.data, tax.label, opps.data) : null), [atlas.data, tax, opps.data]);
+  const atlas = useAtlas(), tax = useTaxonomy(), opps = useQuery("lab-opps", labApi.opps, { ttlMs: 30 * 60_000 }), lang = useLang();
+  const ctx = useMemo(() => { if (!atlas.data || !tax.ready || !opps.data) return null; if (base?.atlas !== atlas.data || base.opps !== opps.data) base = { atlas: atlas.data, label: tax.label, opps: opps.data, ctx: {} }; return ctxFor(lang); }, [atlas.data, tax, opps.data, lang]);
   return { ctx, error: ctx ? null : atlas.error ?? opps.error, loading: !ctx, reload: () => { atlas.reload(); opps.reload(); }, empty: atlas.data === null };
 }
+/** An idea in the asked language; sentences the user changed stay as they are. */
+export function speak(c: Concept, p: Profile, to: Lang): Concept { const now = ctxFor(to), old = ctxFor(langOf(c)); return now && old ? relang(now, old, c, p, to) : c; }
+export function useSpoken(c: Concept): Concept { const { profile } = useProfiles(), lang = useLang(); return useMemo(() => speak(c, profile, lang), [c, profile, lang]); }
 const useUid = () => useAuth().session?.user.id ?? "";
 export const useConcepts = () => { const k = `lab-concepts:${useUid()}`, q = useQuery(k, labApi.concepts, { ttlMs: 60_000 }); return { ...q, refresh: () => refreshQuery(k, labApi.concepts) }; };
 export const useExperiments = () => { const k = `lab-tests:${useUid()}`, q = useQuery(k, labApi.experiments, { ttlMs: 60_000 }); return { ...q, refresh: () => refreshQuery(k, labApi.experiments) }; };
@@ -56,8 +68,8 @@ export function useProfiles() {
 export const rowConcept = (r: Row): Concept => ({ schema: 1, key: `saved-${r.concept_id}`, design: { ...r.design, title: r.title }, report: r.report, origin: r.origin, locked: r.locked });
 
 /** What is open in this tab: the last results and the idea on the workbench. Gone when the user signs out or closes the tab. */
-export interface Bench { request: Request | null; results: Concept[]; front: string[]; notes: string[]; stats: { considered: number; ms: number; rejected: Record<string, number> } | null; compare: Concept[]; draft: Concept | null; draftId: number | null; draftDirty: boolean; idea: string }
-const EMPTY: Bench = { request: null, results: [], front: [], notes: [], stats: null, compare: [], draft: null, draftId: null, draftDirty: false, idea: "" };
+export interface Bench { request: Request | null; results: Concept[]; front: string[]; notes: string[]; blocked: Block[]; stats: { considered: number; ms: number; rejected: Record<string, number> } | null; compare: Concept[]; draft: Concept | null; draftId: number | null; draftDirty: boolean; idea: string }
+const EMPTY: Bench = { request: null, results: [], front: [], notes: [], blocked: [], stats: null, compare: [], draft: null, draftId: null, draftDirty: false, idea: "" };
 let bench = EMPTY, owner = ""; const subs = new Set<() => void>(), KEY = "lab-bench";
 /** Also written to this tab's own storage, so that a refresh does not lose unsaved ideas. Tied to the account and to the engine version. */
 const keep = () => { try { sessionStorage.setItem(KEY, JSON.stringify({ owner, engine: ENGINE_VERSION, bench })); } catch { /* full or blocked: the ideas still live in memory */ } };

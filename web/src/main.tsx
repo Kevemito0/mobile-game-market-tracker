@@ -1,4 +1,4 @@
-import { StrictMode, Suspense, useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
+import { Fragment, StrictMode, Suspense, useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { HashRouter, Route, Routes, useLocation } from "react-router-dom";
 import "./index.css";
@@ -11,6 +11,7 @@ import { Login, NotAuthorized } from "./pages/Login";
 import { Overview } from "./pages/Overview";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { installPreloadRecovery, lazyPage } from "./lib/lazy";
+import { useLang } from "./lib/lang";
 import { leavePage } from "./lib/query";
 import { Empty, Page, PageSkeleton } from "./components/ui";
 
@@ -59,6 +60,10 @@ const LabBuilder = lazyPage(() => import("./pages/lab/Builder"));
 const LabCompare = lazyPage(() => import("./pages/lab/CompareIdeas"));
 const LabIdeas = lazyPage(() => import("./pages/lab/Ideas"));
 const LabPlanner = lazyPage(() => import("./pages/lab/Planner"));
+const LabTeach = lazyPage(() => import("./pages/lab/Teach"));
+const LabChoose = lazyPage(() => import("./pages/lab/Choose"));
+const LabForYou = lazyPage(() => import("./pages/lab/ForYou"));
+const LabMe = lazyPage(() => import("./pages/lab/Me"));
 const LabTests = lazyPage(() => import("./pages/lab/Tests"));
 const Settings = lazyPage(() => import("./pages/Settings"));
 
@@ -69,7 +74,9 @@ function RouteBoundary({ children }: { children: ReactNode }) {
   const last = useRef(pathname);
   useLayoutEffect(() => { if (last.current !== pathname) { last.current = pathname; leavePage(); } }, [pathname]);
   useEffect(() => { document.title = `${ALL_PAGES.find((p) => p.to === pathname)?.label ?? "Game"} · Market Tracker`; }, [pathname]);
-  return <ErrorBoundary resetKey={pathname}>{children}</ErrorBoundary>;
+  // another language is another set of sentences: the page is built again, ideas on the workbench stay
+  const lang = useLang();
+  return <ErrorBoundary resetKey={pathname}><Fragment key={pathname.startsWith("/lab") ? lang : ""}>{children}</Fragment></ErrorBoundary>;
 }
 
 function Gate() {
@@ -124,6 +131,10 @@ function Gate() {
             <Route path="/lab/compare" element={<LabCompare />} />
             <Route path="/lab/ideas" element={<LabIdeas />} />
             <Route path="/lab/planner" element={<LabPlanner />} />
+            <Route path="/lab/teach" element={<LabTeach />} />
+            <Route path="/lab/choose" element={<LabChoose />} />
+            <Route path="/lab/for-you" element={<LabForYou />} />
+            <Route path="/lab/me" element={<LabMe />} />
             <Route path="/lab/tests" element={<LabTests />} />
             <Route path="/analytics" element={<Analytics />} />
             <Route path="/analytics/:tab" element={<Analytics />} />

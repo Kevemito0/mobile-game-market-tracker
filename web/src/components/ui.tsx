@@ -1,18 +1,26 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useSlow } from "../lib/hooks";
+import { getLang, inLab, sayLab, setLang, useLang, type Lang } from "../lib/lang";
 import { Icon } from "./Icon";
 import { CHINA_STORES, rankChange, storeName, type ChartLike } from "../lib/format";
 
+/** Turkish or English, for the Game Idea Lab and everything that learns from the user. */
+export function LangSwitch() {
+  const lang = useLang();
+  return <div role="radiogroup" aria-label={lang === "tr" ? "Dil" : "Language"} className="flex shrink-0 rounded-full border border-line p-0.5">{([["en", "English"], ["tr", "Türkçe"]] as [Lang, string][]).map(([k, l]) => <button key={k} type="button" role="radio" aria-checked={lang === k} lang={k} onClick={() => setLang(k)} className={`min-h-9 rounded-full px-3 text-sm ${lang === k ? "bg-accent font-semibold text-white dark:text-slate-900" : "text-muted hover:text-accent"}`}>{l}</button>)}</div>;
+}
+const say = (x: ReactNode) => (typeof x === "string" ? sayLab(x) : x);
 export function Page({ title, subtitle, actions, children }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode; children: ReactNode }) {
+  useLang(); const lab = inLab();
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 pb-28 pt-5 md:px-8 md:pb-12 md:pt-8">
+    <div lang={lab ? getLang() : undefined} className="mx-auto w-full max-w-6xl px-4 pb-28 pt-5 md:px-8 md:pb-12 md:pt-8">
       <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-2xl font-bold tracking-tight md:text-3xl">{title}</h1>
-          {subtitle && <p className="mt-1.5 max-w-2xl text-[15px] text-muted">{subtitle}</p>}
+          <h1 className="text-2xl font-bold tracking-tight md:text-3xl">{say(title)}</h1>
+          {subtitle && <p className="mt-1.5 max-w-2xl text-[15px] text-muted">{say(subtitle)}</p>}
         </div>
-        {actions}
+        {lab ? <div className="flex flex-wrap items-center gap-2"><LangSwitch />{actions}</div> : actions}
       </header>
       <div className="space-y-6">{children}</div>
     </div>
@@ -60,9 +68,9 @@ export function Loading({ label = "Loading…", rows = 4, retry }: { label?: str
   const slow = useSlow();
   return (
     <div role="status" aria-live="polite" className="space-y-2">
-      <span className="sr-only">{label}</span>
+      <span className="sr-only">{sayLab(label)}</span>
       {Array.from({ length: rows }, (_, i) => <div key={i} className="h-14 animate-pulse rounded-xl bg-sunken" />)}
-      {slow && <p className="text-sm text-muted">Still loading. Your connection or the database is slow right now. <button type="button" className="link" onClick={retry ?? (() => window.location.reload())}>{retry ? "Try again" : "Reload the page"}</button></p>}
+      {slow && <p className="text-sm text-muted">{sayLab("Still loading. Your connection or the database is slow right now.")} <button type="button" className="link" onClick={retry ?? (() => window.location.reload())}>{sayLab(retry ? "Try again" : "Reload the page")}</button></p>}
     </div>
   );
 }
@@ -93,13 +101,13 @@ export function friendlyError(error: string): string {
 }
 
 export function ErrorBox({ error, retry }: { error: string; retry?: () => void }) {
-  const friendly = friendlyError(error);
+  const plain = friendlyError(error), friendly = sayLab(plain);
   return (
     <div role="alert" className="rounded-2xl border border-down/40 bg-down/10 px-4 py-3 text-sm">
-      <p className="font-semibold text-down">This section could not be loaded.</p>
+      <p className="font-semibold text-down">{sayLab("This section could not be loaded.")}</p>
       <p className="mt-1 break-words text-muted">{friendly}</p>
-      {friendly !== error && <details className="mt-1 text-xs text-muted"><summary className="cursor-pointer">Details</summary><span className="break-words">{error}</span></details>}
-      {retry && <button onClick={retry} className="btn mt-2">Try again</button>}
+      {plain !== error && <details className="mt-1 text-xs text-muted"><summary className="cursor-pointer">{sayLab("Details")}</summary><span className="break-words">{error}</span></details>}
+      {retry && <button onClick={retry} className="btn mt-2">{sayLab("Try again")}</button>}
     </div>
   );
 }

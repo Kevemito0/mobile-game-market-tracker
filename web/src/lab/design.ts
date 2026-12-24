@@ -3,11 +3,14 @@
  *  A mechanic says what the player does, what it asks of a phone and of a small team, and which things it MAKES and TAKES.
  *  Two mechanics fit when one makes what the other takes: that sentence is the explanation shown to the user.
  *  Words in braces come from the theme. To improve the Lab, edit this file and raise RULES_VERSION. */
+import { cap, getLang, lazy, say } from "../lib/lang";
+import { ek, MECH_TR, THEME_TR, TRAIT_TR } from "./tr.design";
+export { cap };
 export const RULES_VERSION = "design-1";
 
 export type Input = "tap" | "drag" | "swipe" | "draw" | "hold" | "stick" | "twin" | "tilt" | "text";
 export type Res = "unit" | "part" | "power" | "coin" | "cell" | "pick" | "target" | "time";
-export const EXPERIENCES = { satisfaction: "Satisfaction", discovery: "Discovery", mastery: "Mastery", relaxation: "Relaxation", creativity: "Creativity", tension: "Tension", collection: "Collection", strategy: "Strategy", competition: "Competition", social: "Social interaction" } as const;
+export const EXPERIENCES = lazy({ satisfaction: "Satisfaction", discovery: "Discovery", mastery: "Mastery", relaxation: "Relaxation", creativity: "Creativity", tension: "Tension", collection: "Collection", strategy: "Strategy", competition: "Competition", social: "Social interaction" });
 export type Experience = keyof typeof EXPERIENCES;
 
 export interface Mechanic {
@@ -124,7 +127,7 @@ export const CORE: Record<string, Mechanic> = {
 
 /** What can surround a core mechanic. These are never the idea itself. */
 export interface Support { kind: "structure" | "progression" | "meta" | "social" | "money"; days: number; text: string; why: string; needs?: "multiplayer" | "backend" }
-export const SUPPORT: Record<string, Support> = {
+export const SUPPORT: Record<string, Support> = lazy({
   roguelike: { kind: "structure", days: 1.5, text: "Each run starts fresh, and you choose one of three changes after every stage", why: "short runs, different every time, with little hand-made content" },
   level_stages: { kind: "structure", days: 1, text: "Short stages, each with one new twist", why: "easy to test and to stop at any time" },
   leveling: { kind: "progression", days: 0.5, text: "You gain levels that open new choices, not only bigger numbers", why: "a visible next step" },
@@ -140,7 +143,7 @@ export const SUPPORT: Record<string, Support> = {
   leaderboards: { kind: "social", days: 1, text: "One daily challenge, the same for everybody", why: "a reason to compare", needs: "backend" },
   customization: { kind: "meta", days: 1, text: "Looks that you choose, without any advantage", why: "makes it yours" },
   daily_rewards: { kind: "meta", days: 0.5, text: "A small daily gift", why: "a habit, not a reason to enjoy the game" },
-};
+});
 export const NEVER_CORE = new Set([...Object.keys(SUPPORT), "battle_pass", "chat", "energy_system", "friends", "gacha", "guild_wars", "guilds", "live_events", "rewarded_ads", "seasons", "shop_iap", "vip_subscription", "social_casino"]);
 
 /** Themes are creative decisions. `setting` is set only where our list of traits has that theme, so that it can be counted. */
@@ -168,9 +171,19 @@ export const THEMES: Theme[] = [
 export const PLATFORMS = ["Android", "iOS", "PC", "Web"] as const;
 const many = (w: string) => (/(coins|tickets|stamps|marbles|springs|maps|fish)$/.test(w) ? w : /(thief|leaf)$/.test(w) ? w.replace(/f$/, "ves") : /[^aeiou]y$/.test(w) ? w.replace(/y$/, "ies") : /(s|x|ch|sh)$/.test(w) ? `${w}es` : `${w}s`);
 /** Puts the words of the theme into a sentence: {part} and {part}s. */
-export const fill = (s: string, th: Theme) => s.replace(/\{(\w+)\}(s?)/g, (_, k: string, pl: string) => { const w = String(th[k as keyof Theme] ?? k); return pl ? many(w) : w; });
-export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-export const RES_LABEL: Record<Res, string> = { unit: "characters or units", part: "things to use", power: "short boosts", coin: "money", cell: "space", pick: "choices", target: "goals", time: "time" };
+export const fill = (s: string, th: Theme) => getLang() === "tr" ? s.replace(/\{(\w+)(?::(\w+))?\}/g, (_, k: string, end?: string) => ek(String(th[k as keyof Theme] ?? k), end ?? "")) : s.replace(/\{(\w+)\}(s?)/g, (_, k: string, pl: string) => { const w = String(th[k as keyof Theme] ?? k); return pl ? many(w) : w; });
+export const RES_LABEL: Record<Res, string> = lazy({ unit: "characters or units", part: "things to use", power: "short boosts", coin: "money", cell: "space", pick: "choices", target: "goals", time: "time" });
 const ONE_FINGER = new Set<Input>(["tap", "drag", "swipe", "draw", "hold", "stick"]);
 export const oneFinger = (x: Mechanic) => x.input.every((i) => ONE_FINGER.has(i));
-export const INPUT_LABEL: Record<Input, string> = { tap: "tap", drag: "drag", swipe: "swipe", draw: "draw a line", hold: "press and hold", stick: "one thumb on a virtual stick", twin: "two thumbs", tilt: "tilt", text: "typing" };
+export const INPUT_LABEL: Record<Input, string> = lazy({ tap: "tap", drag: "drag", swipe: "swipe", draw: "draw a line", hold: "press and hold", stick: "one thumb on a virtual stick", twin: "two thumbs", tilt: "tilt", text: "typing" });
+
+// ---- the same knowledge in Turkish: every text of a mechanic or theme is read in the current language ----
+const tr = () => getLang() === "tr", read = <X extends object, K extends keyof X>(x: X, k: K, get: () => X[K]) => { const en = x[k]; Object.defineProperty(x, k, { enumerable: true, get: () => (tr() ? get() : en) }); };
+for (const [k, x] of Object.entries(CORE)) {
+  const t = MECH_TR[k];
+  (["act", "see", "hard", "choose", "again", "bore", "annoy"] as const).forEach((f, i) => read(x, f, () => t.t[i]));
+  read(x, "word", () => t.word); read(x, "makes", () => t.makes); read(x, "takes", () => t.takes); const cam = x.camera; read(x, "camera", () => say(cam));
+}
+for (const x of THEMES) for (const f of ["label", "part", "unit", "foe", "place", "coin", "goal", "look", "words"] as const) read(x, f, () => THEME_TR[x.key][f] as never);
+/** Name of a trait for people: the one of our list in English, a Turkish one in the Lab. */
+export const traitName = (k: string, en?: (k: string) => string) => (tr() ? TRAIT_TR[k] : undefined) ?? en?.(k) ?? k.replaceAll("_", " ");

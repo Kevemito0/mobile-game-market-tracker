@@ -46,6 +46,7 @@ export default function Guide() {
       </Section>
       <Section title="From a lead to a game of your own">
         <Card><div className="space-y-2 text-[15px]"><p>The <Link className="link" to="/lab">Game Idea Lab</Link> builds ideas from your limits, from design rules and from what we see in the stores. You can also <Link className="link" to="/lab/validate">describe your own idea</Link> in Turkish or English.</p>
+          <p>The Lab can also learn what you like to build: <Link className="link" to="/lab/teach">answer nine short questions</Link> or <Link className="link" to="/lab/choose">compare two ideas</Link>, then open <Link className="link" to="/lab/for-you">For You</Link>. What it learned, and how to correct or delete it, is in <Link className="link" to="/lab/me">My Design Profile</Link>. It only learns your taste, never what sells.</p>
           <p>Every sentence carries a label: seen, estimated, sorted by AI, our design choice, a guess, or not known. There is no score for success, because nobody can know it. A <Link className="link" to="/lab/planner">prototype</Link> and five people who play it tell you more than any number here.</p>
           <p>Your ideas, notes and tests are private. No analysis of the market uses them.</p></div></Card>
       </Section>

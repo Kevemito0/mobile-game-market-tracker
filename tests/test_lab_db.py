@@ -109,4 +109,4 @@ def test_directions_come_from_the_descriptions(lab, d):
 def test_no_analysis_reads_the_users_ideas(lab):
     readers = lab.execute("""select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public'
         and p.prosrc ~ '(lab_profiles|lab_concepts|lab_versions|lab_experiments|lab_feedback)'""").fetchall()
-    assert {r[0] for r in readers} == {"lab_concept_change"}
+    assert {r[0] for r in readers} == {"lab_concept_change", "lab_experiment_change", "preference_event_stamp", "lab_profile_log", "taste_activate", "taste_reset", "taste_model_guard"}   # they only touch the owner's rows

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { lazy, Suspense, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useAtlas } from "../lib/atlas";
 import { must, type Profile, type Verification } from "../lib/data";
@@ -12,6 +12,8 @@ import { Badge, Card, Help, Section } from "./ui";
 import { CompareButton, SaveButton } from "./Save";
 import { SourceButton } from "./SourceInspector";
 
+// brings the whole Lab with it, so it loads on its own
+const GameSay = lazy(() => import("./taste/parts").then((m) => ({ default: m.GameSay })));
 const CONFIDENCE: Record<string, { label: string; tone: "ver" | "warn" | "none" | "info" }> = {
   store_and_external_agree: { label: "two sources agree", tone: "ver" }, store_and_new_list: { label: "store and its new list agree", tone: "ver" },
   store_listing_only: { label: "store only", tone: "none" }, differs_from_external: { label: "sources differ", tone: "warn" }, scheduled: { label: "planned", tone: "info" },
@@ -30,6 +32,7 @@ export function GameActions({ appId, name }: { appId: number; name: string }) {
       {g?.xy && <Link className="btn" to={`/universe?game=${g.id}`}>On the map</Link>}
       {c.data && <Link className="btn" to={`/developers?id=${c.data.company_id}`}>View developer</Link>}
       <button type="button" className="btn" onClick={() => { const go = () => document.getElementById("sources")?.scrollIntoView(); go(); setTimeout(go, 700); /* parts above load when they come near */ }}>Inspect sources</button>
+      <div className="basis-full"><p className="mb-1.5 text-xs text-muted">Your view, for your own suggestions only. It never changes a market number.</p><Suspense fallback={null}><GameSay id={appId} source="game" /></Suspense></div>
     </div>
   );
 }

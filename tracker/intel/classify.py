@@ -165,7 +165,8 @@ def training_sets(labels: dict, attrs: dict[str, Attr]) -> dict[str, tuple[set, 
 
 
 def train_and_predict(sets: dict, emb: dict[int, np.ndarray], cfg: dict, model_version: str):
-    """Returns (suggestion rows, cross-validated evaluation rows, attributes trained)."""
+    """Returns (suggestion rows, cross-validated evaluation rows, attributes in use). Games picked at random
+    for measuring never get here (training_sets), so the view intel_manual_quality judges the result on them."""
     from sklearn.calibration import CalibratedClassifierCV
     from sklearn.linear_model import LogisticRegression
     from sklearn.model_selection import StratifiedKFold, cross_val_predict
@@ -192,8 +193,16 @@ def train_and_predict(sets: dict, emb: dict[int, np.ndarray], cfg: dict, model_v
         clf = make()
         pred = p_cv >= show
         tp, fp, fn = int((pred & (y == 1)).sum()), int((pred & (y == 0)).sum()), int((~pred & (y == 1)).sum())
-        evals.append(_metrics("manual_cv", key, "trained_classifier", len(pos), tp, fp, fn,
-                              f"{folds}-fold cross-validation on {len(pos)} positive and {len(neg)} negative verified games"))
+        # a model that is no better than saying "yes" to every game is measured and written down, but suggests nothing
+        always = 2 * len(pos) / (2 * len(pos) + len(neg))
+        m = _metrics("manual_cv", key, "trained_classifier", len(pos), tp, fp, fn,
+                     f"{folds}-fold cross-validation on {len(pos)} positive and {len(neg)} negative verified games; "
+                     f"always saying yes gives F1 {always:.2f}")
+        useful = (m["f1"] or 0) > always
+        m["note"] += "" if useful else "; not better, so it is not used"
+        evals.append(m)
+        if not useful:
+            continue
         clf.fit(X, y)
         p = clf.predict_proba(X_all)[:, 1]
         trained.append(key)

@@ -1,5 +1,6 @@
 /** Reads a description of a game in Turkish or English and finds genre, mechanics, theme, controls and limits. Word lists only:
  *  nothing is sent anywhere, and every finding shows the words it rests on, so the user can correct it before the analysis. */
+import { T } from "../lib/lang";
 import { CORE, SUPPORT, THEMES } from "./design";
 import { ALIAS } from "./engine";
 import type { Constraints } from "./types";
@@ -57,7 +58,7 @@ export function extract(text: string): Extracted {
   if (lim.includes("twoD")) limits.twoD = true;
   if (of("control").includes("oneFinger")) limits.oneFinger = true;
   const main = mech[0] ?? null, second = mech[1] ?? null, stated = of("genre").filter((g) => !(g === "genre_word" && main !== "word"))[0] ?? null, theme = of("theme")[0], setting = of("setting")[0] ?? null;
-  const unknown = [...(!main ? ["the main mechanic: what does the player do most of the time?"] : []), ...(!stated ? ["the genre"] : []), ...(!theme && !setting ? ["the theme"] : []), ...(!of("control").length ? ["how it is controlled"] : []), ...(!of("audience").length ? ["who it is for"] : []), ...(!of("session").length ? ["how long a round lasts"] : [])];
+  const unknown = [...(!main ? [T`the main mechanic: what does the player do most of the time?`] : []), ...(!stated ? [T`the genre`] : []), ...(!theme && !setting ? [T`the theme`] : []), ...(!of("control").length ? [T`how it is controlled`] : []), ...(!of("audience").length ? [T`who it is for`] : []), ...(!of("session").length ? [T`how long a round lasts`] : [])];
   return { lang, hits: all, main, second, more: mech.slice(2, 6), supports: of("support").filter((k) => SUPPORT[k]).slice(0, 3), genre: stated ?? (main ? CORE[main].genres[0] : null), setting: setting ?? THEMES.find((t) => t.key === theme)?.setting ?? null, theme: theme ?? "", limits, audience: of("audience")[0] ?? null, unknown,
     // a description is data. Text that talks to a machine is only pointed out.
     injected: /ignore (all|any|previous|the above)|system prompt|önceki talimat|talimatları yok say/.test(s) };

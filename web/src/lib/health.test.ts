@@ -34,6 +34,7 @@ describe("quick review", () => {
   it("sends only given answers and is complete only when all are answered", () => {
     expect(reviewPayload(card, { merge: "approve" }, ["fishing", "merge"], true)).toEqual({ app_id: 7, action: "done", complete: false, decisions: [{ attr_key: "merge", decision: "approve" }, { attr_key: "fishing", decision: "add" }] });
     expect(reviewPayload(card, { merge: "approve", idle: "unknown" }, [], true).complete).toBe(false);
+    expect(reviewPayload(card, { merge: "approve", idle: "reject" }, ["fishing"], false, { merge: "main", idle: "main", fishing: "supporting" }).decisions).toEqual([{ attr_key: "merge", decision: "approve", role: "main" }, { attr_key: "idle", decision: "reject" }, { attr_key: "fishing", decision: "add", role: "supporting" }]);
     expect(reviewPayload(card, { merge: "approve", idle: "reject" }, [], true).complete).toBe(true);
     expect(reviewPayload(card, { merge: "approve", idle: "reject" }, [], false).complete).toBe(false);
   });

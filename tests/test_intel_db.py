@@ -278,3 +278,15 @@ def test_store_label_classifier_is_evaluated_out_of_fold(intel):
                              where c.method = 'store_label_classifier'""").fetchone()[0]
     assert db.execute("select bool_and(calibrated_confidence between 0 and 1) from intel_classifications "
                       "where method = 'store_label_classifier'").fetchone()[0] in (True, None)
+
+
+def test_a_classifier_without_a_pattern_is_measured_but_not_used():
+    import numpy as np
+    from tracker.intel import classify
+    rng = np.random.default_rng(3)
+    noise = {i: rng.normal(size=16) for i in range(60)}
+    rows, evals, used = classify.train_and_predict({"merge": (set(range(30)), set(range(30, 60)))}, noise, {}, "t")
+    assert used == [] and rows == [] and "not better" in evals[0]["note"] and evals[0]["support"] == 30
+    real = {i: rng.normal(size=16) + (3 if i < 30 else 0) for i in range(60)}
+    rows, evals, used = classify.train_and_predict({"merge": (set(range(30)), set(range(30, 60)))}, real, {}, "t")
+    assert used == ["merge"] and rows and evals[0]["f1"] > 0.9

@@ -508,8 +508,8 @@ function Personal({ o, mine, reload }: { o: Opp; mine?: Mine; reload: () => void
     <div>
       <h5 className="font-semibold">Your view</h5>
       <p className="text-sm text-muted">Only you can see this. It never changes a score.</p>
-      <div className="mt-2 flex flex-wrap gap-2">{FEEDBACK.map((x) => { const on = mine?.feedback.get(o.opp_key) === x.key; return (
-        <button key={x.key} aria-pressed={on} disabled={!mine || on} onClick={() => act(() => radarApi.react(o.opp_key, x.key), "Saved.")}
+      <div className="mt-2 flex flex-wrap gap-2">{FEEDBACK.map((x) => { const now = mine?.feedback.get(o.opp_key), on = now?.kind === x.key; return (
+        <button key={x.key} aria-pressed={on} disabled={!mine} onClick={() => act(() => (on ? radarApi.unreact(now!.id) : radarApi.react(o.opp_key, x.key)), on ? "Taken back." : "Saved. Press again to take it back.")}
           className={`rounded-full border px-3 py-1.5 text-sm ${on ? "border-accent bg-accent/12 font-semibold text-accent" : "border-line hover:border-accent/60"}`}>{x.label}</button>); })}</div>
       <label className="mt-3 block text-sm"><span className="text-muted">Note</span>
         <textarea className="field mt-1 min-h-20 w-full" maxLength={4000} value={text ?? saved} onChange={(e) => setText(e.target.value)} /></label>

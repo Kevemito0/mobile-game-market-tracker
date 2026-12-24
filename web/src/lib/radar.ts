@@ -55,13 +55,13 @@ export interface Snapshot extends Scores {
   eligible?: boolean | null; exclusion_reasons?: string[] | null; bayes_version?: string | null; b_top?: (number | null)[] | null;
 }
 export interface Rotation { list_id: string; genre_name: string; first_collected: string | null; last_collected: string | null; readings: number; new_games: number; failures: number }
-export type FeedbackKind = "interested" | "not_interested" | "worth_researching" | "prototype_candidate" | "too_expensive" | "too_complicated" | "already_explored";
+export type FeedbackKind = "interested" | "not_interested" | "worth_researching" | "prototype_candidate" | "too_expensive" | "too_complicated" | "already_explored" | "weak_evidence";
 export const FEEDBACK: { key: FeedbackKind; label: string }[] = [
-  { key: "interested", label: "Interested" }, { key: "not_interested", label: "Not interested" }, { key: "worth_researching", label: "Worth researching" },
+  { key: "interested", label: "Interested" }, { key: "not_interested", label: "Not interested" }, { key: "worth_researching", label: "Worth investigating" },
   { key: "prototype_candidate", label: "Prototype candidate" }, { key: "too_expensive", label: "Too expensive" }, { key: "too_complicated", label: "Too complicated" },
-  { key: "already_explored", label: "Already explored" },
+  { key: "weak_evidence", label: "Weak evidence" }, { key: "already_explored", label: "Already explored" },
 ];
-export interface Mine { saved: Set<string>; notes: Map<string, string>; feedback: Map<string, FeedbackKind> }
+export interface Mine { saved: Set<string>; notes: Map<string, string>; feedback: Map<string, { kind: FeedbackKind; id: number }> }
 export interface Profile { asset_reuse?: boolean; experience?: string[]; team?: string; team_size?: number; engines?: string[] }
 
 const COLS = "run_id,opp_key,scope,name,opp_type,items,genres,traits,core_loop,n_games,demand,competition,momentum,needs,comparable,novelty,feasibility," +
@@ -117,9 +117,9 @@ export const radarApi = {
   async mine(): Promise<Mine> {
     const [w, n, f] = await Promise.all([
       db().from("opportunity_watch").select("opp_key").limit(1000), db().from("opportunity_notes").select("opp_key,note").limit(1000),
-      db().from("opportunity_feedback").select("opp_key,kind").order("event_id", { ascending: false }).limit(1000)]);
-    const feedback = new Map<string, FeedbackKind>();
-    for (const x of must(f) as { opp_key: string; kind: FeedbackKind }[]) if (!feedback.has(x.opp_key)) feedback.set(x.opp_key, x.kind);
+      db().from("opportunity_feedback").select("event_id,opp_key,kind").order("event_id", { ascending: false }).limit(1000)]);
+    const feedback: Mine["feedback"] = new Map();
+    for (const x of must(f) as { event_id: number; opp_key: string; kind: FeedbackKind }[]) if (!feedback.has(x.opp_key)) feedback.set(x.opp_key, { kind: x.kind, id: x.event_id });
     return { saved: new Set((must(w) as { opp_key: string }[]).map((x) => x.opp_key)), notes: new Map((must(n) as { opp_key: string; note: string }[]).map((x) => [x.opp_key, x.note])), feedback };
   },
   async save(key: string, on: boolean): Promise<void> {
@@ -133,6 +133,11 @@ export const radarApi = {
   },
   async react(key: string, kind: FeedbackKind): Promise<void> {
     const r = await db().from("opportunity_feedback").insert({ opp_key: key, kind });
+    if (r.error) throw new Error(r.error.message);
+  },
+  /** Takes the last word back. The database marks its copy in the private log as taken back too. */
+  async unreact(id: number): Promise<void> {
+    const r = await db().from("opportunity_feedback").delete().eq("event_id", id);
     if (r.error) throw new Error(r.error.message);
   },
   async addConfig(weights: Record<CompKey, number>, note: string): Promise<number> {

@@ -160,10 +160,14 @@ export interface ReviewCard { app_id: number; purpose: "random" | "active"; reas
 export interface ReviewDeck { can_review: boolean; done_today: number; random_done: number; random_needed: number; active_done: number; cards: ReviewCard[] }
 export type Answer = "approve" | "reject" | "unknown";
 /** What is sent for one card. Nothing is assumed about a suggestion without an answer, and the game only counts as fully checked when every one has been answered. */
-export function reviewPayload(card: ReviewCard, answers: Record<string, Answer>, added: string[], nothingElse: boolean) {
-  const decisions = [...card.suggestions.filter((s) => answers[s.attr_key]).map((s) => ({ attr_key: s.attr_key, decision: answers[s.attr_key] as string })),
-    ...added.filter((k) => !card.suggestions.some((s) => s.attr_key === k)).map((k) => ({ attr_key: k, decision: "add" }))];
-  const complete = nothingElse && card.suggestions.every((s) => answers[s.attr_key] === "approve" || answers[s.attr_key] === "reject");
+/** What decides whether a game counts as fully checked. Genre, theme, money and players are welcome but optional. */
+export const MAIN_DIMS = ["mechanic", "core_loop"];
+export type Role = "main" | "supporting";
+export function reviewPayload(card: ReviewCard, answers: Record<string, Answer>, added: string[], nothingElse: boolean, roles: Record<string, Role> = {}) {
+  const role = (k: string, yes: boolean) => (yes && roles[k] ? { role: roles[k] } : {});
+  const decisions = [...card.suggestions.filter((s) => answers[s.attr_key]).map((s) => ({ attr_key: s.attr_key, decision: answers[s.attr_key] as string, ...role(s.attr_key, answers[s.attr_key] === "approve") })),
+    ...added.filter((k) => !card.suggestions.some((s) => s.attr_key === k)).map((k) => ({ attr_key: k, decision: "add", ...role(k, true) }))];
+  const complete = nothingElse && card.suggestions.every((s) => !MAIN_DIMS.includes(s.dimension) || answers[s.attr_key] === "approve" || answers[s.attr_key] === "reject");
   return { app_id: card.app_id, action: "done" as const, decisions, complete };
 }
 /** The words a suggestion rests on. A suggestion from the overall meaning has no exact words to show. */

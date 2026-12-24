@@ -54,6 +54,5 @@ sample of Google Play, one more country after the genre test.
 - Compose genre + mechanics + setting and see comparable tracked games, their chart presence and
   the gaps around them. Personal likes are stored separately and never used as market evidence.
 
-## Phase 3C.11 Continuous learning
-- Scheduled retraining from new reviews, active learning (ask about the most uncertain games
-  first), drift checks between model versions, taxonomy change log.
+## Phase 3C.11 Personal suggestions (built, see [PERSONAL.md](PERSONAL.md))
+Waits for real answers: the learned model (about 75 to 150 comparisons), own pace (5 finished prototypes), game classifiers (manual labels).
