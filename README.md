@@ -102,5 +102,6 @@ Mechanic intelligence (FP-Growth rules, rare combinations, Combination Explorer)
 Market gap detection (Market Gaps page): [docs/MARKET_GAPS.md](docs/MARKET_GAPS.md).
 Pages, design system, source inspector, briefing rules and mobile reliability: [docs/UX.md](docs/UX.md). Game map, mechanic network,
 heatmaps and world map: [docs/VISUALS.md](docs/VISUALS.md). Replay, comparison, developers and saved research: [docs/WORKSPACE.md](docs/WORKSPACE.md).
+Game Idea Lab (idea generator, validator, builder, prototype planner, tests; private): [docs/IDEA_LAB.md](docs/IDEA_LAB.md).
 Trend intelligence (Trend Radar page): [docs/TRENDS.md](docs/TRENDS.md).
 Data set, companies, point in time, quick review, imports and checks: [docs/DATASET.md](docs/DATASET.md). Storage budget and archive: [docs/STORAGE.md](docs/STORAGE.md). Sources and countries: [docs/SOURCE_MATRIX.md](docs/SOURCE_MATRIX.md).

@@ -50,7 +50,7 @@ sample of Google Play, one more country after the genre test.
 ## Phase 3C.9 Visual analytics
 - Embedding map (2-D projection) of games and groups, mechanic network, gap heatmap; mobile-first.
 
-## Phase 3C.10 Game Idea Lab
+## Phase 3C.10 Game Idea Lab (built, see [IDEA_LAB.md](IDEA_LAB.md))
 - Compose genre + mechanics + setting and see comparable tracked games, their chart presence and
   the gaps around them. Personal likes are stored separately and never used as market evidence.
 

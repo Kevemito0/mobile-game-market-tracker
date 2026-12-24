@@ -17,7 +17,7 @@ describe("navigation", () => {
     expect(new Set(ALL_PAGES.map((p) => p.to)).size).toBe(ALL_PAGES.length);
     expect(new Set(ALL_PAGES.map((p) => p.label.toLowerCase())).size).toBe(ALL_PAGES.length);
     for (const p of ALL_PAGES) { expect(routes, p.to).toContain(p.to.split("?")[0]); expect(hasIcon(p.icon), p.icon).toBe(true); }
-    expect(NAV.map((g) => g.label)).toEqual(["Home", "Discover", "Market", "Intelligence", "Research", "System"]);
+    expect(NAV.map((g) => g.label)).toEqual(["Home", "Discover", "Market", "Intelligence", "Game Idea Lab", "Research", "System"]);
     expect(TABS.length).toBeLessThanOrEqual(5);
   });
   it("keeps every address that worked before", () => {
@@ -106,7 +106,7 @@ describe("home and glossary", () => {
   it("explains all required terms", () => { expect(GLOSSARY.map((g) => g.key).sort()).toEqual(["acceleration", "bayesian", "bias", "concentration", "confidence", "coverage", "ewma", "hhi", "interval", "lift", "momentum", "support"]); });
 });
 
-const pageFiles = import.meta.glob("../pages/*.tsx", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
+const pageFiles = import.meta.glob("../pages/**/*.tsx", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
 describe("page titles", () => {
   it("are the same words as in the menu", () => {
     const titles = new Set(Object.values(pageFiles).flatMap((s) => [...s.matchAll(/<Page title="([^"]+)"/g)].map((m) => m[1])));

@@ -44,6 +44,11 @@ export default function Guide() {
           ["Look for reasons against it", "/market-gaps", "Market Gaps", "Every finding lists its risks and what is missing."], ["Put its games side by side", "/compare", "Game Comparison", "Up to five games: what all of them have, and what only one has."], ["Play the games behind it", "/games", "Games", "Open three to five of them. No number replaces that."], ["Write down what you think", "/research", "Saved Research", "Keep games, notes and open questions in folders. Only you can see them."]] as const).map(([t, to, l, d], i) => (
           <li key={to} className="rounded-2xl border border-line bg-panel p-4"><p className="font-semibold"><span className="mr-2 text-accent tabular-nums">{i + 1}</span>{t}</p><p className="mt-0.5 text-sm text-muted">{d}</p><Link className="link text-sm" to={to}>{l}</Link></li>))}</ol>
       </Section>
+      <Section title="From a lead to a game of your own">
+        <Card><div className="space-y-2 text-[15px]"><p>The <Link className="link" to="/lab">Game Idea Lab</Link> builds ideas from your limits, from design rules and from what we see in the stores. You can also <Link className="link" to="/lab/validate">describe your own idea</Link> in Turkish or English.</p>
+          <p>Every sentence carries a label: seen, estimated, sorted by AI, our design choice, a guess, or not known. There is no score for success, because nobody can know it. A <Link className="link" to="/lab/planner">prototype</Link> and five people who play it tell you more than any number here.</p>
+          <p>Your ideas, notes and tests are private. No analysis of the market uses them.</p></div></Card>
+      </Section>
       <Section title="Technical words, in plain language" hint="Tap one to see how it is calculated and where it can mislead you.">
         <Card pad={false}><div className="divide-y divide-line">{GLOSSARY.map((g) => (
           <details key={g.key} id={`t-${g.key}`} open={open === g.key} className="scroll-mt-20">

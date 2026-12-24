@@ -56,6 +56,7 @@ const ICONS: Record<string, string> = {
   ext: "M14 4h6v6M20 4l-9 9M18 14v6H4V6h6",
   play_btn: "M8 5v14l11-7z",
   pause: "M8 5v14M16 5v14",
+  lab: "M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3M7.5 15h9",
   plus: "M12 5v14M5 12h14",
   folder: "M3 6h6l2 2h10v11H3z",
   bell: "M6 16V11a6 6 0 1112 0v5l2 2H4zM10 21h4",

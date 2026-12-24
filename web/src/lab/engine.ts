@@ -190,12 +190,12 @@ const oppFor = (ctx: Ctx, xs: string[]): OppRow | null => {
 export function segments(ctx: Ctx, s: Spec): { o: OppRow; about: string }[] {
   const want: [string[], string][] = [];
   if (s.second) want.push([[s.main, s.second], "both mechanics"]);
-  want.push([[s.genre, s.main], "the genre with the main mechanic"]);
-  if (s.second) want.push([[s.genre, s.second], "the genre with the second mechanic"]);
+  want.push([[s.genre, s.main], "this genre and the main mechanic"]);
+  if (s.second) want.push([[s.genre, s.second], "this genre and the second mechanic"]);
   want.push([[s.main], "the main mechanic"]);
   if (s.second) want.push([[s.second], "the second mechanic"]);
-  want.push([[s.genre], "the genre"]);
-  if (s.setting) want.push([[s.setting], "the theme"]);
+  want.push([[s.genre], "this genre"]);
+  if (s.setting) want.push([[s.setting], "this theme"]);
   const seen = new Set<string>();
   return want.flatMap(([x, about]) => { const o = oppFor(ctx, x); if (!o || seen.has(o.opp_key)) return []; seen.add(o.opp_key); return [{ o, about }]; });
 }
@@ -260,7 +260,8 @@ export function originality(ctx: Ctx, s: Spec, text?: Map<number, number>): Orig
   const has = (g: G, t: string) => (t.startsWith("genre_") ? g.genre === t : names(t).some((n) => g.all.has(n)));
   const close: Close[] = [...cand].map((g) => { const shared = ts.filter((t) => has(g, t)); return { id: g.id, name: g.name, shared, overlap: shared.reduce((a, t) => a + w.get(t)!, 0) / all, text: text?.get(g.id) ?? null, sameGenre: g.genre === s.genre, sameLoop: !!CORE[s.main] && g.all.has(CORE[s.main].loop), best: g.best }; })
     .sort((a, b) => b.overlap + (b.text ?? 0) * 0.3 - (a.overlap + (a.text ?? 0) * 0.3) || (a.best ?? 9999) - (b.best ?? 9999) || a.id - b.id);
-  const top = close.slice(0, 12), nearest = Math.max(0, ...close.map((c) => c.overlap)), core = [s.genre, s.main, s.second].filter(Boolean) as string[];
+  // the same game in two stores would otherwise fill two places
+  const said = new Set<string>(), top = close.filter((c) => !said.has(c.name.toLowerCase()) && said.add(c.name.toLowerCase())).slice(0, 12), nearest = Math.max(0, ...close.map((c) => c.overlap)), core = [s.genre, s.main, s.second].filter(Boolean) as string[];
   const twins = close.filter((c) => s.second && core.every((k) => c.shared.includes(k)) && (!s.setting || c.shared.includes(s.setting)));
   const common = ts.filter((t) => (ctx.of.get(t)?.size ?? (t.startsWith("genre_") ? 99 : 0)) >= 0.05 * ctx.pop.length).map(L), uncommon: string[] = [], differ: string[] = [];
   const combos: [string, string][] = [[s.genre, s.main], ...(s.second ? [[s.main, s.second], [s.genre, s.second]] as [string, string][] : []), ...(s.setting ? [[s.main, s.setting]] as [string, string][] : [])];

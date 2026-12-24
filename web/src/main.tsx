@@ -53,6 +53,13 @@ const Regions = lazyPage(() => import("./pages/Regions"));
 const Replay = lazyPage(() => import("./pages/Replay"));
 const Compare = lazyPage(() => import("./pages/Compare"));
 const Research = lazyPage(() => import("./pages/Research"));
+const LabGenerate = lazyPage(() => import("./pages/lab/Generate"));
+const LabValidate = lazyPage(() => import("./pages/lab/Validate"));
+const LabBuilder = lazyPage(() => import("./pages/lab/Builder"));
+const LabCompare = lazyPage(() => import("./pages/lab/CompareIdeas"));
+const LabIdeas = lazyPage(() => import("./pages/lab/Ideas"));
+const LabPlanner = lazyPage(() => import("./pages/lab/Planner"));
+const LabTests = lazyPage(() => import("./pages/lab/Tests"));
 const Settings = lazyPage(() => import("./pages/Settings"));
 
 /** One boundary per route: a failing page shows a message inside the layout, navigation still works. */
@@ -111,6 +118,13 @@ function Gate() {
             <Route path="/mechanics" element={<Mechanics />} />
             <Route path="/market-gaps" element={<MarketGaps />} />
             <Route path="/radar" element={<Radar />} />
+            <Route path="/lab" element={<LabGenerate />} />
+            <Route path="/lab/validate" element={<LabValidate />} />
+            <Route path="/lab/builder" element={<LabBuilder />} />
+            <Route path="/lab/compare" element={<LabCompare />} />
+            <Route path="/lab/ideas" element={<LabIdeas />} />
+            <Route path="/lab/planner" element={<LabPlanner />} />
+            <Route path="/lab/tests" element={<LabTests />} />
             <Route path="/analytics" element={<Analytics />} />
             <Route path="/analytics/:tab" element={<Analytics />} />
             <Route path="/briefing" element={<Briefing />} />

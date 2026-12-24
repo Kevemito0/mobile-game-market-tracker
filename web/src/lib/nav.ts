@@ -1,4 +1,4 @@
-/** Every page once, in six groups. The sidebar, the phone menu and the search all read this list. */
+/** Every page once, in seven groups. The sidebar, the phone menu and the search all read this list. */
 export interface NavItem { to: string; icon: string; label: string; text: string; words?: string }
 export interface NavGroup { key: string; label: string; items: NavItem[] }
 
@@ -35,6 +35,15 @@ export const NAV: NavGroup[] = [
     { to: "/heatmap", icon: "heatmap", label: "Heatmap", text: "Genres, mechanics, themes and countries against each other.", words: "matrix grid table" },
     { to: "/compare", icon: "compare", label: "Game Comparison", text: "Up to five games side by side.", words: "versus side by side" },
     { to: "/market-gaps", icon: "gaps", label: "Market Gaps", text: "Few but well-placed games, missing traits and regional differences, with risks.", words: "market opportunities gaps underserved" },
+  ] },
+  { key: "lab", label: "Game Idea Lab", items: [
+    { to: "/lab", icon: "lab", label: "Generate Ideas", text: "New game ideas from your limits, design rules and what we see in the stores.", words: "game idea lab concept generator brainstorm fikir" },
+    { to: "/lab/validate", icon: "review", label: "Idea Validator", text: "Describe your own idea in Turkish or English and get honest feedback.", words: "check my idea game idea lab critique fikir" },
+    { to: "/lab/builder", icon: "mechanics", label: "Concept Builder", text: "Change every part of an idea and shape its core loop.", words: "edit concept core loop designer game idea lab" },
+    { to: "/lab/compare", icon: "compare", label: "Concept Comparison", text: "Up to four ideas side by side.", words: "compare ideas game idea lab" },
+    { to: "/lab/ideas", icon: "folder", label: "My Ideas", text: "Your saved ideas with notes, status and every earlier version.", words: "library saved concepts game idea lab" },
+    { to: "/lab/planner", icon: "calendar", label: "Prototype Planner", text: "What to build in one, three, seven or fourteen days, for Unity or Godot.", words: "prototype mvp plan unity godot game idea lab" },
+    { to: "/lab/tests", icon: "health", label: "Experiment Results", text: "What happened when real people played your prototype.", words: "playtest experiments validation game idea lab" },
   ] },
   { key: "research", label: "Research", items: [
     { to: "/radar?tab=research", icon: "next", label: "Research Next", text: "Where an hour of research may teach you the most.", words: "priority to do" },
@@ -76,7 +85,7 @@ export function activeItem(pathname: string, search: string): string | null {
 
 /* Filters stay when you leave a page and come back through the menu. A picked day or one opened item does not:
  * an old day must never look like today. */
-const FORGET = ["day", "opp", "id", "from", "to", "tab", "q", "cmp", "game", "node", "link", "cell", "g", "lens", "trait"];
+const FORGET = ["day", "opp", "id", "from", "to", "tab", "q", "cmp", "game", "node", "link", "cell", "g", "lens", "trait", "ids", "new"];
 const KEY = "filters:";
 export function rememberFilters(pathname: string, search: string) {
   const sp = new URLSearchParams(search);

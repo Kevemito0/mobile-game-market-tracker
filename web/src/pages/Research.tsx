@@ -33,7 +33,7 @@ function Saved({ all, archive, sp, set }: { all: Item[]; archive: boolean; sp: U
   return (
     <>
       {!archive && <Ask done={q.reload} />}
-      {!archive && <p className="text-sm text-muted">Also yours: the <Link className="link" to="/watchlist">watchlist</Link> and the <Link className="link" to="/radar?view=saved">ideas you starred in the Opportunity Radar</Link>.</p>}
+      {!archive && <p className="text-sm text-muted">Also yours: your <Link className="link" to="/lab/ideas">game ideas</Link>, the <Link className="link" to="/watchlist">watchlist</Link> and the <Link className="link" to="/radar?view=saved">ideas you starred in the Opportunity Radar</Link>.</p>}
       {!base.length ? <Empty icon="research" title={archive ? "The archive is empty" : "Nothing saved yet"}>{archive ? "Archived things stay here with their notes." : "Use “Save” on a game, a developer, an opportunity, a combination or a trend."}</Empty> : (
         <>
           <Chips label="Kind" value={kind} onChange={(v) => set({ kind: v })} options={[{ value: "", label: `All (${base.length})` }, ...(Object.keys(KINDS) as ItemKind[]).filter(count).map((k) => ({ value: k as string, label: `${KINDS[k].label} (${count(k)})` }))]} />

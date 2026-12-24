@@ -165,7 +165,7 @@ export function leaders(cs: Concept[]): { label: string; key: string; note: stri
 export function candidates(cs: Concept[]): { concept: Concept; checks: { ok: boolean; text: string }[]; pass: boolean }[] {
   return cs.map((concept) => {
     const r = concept.report, o = r.objectives, checks = [
-      { ok: (o.compat ?? 0) >= 0.5, text: "The mechanics fit together by design rules or by observed games" }, { ok: r.effort.scope <= 7, text: "A first playable version fits into about a week" }, { ok: !r.originality.duplicate && (o.different ?? 0) >= 0.2, text: "No game we know already has the same mechanics, genre and theme" },
+      { ok: (o.compat ?? 0) >= 0.5, text: "The mechanics fit together by design rules or by observed games" }, { ok: r.effort.scope <= 7, text: "A first playable version fits into about a week" }, { ok: !r.originality.duplicate && (o.different ?? 0) >= 0.2, text: "No game we know has the same mechanics, genre and theme, or nearly so" },
       { ok: (o.market ?? 0) >= 0.5, text: "Comparable games reach at least a typical place on our demand index" }, { ok: r.answered[0] >= 3, text: "At least three questions about the market can be answered" }];
     return { concept, checks, pass: checks.every((c) => c.ok) };
   }).sort((a, b) => Number(b.pass) - Number(a.pass) || b.checks.filter((c) => c.ok).length - a.checks.filter((c) => c.ok).length || order(b.concept.report.objectives, DEFAULT_WEIGHTS) - order(a.concept.report.objectives, DEFAULT_WEIGHTS));

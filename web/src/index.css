@@ -7,7 +7,7 @@
    up / down (movement), warn (check this), opp (opportunity), risk, nodata (cannot be judged),
    ver (checked or from the store), ai (AI suggestion). All reach 4.5:1 as text, also on their own 14% tint. */
 :root {
-  --bg: #f6f7f9; --panel: #ffffff; --sunken: #eef0f3; --line: #e2e5ea;
+  --on-accent: #ffffff; --bg: #f6f7f9; --panel: #ffffff; --sunken: #eef0f3; --line: #e2e5ea;
   --fg: #111827; --muted: #525b6b; --accent: #0b6b63; --up: #166534; --down: #b01c1c; --warn: #854d0e;
   --opp: #6d28d9; --risk: #a23407; --nodata: #525b6b; --ver: #1d5fa8; --ai: #7a3e9d;
   --c1: #0f766e; --c2: #6d28d9; --c3: #c2410c; --c4: #0369a1; --c5: #be185d; --c6: #4d7c0f;
@@ -18,7 +18,7 @@
   color-scheme: light;
 }
 .dark {
-  --bg: #0b1120; --panel: #111a2e; --sunken: #1a2540; --line: #24314f;
+  --on-accent: #0f172a; --bg: #0b1120; --panel: #111a2e; --sunken: #1a2540; --line: #24314f;
   --fg: #e5e9f2; --muted: #9aa7bf; --accent: #2dd4bf; --up: #4ade80; --down: #fb8585; --warn: #fbbf24;
   --opp: #b79bfb; --risk: #fb923c; --nodata: #9aa7bf; --ver: #7cc0ff; --ai: #d8a5f5;
   --c1: #2dd4bf; --c2: #a78bfa; --c3: #fb923c; --c4: #38bdf8; --c5: #f472b6; --c6: #a3e635;
